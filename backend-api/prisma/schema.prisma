@@ -48,6 +48,7 @@ enum MediaCollection {
   brand_banners
   showcase_og
   seller_kyc
+  community_media
 }
 
 /// Customer → vendor onboarding application.
@@ -214,6 +215,11 @@ model User {
   supportMessages     SupportMessage[]      @relation("SupportMessageAuthor")
   storeChats          StoreChat[]           @relation("StoreChatCustomer")
   storeChatMessages   StoreChatMessage[]    @relation("StoreChatSender")
+  communityPosts      CommunityPost[]
+  communityComments   CommunityComment[]
+  communityReactions  CommunityReaction[]
+  communityLives      CommunityLive[]
+  communityLiveMessages CommunityLiveMessage[]
 
   @@map("users")
 }
@@ -282,6 +288,7 @@ model Media {
   brandBanners           Brand[]                     @relation("BrandBanner")
   brandOgImages          Brand[]                     @relation("BrandOgImage")
   sellerDocuments        SellerApplicationDocument[]
+  communityPostMedia     CommunityPostMedia[]
 
   @@index([user_id])
   @@index([collection_name])
@@ -474,6 +481,7 @@ model Vendor {
   sellerApplications SellerApplication[]
   supportTickets     SupportTicket[]
   storeChats         StoreChat[]
+  communityLives     CommunityLive[]
 
   @@map("vendors")
 }
@@ -571,6 +579,9 @@ model Product {
   productReviews    ProductReview[]
   storeChats        StoreChat[]
   storeChatMessages StoreChatMessage[] @relation("StoreChatMessageProduct")
+  communityPosts    CommunityPost[]
+  communityLivesFeatured CommunityLive[] @relation("CommunityLiveFeatured")
+  communityLiveProducts CommunityLiveProduct[]
 
   @@index([vendor_id])
   @@index([category_id])
@@ -1623,4 +1634,141 @@ model StoreChatMessage {
   @@index([chat_id, id])
   @@index([product_id])
   @@map("store_chat_messages")
+}
+
+enum CommunityPostKind {
+  text
+  image
+  video
+  mixed
+}
+
+enum CommunityMediaKind {
+  image
+  video
+}
+
+enum CommunityLiveStatus {
+  live
+  ended
+}
+
+/// Lookbook post: text, photos, video, or a mix. Optional catalog product pin.
+model CommunityPost {
+  id            BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id       BigInt            @db.UnsignedBigInt
+  product_id    BigInt?           @db.UnsignedBigInt
+  body          String            @db.Text
+  kind          CommunityPostKind @default(text)
+  like_count    Int               @default(0)
+  comment_count Int               @default(0)
+  created_at    DateTime          @default(now())
+  updated_at    DateTime          @updatedAt
+  deleted_at    DateTime?
+
+  author    User                 @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  product   Product?             @relation(fields: [product_id], references: [id], onDelete: SetNull)
+  media     CommunityPostMedia[]
+  comments  CommunityComment[]
+  reactions CommunityReaction[]
+
+  @@index([created_at])
+  @@index([user_id, created_at])
+  @@index([product_id])
+  @@map("community_posts")
+}
+
+model CommunityPostMedia {
+  id         BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  post_id    BigInt             @db.UnsignedBigInt
+  media_id   BigInt             @unique @db.UnsignedBigInt
+  kind       CommunityMediaKind
+  sort_order Int                @default(0)
+  created_at DateTime           @default(now())
+
+  post  CommunityPost @relation(fields: [post_id], references: [id], onDelete: Cascade)
+  media Media         @relation(fields: [media_id], references: [id], onDelete: Cascade)
+
+  @@index([post_id, sort_order])
+  @@map("community_post_media")
+}
+
+model CommunityComment {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  post_id    BigInt    @db.UnsignedBigInt
+  user_id    BigInt    @db.UnsignedBigInt
+  body       String    @db.Text
+  created_at DateTime  @default(now())
+  deleted_at DateTime?
+
+  post   CommunityPost @relation(fields: [post_id], references: [id], onDelete: Cascade)
+  author User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([post_id, id])
+  @@map("community_comments")
+}
+
+model CommunityReaction {
+  post_id    BigInt   @db.UnsignedBigInt
+  user_id    BigInt   @db.UnsignedBigInt
+  created_at DateTime @default(now())
+
+  post CommunityPost @relation(fields: [post_id], references: [id], onDelete: Cascade)
+  user User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([post_id, user_id])
+  @@map("community_reactions")
+}
+
+/// Live stage: any signed-in member or vendor can host. Chat + pinned products.
+model CommunityLive {
+  id                   BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  host_id              BigInt              @db.UnsignedBigInt
+  vendor_id            BigInt?             @db.UnsignedBigInt
+  featured_product_id  BigInt?             @db.UnsignedBigInt
+  title                String              @db.VarChar(160)
+  status               CommunityLiveStatus @default(live)
+  /// Optional HLS / YouTube / embed URL for viewers. Host camera stays in the studio.
+  playback_url         String?             @db.VarChar(500)
+  viewer_count         Int                 @default(0)
+  started_at           DateTime            @default(now())
+  ended_at             DateTime?
+  created_at           DateTime            @default(now())
+  updated_at           DateTime            @updatedAt
+
+  host             User                    @relation(fields: [host_id], references: [id], onDelete: Cascade)
+  vendor           Vendor?                 @relation(fields: [vendor_id], references: [id], onDelete: SetNull)
+  featured_product Product?                @relation("CommunityLiveFeatured", fields: [featured_product_id], references: [id], onDelete: SetNull)
+  products         CommunityLiveProduct[]
+  messages         CommunityLiveMessage[]
+
+  @@index([status, started_at])
+  @@index([host_id, status])
+  @@map("community_lives")
+}
+
+model CommunityLiveProduct {
+  live_id    BigInt @db.UnsignedBigInt
+  product_id BigInt @db.UnsignedBigInt
+  sort_order Int    @default(0)
+
+  live    CommunityLive @relation(fields: [live_id], references: [id], onDelete: Cascade)
+  product Product       @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+  @@id([live_id, product_id])
+  @@map("community_live_products")
+}
+
+model CommunityLiveMessage {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  live_id    BigInt   @db.UnsignedBigInt
+  user_id    BigInt   @db.UnsignedBigInt
+  body       String   @db.VarChar(500)
+  created_at DateTime @default(now())
+
+  live   CommunityLive @relation(fields: [live_id], references: [id], onDelete: Cascade)
+  author User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([live_id, id])
+  @@map("community_live_messages")
 }

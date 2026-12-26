@@ -36,3 +36,19 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+# community — agent guide
+
+Next.js 16 lookbook for Niyenin. Not a clone of a regular social feed: masonry looks, studio composer, live stages.
+
+- **Port:** 3001 (`next dev --port 3001`)
+- **API:** `backend-api` `/api/v1/community/*` via the BFF `/api/backend/*`
+- **Change log:** [`CHANGELOG.md`](./CHANGELOG.md)
+
+## Conventions
+
+- Browser calls go through `/api/backend/...`. Server routes add `API_PUBLIC_KEY` / `API_SECRET_KEY`.
+- Session cookies `nyn_community_access` / `nyn_community_refresh` are httpOnly.
+- Create / login / comment / live forms use shadcn-style `Form` + react-hook-form + Zod (`lib/validators/community.ts`) and safe-input checks.
+- Image uploads: JPEG/PNG/WebP/GIF, max 2 MB, min 200×200, UI copy says the server always resizes. Video: MP4/WebM, max 20 MB.
+- Deletes and ending a live need the confirm dialog.

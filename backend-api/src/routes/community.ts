@@ -1,0 +1,749 @@
+import { Router, type Request, type Response } from "express";
+import { prisma } from "../lib/prisma.js";
+import { requireAuth, optionalAuth } from "../middleware/auth.js";
+import { requireCsrf } from "../middleware/csrf.js";
+import { validateBody } from "../middleware/validate.js";
+import { communityMediaUpload, uploadBytes } from "../middleware/upload.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { parseBigIntId } from "../utils/ids.js";
+import { rateLimit, loginIpLimiter } from "../lib/rateLimit.js";
+import { createUserSession, handleLogout, rotateUserSession } from "../lib/userSession.js";
+import { verifyPassword, verifyPasswordDummy } from "../lib/password.js";
+import { requireCaptchaIfEnabled } from "../lib/recaptcha.js";
+import { decryptSecret } from "../lib/secretBox.js";
+import { isTwoFactorEnabled, verifyTotpCode } from "../lib/totp.js";
+import { toPublicUser, userWithAvatarInclude } from "../lib/user.js";
+import { currentMediaDisk } from "../config/storage.config.js";
+import {
+  COMMUNITY_IMAGE_MAX_BYTES,
+  COMMUNITY_IMAGE_MAX_FILES,
+  COMMUNITY_MEDIA_RELATIVE,
+  COMMUNITY_VIDEO_MAX_BYTES,
+  finalizeCommunityImage,
+  finalizeCommunityVideo,
+  sanitizeOriginalName,
+} from "../lib/communityMedia.js";
+import {
+  communityLiveInclude,
+  communityPostInclude,
+  likedPostIds,
+  refreshPostKind,
+  toCommunityLive,
+  toCommunityPost,
+  vendorIdForHost,
+} from "../lib/community.js";
+import {
+  communityCommentSchema,
+  communityCreatePostSchema,
+  communityFeedQuerySchema,
+  communityLiveChatQuerySchema,
+  communityLiveFeatureSchema,
+  communityLiveStartSchema,
+  communityLoginSchema,
+  communityProductSearchSchema,
+  communityRefreshSchema,
+} from "../validators/community.js";
+import { verifyRefreshToken } from "../lib/token.js";
+import { mediaPublicUrl } from "../lib/user.js";
+
+export const communityRouter = Router();
+
+const postLimiter = rateLimit({
+  name: "COMMUNITY_POST",
+  max: 20,
+  windowMs: 60 * 60 * 1000,
+  message: "Too many posts. Please try again later.",
+});
+const commentLimiter = rateLimit({
+  name: "COMMUNITY_COMMENT",
+  max: 60,
+  windowMs: 15 * 60 * 1000,
+  message: "Too many comments. Please try again later.",
+});
+const liveChatLimiter = rateLimit({
+  name: "COMMUNITY_LIVE_CHAT",
+  max: 40,
+  windowMs: 60 * 1000,
+  message: "Slow down — too many live messages.",
+});
+
+function validationError(res: Response, message: string, errors?: unknown) {
+  return res.status(400).json({ message, errors });
+}
+
+async function loadPost(id: bigint) {
+  return prisma.communityPost.findFirst({
+    where: { id, deleted_at: null },
+    include: communityPostInclude,
+  });
+}
+
+communityRouter.post(
+  "/auth/login",
+  requireCsrf,
+  loginIpLimiter,
+  validateBody(communityLoginSchema),
+  asyncHandler(async (req, res) => {
+    const captcha = await requireCaptchaIfEnabled({
+      token: req.body?.captchaToken,
+      remoteIp: req.ip,
+      expectedAction: "login",
+    });
+    if (!captcha.ok) return res.status(captcha.status).json(captcha.body);
+
+    const email = String(req.body.email).toLowerCase();
+    const user = await prisma.user.findFirst({
+      where: { email, deleted_at: null },
+      include: userWithAvatarInclude,
+    });
+    if (!user) {
+      await verifyPasswordDummy(req.body.password);
+      return res.status(401).json({ message: "Invalid email or password" });
+    }
+    if (!user.password) {
+      return res.status(401).json({ message: "Invalid email or password" });
+    }
+    if (!(await verifyPassword(req.body.password, user.password))) {
+      return res.status(401).json({ message: "Invalid email or password" });
+    }
+    if (user.status !== "active") {
+      return res.status(403).json({ message: `Account is ${user.status}` });
+    }
+    if (isTwoFactorEnabled(user)) {
+      const code = typeof req.body.totp_code === "string" ? req.body.totp_code : "";
+      if (!code) {
+        return res.status(401).json({
+          message: "Enter the 6-digit authenticator code",
+          code: "TWO_FACTOR_REQUIRED",
+        });
+      }
+      const secret = decryptSecret(user.two_factor_secret);
+      if (!secret || !verifyTotpCode(secret, code)) {
+        return res.status(401).json({
+          message: "Invalid authenticator code",
+          code: "TWO_FACTOR_INVALID",
+        });
+      }
+    }
+
+    const { tokens } = await createUserSession({
+      userId: user.id,
+      role: user.role,
+      req,
+      loginMethod: "password",
+    });
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { last_login_at: new Date(), last_login_ip: req.ip ?? null },
+    });
+    return res.json({
+      message: "Logged in successfully",
+      user: toPublicUser(user),
+      ...tokens,
+    });
+  }),
+);
+
+communityRouter.post(
+  "/auth/refresh",
+  validateBody(communityRefreshSchema),
+  asyncHandler(async (req, res) => {
+    let payload;
+    try {
+      payload = verifyRefreshToken(req.body.refreshToken);
+    } catch {
+      return res.status(401).json({ message: "Invalid or expired refresh token" });
+    }
+    if (!payload.sid) {
+      return res.status(401).json({ message: "Invalid or expired refresh token" });
+    }
+    const rotated = await rotateUserSession({
+      sessionId: payload.sid,
+      userId: BigInt(payload.sub),
+      role: payload.role,
+      oldRefreshToken: req.body.refreshToken,
+      req,
+    });
+    if (!rotated) {
+      return res.status(401).json({ message: "Session revoked or expired — please log in again" });
+    }
+    return res.json(rotated.tokens);
+  }),
+);
+
+communityRouter.post("/auth/logout", asyncHandler(handleLogout));
+
+communityRouter.get(
+  "/me",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const user = await prisma.user.findFirst({
+      where: { id: req.auth!.userId, deleted_at: null },
+      include: userWithAvatarInclude,
+    });
+    if (!user) return res.status(401).json({ message: "User not found" });
+    return res.json({ user: toPublicUser(user) });
+  }),
+);
+
+communityRouter.get(
+  "/feed",
+  optionalAuth,
+  asyncHandler(async (req, res) => {
+    const parsed = communityFeedQuerySchema.safeParse(req.query);
+    if (!parsed.success) {
+      return validationError(res, parsed.error.issues[0]?.message ?? "Invalid query");
+    }
+    const { q, kind, cursor, limit } = parsed.data;
+    const cursorId = cursor ? parseBigIntId(cursor) : null;
+
+    const lives =
+      !cursorId && kind !== "text" && kind !== "image" && kind !== "video" && kind !== "mixed"
+        ? await prisma.communityLive.findMany({
+            where: { status: "live" },
+            include: communityLiveInclude,
+            orderBy: { started_at: "desc" },
+            take: 12,
+          })
+        : [];
+
+    const posts = await prisma.communityPost.findMany({
+      where: {
+        deleted_at: null,
+        ...(cursorId ? { id: { lt: cursorId } } : {}),
+        ...(kind && kind !== "live" ? { kind } : {}),
+        ...(q
+          ? {
+              OR: [
+                { body: { contains: q } },
+                { author: { first_name: { contains: q } } },
+                { author: { last_name: { contains: q } } },
+                { product: { name: { contains: q } } },
+              ],
+            }
+          : {}),
+      },
+      include: communityPostInclude,
+      orderBy: { id: "desc" },
+      take: limit + 1,
+    });
+
+    const page = posts.slice(0, limit);
+    const liked = await likedPostIds(
+      req.auth?.userId,
+      page.map((row) => row.id),
+    );
+    return res.json({
+      lives: lives.map(toCommunityLive),
+      posts: page.map((row) => toCommunityPost(row, liked.has(row.id.toString()))),
+      next_cursor: posts.length > limit ? page[page.length - 1]?.id.toString() ?? null : null,
+    });
+  }),
+);
+
+communityRouter.get(
+  "/posts/:id",
+  optionalAuth,
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    if (!id) return res.status(404).json({ message: "Post not found" });
+    const post = await loadPost(id);
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    const liked = await likedPostIds(req.auth?.userId, [post.id]);
+    const comments = await prisma.communityComment.findMany({
+      where: { post_id: id, deleted_at: null },
+      include: { author: { include: { avatar: true, vendorProfile: { select: { id: true, shop_name: true, slug: true, status: true } } } } },
+      orderBy: { id: "asc" },
+      take: 80,
+    });
+    return res.json({
+      post: toCommunityPost(post, liked.has(post.id.toString())),
+      comments: comments.map((row) => ({
+        id: row.id.toString(),
+        body: row.body,
+        created_at: row.created_at,
+        author: {
+          id: row.author.id.toString(),
+          first_name: row.author.first_name,
+          last_name: row.author.last_name,
+          username: row.author.username,
+          role: row.author.role,
+          avatar_preset: row.author.avatar_preset,
+          avatar: row.author.avatar
+            ? { path: mediaPublicUrl(row.author.avatar) }
+            : null,
+          shop:
+            row.author.vendorProfile && row.author.vendorProfile.status === "active"
+              ? {
+                  id: row.author.vendorProfile.id.toString(),
+                  shop_name: row.author.vendorProfile.shop_name,
+                  slug: row.author.vendorProfile.slug,
+                }
+              : null,
+        },
+      })),
+    });
+  }),
+);
+
+communityRouter.post(
+  "/posts",
+  requireAuth,
+  postLimiter,
+  validateBody(communityCreatePostSchema),
+  asyncHandler(async (req, res) => {
+    const body = String(req.body.body ?? "").trim();
+    const productId = req.body.product_id ? parseBigIntId(req.body.product_id) : null;
+    if (req.body.product_id && !productId) {
+      return res.status(400).json({ message: "Invalid product" });
+    }
+    if (productId) {
+      const product = await prisma.product.findFirst({
+        where: { id: productId, deleted_at: null, status: "active" },
+        select: { id: true },
+      });
+      if (!product) return res.status(400).json({ message: "Product is not available" });
+    }
+    const created = await prisma.communityPost.create({
+      data: {
+        user_id: req.auth!.userId,
+        body,
+        product_id: productId,
+        kind: "text",
+      },
+      include: communityPostInclude,
+    });
+    return res.status(201).json({ post: toCommunityPost(created, false) });
+  }),
+);
+
+communityRouter.post(
+  "/posts/:id/media",
+  requireAuth,
+  postLimiter,
+  (req, res, next) => {
+    communityMediaUpload.fields([
+      { name: "images", maxCount: COMMUNITY_IMAGE_MAX_FILES },
+      { name: "video", maxCount: 1 },
+    ])(req, res, (err: unknown) => {
+      if (err) {
+        const message = err instanceof Error ? err.message : "Upload failed";
+        return res.status(400).json({ message, code: "UPLOAD_FAILED" });
+      }
+      return next();
+    });
+  },
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    if (!id) return res.status(404).json({ message: "Post not found" });
+    const post = await prisma.communityPost.findFirst({
+      where: { id, deleted_at: null },
+    });
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    if (post.user_id !== req.auth!.userId) {
+      return res.status(403).json({ message: "You can only add media to your own post" });
+    }
+
+    const files = req.files as
+      | { images?: Express.Multer.File[]; video?: Express.Multer.File[] }
+      | undefined;
+    const images = files?.images ?? [];
+    const video = files?.video?.[0];
+    if (images.length === 0 && !video) {
+      return res.status(400).json({ message: "Attach a photo or a video" });
+    }
+
+    const existing = await prisma.communityPostMedia.count({ where: { post_id: id } });
+    if (existing + images.length + (video ? 1 : 0) > COMMUNITY_IMAGE_MAX_FILES + 1) {
+      return res.status(400).json({ message: "A post can hold up to 6 photos and 1 video" });
+    }
+
+    let sort = existing;
+    for (const file of images) {
+      if (file.size > COMMUNITY_IMAGE_MAX_BYTES) {
+        return res.status(400).json({ message: "Each photo must be 2 MB or smaller" });
+      }
+      const saved = await finalizeCommunityImage(uploadBytes(file), file.mimetype);
+      if (!saved.ok) return res.status(400).json({ message: saved.message, code: saved.code });
+      const media = await prisma.media.create({
+        data: {
+          user_id: req.auth!.userId,
+          disk: currentMediaDisk(),
+          file_name: saved.fileName,
+          original_name: sanitizeOriginalName(file.originalname),
+          file_path: COMMUNITY_MEDIA_RELATIVE,
+          file_size: BigInt(saved.size),
+          mime_type: saved.mime,
+          dimensions: saved.width && saved.height ? { width: saved.width, height: saved.height } : undefined,
+          collection_name: "community_media",
+          is_public: true,
+          mediable_type: "CommunityPost",
+          mediable_id: id,
+          sort_order: sort,
+        },
+      });
+      await prisma.communityPostMedia.create({
+        data: { post_id: id, media_id: media.id, kind: "image", sort_order: sort },
+      });
+      sort += 1;
+    }
+
+    if (video) {
+      if (video.size > COMMUNITY_VIDEO_MAX_BYTES) {
+        return res.status(400).json({ message: "Video must be 20 MB or smaller" });
+      }
+      const alreadyVideo = await prisma.communityPostMedia.findFirst({
+        where: { post_id: id, kind: "video" },
+      });
+      if (alreadyVideo) {
+        return res.status(400).json({ message: "This post already has a video" });
+      }
+      const saved = await finalizeCommunityVideo(uploadBytes(video), video.mimetype);
+      if (!saved.ok) return res.status(400).json({ message: saved.message, code: saved.code });
+      const media = await prisma.media.create({
+        data: {
+          user_id: req.auth!.userId,
+          disk: currentMediaDisk(),
+          file_name: saved.fileName,
+          original_name: sanitizeOriginalName(video.originalname),
+          file_path: COMMUNITY_MEDIA_RELATIVE,
+          file_size: BigInt(saved.size),
+          mime_type: saved.mime,
+          collection_name: "community_media",
+          is_public: true,
+          mediable_type: "CommunityPost",
+          mediable_id: id,
+          sort_order: sort,
+        },
+      });
+      await prisma.communityPostMedia.create({
+        data: { post_id: id, media_id: media.id, kind: "video", sort_order: sort },
+      });
+    }
+
+    await refreshPostKind(id);
+    const fresh = await loadPost(id);
+    return res.json({ post: toCommunityPost(fresh!, false) });
+  }),
+);
+
+communityRouter.delete(
+  "/posts/:id",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    if (!id) return res.status(404).json({ message: "Post not found" });
+    const post = await prisma.communityPost.findFirst({ where: { id, deleted_at: null } });
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    const staff = ["super_admin", "admin", "moderator"].includes(req.auth!.role);
+    if (post.user_id !== req.auth!.userId && !staff) {
+      return res.status(403).json({ message: "You can only delete your own post" });
+    }
+    await prisma.communityPost.update({
+      where: { id },
+      data: { deleted_at: new Date() },
+    });
+    return res.json({ message: "Post deleted" });
+  }),
+);
+
+communityRouter.post(
+  "/posts/:id/react",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    if (!id) return res.status(404).json({ message: "Post not found" });
+    const post = await prisma.communityPost.findFirst({ where: { id, deleted_at: null } });
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    const existing = await prisma.communityReaction.findUnique({
+      where: { post_id_user_id: { post_id: id, user_id: req.auth!.userId } },
+    });
+    if (existing) {
+      await prisma.$transaction([
+        prisma.communityReaction.delete({
+          where: { post_id_user_id: { post_id: id, user_id: req.auth!.userId } },
+        }),
+        prisma.communityPost.update({
+          where: { id },
+          data: { like_count: { decrement: 1 } },
+        }),
+      ]);
+      const fresh = await prisma.communityPost.findUnique({ where: { id }, select: { like_count: true } });
+      return res.json({ liked: false, like_count: Math.max(0, fresh?.like_count ?? 0) });
+    }
+    await prisma.$transaction([
+      prisma.communityReaction.create({
+        data: { post_id: id, user_id: req.auth!.userId },
+      }),
+      prisma.communityPost.update({
+        where: { id },
+        data: { like_count: { increment: 1 } },
+      }),
+    ]);
+    const fresh = await prisma.communityPost.findUnique({ where: { id }, select: { like_count: true } });
+    return res.json({ liked: true, like_count: fresh?.like_count ?? 1 });
+  }),
+);
+
+communityRouter.post(
+  "/posts/:id/comments",
+  requireAuth,
+  commentLimiter,
+  validateBody(communityCommentSchema),
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    if (!id) return res.status(404).json({ message: "Post not found" });
+    const post = await prisma.communityPost.findFirst({ where: { id, deleted_at: null } });
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    const comment = await prisma.communityComment.create({
+      data: { post_id: id, user_id: req.auth!.userId, body: req.body.body },
+      include: { author: { include: userWithAvatarInclude } },
+    });
+    await prisma.communityPost.update({
+      where: { id },
+      data: { comment_count: { increment: 1 } },
+    });
+    return res.status(201).json({
+      comment: {
+        id: comment.id.toString(),
+        body: comment.body,
+        created_at: comment.created_at,
+        author: toPublicUser(comment.author),
+      },
+    });
+  }),
+);
+
+communityRouter.get(
+  "/lives",
+  asyncHandler(async (_req, res) => {
+    const lives = await prisma.communityLive.findMany({
+      where: { status: "live" },
+      include: communityLiveInclude,
+      orderBy: { started_at: "desc" },
+      take: 24,
+    });
+    return res.json({ lives: lives.map(toCommunityLive) });
+  }),
+);
+
+communityRouter.get(
+  "/lives/:id",
+  optionalAuth,
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    if (!id) return res.status(404).json({ message: "Live not found" });
+    const live = await prisma.communityLive.findUnique({
+      where: { id },
+      include: communityLiveInclude,
+    });
+    if (!live) return res.status(404).json({ message: "Live not found" });
+    if (live.status === "live") {
+      await prisma.communityLive.update({
+        where: { id },
+        data: { viewer_count: { increment: 1 } },
+      });
+      live.viewer_count += 1;
+    }
+    return res.json({ live: toCommunityLive(live) });
+  }),
+);
+
+communityRouter.post(
+  "/lives",
+  requireAuth,
+  postLimiter,
+  validateBody(communityLiveStartSchema),
+  asyncHandler(async (req, res) => {
+    const open = await prisma.communityLive.findFirst({
+      where: { host_id: req.auth!.userId, status: "live" },
+    });
+    if (open) {
+      return res.status(409).json({
+        message: "You already have a live stage open",
+        code: "LIVE_ALREADY_OPEN",
+        live_id: open.id.toString(),
+      });
+    }
+    const productIds = (req.body.product_ids as string[] | undefined) ?? [];
+    const parsedIds = productIds
+      .map((value) => parseBigIntId(value))
+      .filter((value): value is bigint => Boolean(value));
+    if (parsedIds.length) {
+      const count = await prisma.product.count({
+        where: { id: { in: parsedIds }, deleted_at: null, status: "active" },
+      });
+      if (count !== parsedIds.length) {
+        return res.status(400).json({ message: "One of the pinned products is not available" });
+      }
+    }
+    const vendorId = await vendorIdForHost(req.auth!.userId);
+    const playback =
+      typeof req.body.playback_url === "string" && req.body.playback_url.trim()
+        ? req.body.playback_url.trim()
+        : null;
+    const live = await prisma.communityLive.create({
+      data: {
+        host_id: req.auth!.userId,
+        vendor_id: vendorId,
+        title: req.body.title,
+        playback_url: playback,
+        featured_product_id: parsedIds[0] ?? null,
+        products: {
+          create: parsedIds.map((productId, index) => ({
+            product_id: productId,
+            sort_order: index,
+          })),
+        },
+      },
+      include: communityLiveInclude,
+    });
+    return res.status(201).json({ live: toCommunityLive(live) });
+  }),
+);
+
+communityRouter.post(
+  "/lives/:id/end",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    if (!id) return res.status(404).json({ message: "Live not found" });
+    const live = await prisma.communityLive.findUnique({ where: { id } });
+    if (!live) return res.status(404).json({ message: "Live not found" });
+    const staff = ["super_admin", "admin", "moderator"].includes(req.auth!.role);
+    if (live.host_id !== req.auth!.userId && !staff) {
+      return res.status(403).json({ message: "Only the host can end this live" });
+    }
+    if (live.status === "ended") {
+      return res.status(409).json({ message: "This live already ended", code: "LIVE_ENDED" });
+    }
+    const updated = await prisma.communityLive.update({
+      where: { id },
+      data: { status: "ended", ended_at: new Date() },
+      include: communityLiveInclude,
+    });
+    return res.json({ live: toCommunityLive(updated) });
+  }),
+);
+
+communityRouter.patch(
+  "/lives/:id/feature",
+  requireAuth,
+  validateBody(communityLiveFeatureSchema),
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    if (!id) return res.status(404).json({ message: "Live not found" });
+    const live = await prisma.communityLive.findUnique({ where: { id } });
+    if (!live || live.status !== "live") {
+      return res.status(404).json({ message: "Live not found" });
+    }
+    if (live.host_id !== req.auth!.userId) {
+      return res.status(403).json({ message: "Only the host can pin a product" });
+    }
+    const productId = req.body.product_id ? parseBigIntId(req.body.product_id) : null;
+    if (req.body.product_id && !productId) {
+      return res.status(400).json({ message: "Invalid product" });
+    }
+    if (productId) {
+      const linked = await prisma.communityLiveProduct.findUnique({
+        where: { live_id_product_id: { live_id: id, product_id: productId } },
+      });
+      if (!linked) {
+        return res.status(400).json({ message: "Pin a product that is already on this stage" });
+      }
+    }
+    const updated = await prisma.communityLive.update({
+      where: { id },
+      data: { featured_product_id: productId },
+      include: communityLiveInclude,
+    });
+    return res.json({ live: toCommunityLive(updated) });
+  }),
+);
+
+communityRouter.get(
+  "/lives/:id/chat",
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    if (!id) return res.status(404).json({ message: "Live not found" });
+    const parsed = communityLiveChatQuerySchema.safeParse(req.query);
+    if (!parsed.success) {
+      return validationError(res, parsed.error.issues[0]?.message ?? "Invalid query");
+    }
+    const live = await prisma.communityLive.findUnique({ where: { id }, select: { id: true } });
+    if (!live) return res.status(404).json({ message: "Live not found" });
+    const after = parsed.data.after ? BigInt(parsed.data.after) : 0n;
+    const messages = await prisma.communityLiveMessage.findMany({
+      where: { live_id: id, id: { gt: after } },
+      include: { author: { include: userWithAvatarInclude } },
+      orderBy: { id: "asc" },
+      take: 50,
+    });
+    return res.json({
+      messages: messages.map((row) => ({
+        id: row.id.toString(),
+        body: row.body,
+        created_at: row.created_at,
+        author: toPublicUser(row.author),
+      })),
+    });
+  }),
+);
+
+communityRouter.post(
+  "/lives/:id/chat",
+  requireAuth,
+  liveChatLimiter,
+  validateBody(communityCommentSchema),
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    if (!id) return res.status(404).json({ message: "Live not found" });
+    const live = await prisma.communityLive.findUnique({ where: { id } });
+    if (!live) return res.status(404).json({ message: "Live not found" });
+    if (live.status !== "live") {
+      return res.status(409).json({ message: "This live has ended", code: "LIVE_ENDED" });
+    }
+    const message = await prisma.communityLiveMessage.create({
+      data: { live_id: id, user_id: req.auth!.userId, body: req.body.body },
+      include: { author: { include: userWithAvatarInclude } },
+    });
+    return res.status(201).json({
+      message: {
+        id: message.id.toString(),
+        body: message.body,
+        created_at: message.created_at,
+        author: toPublicUser(message.author),
+      },
+    });
+  }),
+);
+
+communityRouter.get(
+  "/products",
+  asyncHandler(async (req, res) => {
+    const parsed = communityProductSearchSchema.safeParse(req.query);
+    if (!parsed.success) {
+      return validationError(res, parsed.error.issues[0]?.message ?? "Invalid query");
+    }
+    const products = await prisma.product.findMany({
+      where: {
+        deleted_at: null,
+        status: "active",
+        ...(parsed.data.q ? { name: { contains: parsed.data.q } } : {}),
+      },
+      include: { thumbnail: true, vendor: { select: { shop_name: true, slug: true } } },
+      orderBy: { id: "desc" },
+      take: parsed.data.limit,
+    });
+    return res.json({
+      products: products.map((product) => ({
+        id: product.id.toString(),
+        name: product.name,
+        slug: product.slug,
+        price: product.price.toString(),
+        thumbnail: product.thumbnail ? mediaPublicUrl(product.thumbnail) : null,
+        shop_name: product.vendor?.shop_name ?? null,
+      })),
+    });
+  }),
+);

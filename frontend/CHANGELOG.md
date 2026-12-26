@@ -3,6 +3,12 @@
 Every change made to this app is recorded here, newest first.
 Format: date heading, then one bullet per change with the files touched.
 
+## 2026-12-26
+
+### Root docs mention the community app
+
+- Root `README.md` now lists `community/` on port 3001 next to the storefront.
+
 ## 2026-12-06
 
 ### Delete chat: updated explanation

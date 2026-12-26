@@ -3,6 +3,15 @@
 Every change made to this app is recorded here, newest first.
 Format: date heading, then one bullet per change with the files touched.
 
+## 2026-12-26
+
+### Community lookbook API (`/api/v1/community`)
+
+- Migration `20261226120000_community`: posts, media, comments, reactions, live stages, live chat. `medias.collection_name` gains `community_media`.
+- `src/routes/community.ts`: feed, posts (text / image / video), likes, comments, live stages + chat, product pins. Login accepts customers and vendors.
+- `src/lib/communityMedia.ts`: image magic-byte sniff + resize (`communityPost` preset); MP4/WebM sniff; 2 MB / 20 MB caps.
+- CORS default includes `http://localhost:3001`. `API.md` documents the new routes.
+
 ## 2026-12-06
 
 ### Support tickets: super admin sees every tier, replies only if he steps in

@@ -4,6 +4,7 @@ node_modules/
 # Build outputs
 **/dist/
 frontend/.next/
+community/.next/
 dashboard/dist/
 
 # Environment files

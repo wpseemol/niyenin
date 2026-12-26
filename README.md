@@ -7,6 +7,7 @@ Monorepo for the Niyenin multi-vendor platform. Architecture source of truth: `T
 | App | Stack | Dev URL | Role |
 | --- | --- | --- | --- |
 | `frontend/` | Next.js (App Router) | http://localhost:3000 | Customer storefront (`www.niyenin.com`) |
+| `community/` | Next.js (App Router) | http://localhost:3001 | Lookbook · posts, films, live stages |
 | `dashboard/` | Vite + React + ReactDOM SPA | http://localhost:4173 | Admin / Vendor dashboard |
 | `backend-api/` | Express (TypeScript) | http://localhost:8001 | API · see [`backend-api/API.md`](backend-api/API.md) |
 
@@ -30,6 +31,7 @@ pnpm dev
 
 # or host each server separately
 pnpm dev:frontend
+pnpm dev:community
 pnpm dev:dashboard
 pnpm dev:backend
 ```
@@ -37,6 +39,7 @@ pnpm dev:backend
 | App | URL |
 | --- | --- |
 | Storefront | http://localhost:3000 |
+| Community | http://localhost:3001 |
 | Dashboard | http://localhost:4173 |
 | API | http://localhost:8001 |
 
@@ -109,6 +112,7 @@ docker compose --env-file .env.production -f docker-compose.prod.yml exec mysql 
 ```text
 retail-market/
 ├── frontend/                 # Customer storefront (Next.js)
+├── community/                # Lookbook (Next.js) — posts, films, live stages
 ├── dashboard/                # Management SPA (plain React + ReactDOM / Vite)
 ├── backend-api/              # API (Express)
 ├── package.json              # Root workspace scripts

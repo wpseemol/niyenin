@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "concurrently -n frontend,dashboard,backend-api -c cyan,magenta,yellow \"npm run dev --prefix frontend\" \"npm run dev --prefix dashboard\" \"npm run dev --prefix backend-api\"",
     "dev:frontend": "npm run dev --prefix frontend",
+    "dev:community": "npm run dev --prefix community",
     "dev:dashboard": "npm run dev --prefix dashboard",
     "dev:backend": "npm run dev --prefix backend-api",
     "build": "concurrently -n frontend,dashboard,backend-api -c cyan,magenta,yellow \"npm run build --prefix frontend\" \"npm run build --prefix dashboard\" \"npm run build --prefix backend-api\"",

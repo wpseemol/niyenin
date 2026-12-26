@@ -1,4 +1,8 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Niyenin Lookbook
+
+Community app for the Niyenin market: posts (text, photo, film) and live stages. Dev server: http://localhost:3001
+
+Copy `.env.example` to `.env.dev` and use the same API keys as `backend-api`.
 
 ## Getting Started
 

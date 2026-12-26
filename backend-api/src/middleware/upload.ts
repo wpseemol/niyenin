@@ -25,6 +25,12 @@ import {
   SELLER_KYC_IMAGE_MAX_BYTES,
   SELLER_KYC_IMAGES_DIR,
 } from "../lib/sellerKycImage.js";
+import {
+  COMMUNITY_IMAGE_MAX_FILES,
+  COMMUNITY_MEDIA_DIR,
+  COMMUNITY_VIDEO_MAX_BYTES,
+  originalNameLooksSafe,
+} from "../lib/communityMedia.js";
 
 /** Disk folder for all customer profile photos. */
 export const USER_PHOTOS_DIR = path.resolve(
@@ -157,6 +163,7 @@ export const reviewImageUpload = multer({
 });
 
 ensureLocalUploadDir(SELLER_KYC_IMAGES_DIR);
+ensureLocalUploadDir(COMMUNITY_MEDIA_DIR);
 
 /** Seller KYC document scans → `medias` · max 2 MB · resized. */
 export const sellerKycImageUpload = multer({
@@ -168,4 +175,28 @@ export const sellerKycImageUpload = multer({
     parts: 10,
   },
   fileFilter: imageFileFilter,
+});
+
+function communityFileFilter(
+  _req: Request,
+  file: Express.Multer.File,
+  cb: multer.FileFilterCallback,
+) {
+  if (!originalNameLooksSafe(file.originalname)) {
+    cb(new Error("Invalid file name"));
+    return;
+  }
+  cb(null, true);
+}
+
+/** Community lookbook photos + one video. Images resized; video stored after magic-byte sniff. */
+export const communityMediaUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: COMMUNITY_VIDEO_MAX_BYTES,
+    files: COMMUNITY_IMAGE_MAX_FILES + 1,
+    fields: 8,
+    parts: 16,
+  },
+  fileFilter: communityFileFilter,
 });

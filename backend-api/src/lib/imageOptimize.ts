@@ -56,6 +56,8 @@ export const IMAGE_PRESETS = {
   homeDealsRightMain: { width: 800, height: 720, format: "webp" },
   homeDealsRightThumb: { width: 240, height: 216, format: "webp" },
   homeGeneric: { width: 1600, height: 1600, format: "webp" },
+  /** Community lookbook photos — free-form aspect, always resized. */
+  communityPost: { width: 1600, height: 1600, format: "webp" },
 } as const satisfies Record<string, { width: number; height: number; format: "webp" | "png" }>;
 
 export type ImagePresetKey = keyof typeof IMAGE_PRESETS;
@@ -103,6 +105,7 @@ const FREE_FORM_PRESETS: ReadonlySet<ImagePresetKey> = new Set([
   "avatar",
   "homeGeneric",
   "sellerKyc",
+  "communityPost",
 ]);
 
 /** Allowed difference between the upload's aspect ratio and the preset's. Mirrors the dashboard. */

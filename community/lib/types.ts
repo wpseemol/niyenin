@@ -1,0 +1,74 @@
+export type CommunityAuthor = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  username: string | null;
+  role: string;
+  avatar_preset: string | null;
+  avatar: { path?: string } | null;
+  shop: { id: string; shop_name: string; slug: string } | null;
+};
+
+export type CommunityProduct = {
+  id: string;
+  name: string;
+  slug: string;
+  price: string;
+  compare_at_price?: string | null;
+  thumbnail: string | null;
+  shop_name: string | null;
+  shop_slug?: string | null;
+};
+
+export type CommunityMedia = {
+  id: string;
+  kind: "image" | "video";
+  url: string;
+  mime_type: string | null;
+  width: number | null;
+  height: number | null;
+};
+
+export type CommunityPost = {
+  id: string;
+  body: string;
+  kind: "text" | "image" | "video" | "mixed";
+  like_count: number;
+  comment_count: number;
+  liked: boolean;
+  created_at: string;
+  author: CommunityAuthor;
+  product: CommunityProduct | null;
+  media: CommunityMedia[];
+};
+
+export type CommunityLive = {
+  id: string;
+  title: string;
+  status: "live" | "ended";
+  playback_url: string | null;
+  viewer_count: number;
+  started_at: string;
+  ended_at: string | null;
+  host: CommunityAuthor;
+  vendor: { id: string; shop_name: string; slug: string } | null;
+  featured_product: CommunityProduct | null;
+  products: CommunityProduct[];
+};
+
+export type CommunityComment = {
+  id: string;
+  body: string;
+  created_at: string;
+  author: CommunityAuthor;
+};
+
+export type SessionUser = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  role: string;
+  username: string | null;
+  avatar?: { path?: string } | null;
+};

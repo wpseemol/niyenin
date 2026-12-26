@@ -21,7 +21,7 @@ Content-Type: application/json
 | Auth header | `Authorization: Bearer <accessToken>` |
 | Login returns | `accessToken`, `refreshToken`, and deprecated `token` (= access) |
 | Uploads public URL | `local`: `{PUBLIC_API_URL}/uploads/{file_path}/{file_name}`. `s3` / `r2`: `{S3_PUBLIC_BASE_URL}/{file_path}/{file_name}` |
-| CORS (default) | `http://localhost:3000`, `http://localhost:4173`, `http://localhost:5173`, `https://niyenin-frontend.vercel.app`, `https://niyenin-dashboard.vercel.app` |
+| CORS (default) | `http://localhost:3000`, `http://localhost:3001`, `http://localhost:4173`, `http://localhost:5173`, `https://niyenin-frontend.vercel.app`, `https://niyenin-dashboard.vercel.app` |
 | App keys | Every `/api` route except `GET /api/health` and the SSLCOMMERZ callbacks requires `X-Public-Key` and `X-Api-Secret`. Product images under `/uploads` stay public. |
 
 ### Roles
@@ -1947,6 +1947,38 @@ images=<file1>&images=<file2>
 
 ---
 
+## Community lookbook (`/api/v1/community`)
+
+Public feed and live stages for the Next.js community app (`community/`, port 3001). Customers, vendors, and staff sign in with the same `users` table. App keys still apply. Browser calls should go through the community BFF (`/api/backend/...`) so `API_SECRET_KEY` stays on the server.
+
+Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_community_refresh`). Direct API callers send `Authorization: Bearer`.
+
+| Method | Path | Auth | Notes |
+|--------|------|------|--------|
+| POST | `/api/v1/community/auth/login` | CSRF | Email + password. Customers and vendors. `totp_code` when authenticator is on. |
+| POST | `/api/v1/community/auth/refresh` | — | `{ refreshToken }` |
+| POST | `/api/v1/community/auth/logout` | optional | Revokes session |
+| GET | `/api/v1/community/me` | Bearer | Current user |
+| GET | `/api/v1/community/feed` | optional | `q`, `kind`, `cursor`, `limit`. Returns `posts`, `lives`, `next_cursor` |
+| GET | `/api/v1/community/posts/:id` | optional | Post + comments |
+| POST | `/api/v1/community/posts` | Bearer | `{ body, product_id? }` |
+| POST | `/api/v1/community/posts/:id/media` | Bearer | multipart `images` (≤6, ≤2 MB each, resized) and/or `video` (MP4/WebM ≤20 MB) |
+| DELETE | `/api/v1/community/posts/:id` | Bearer | Author or moderator+ |
+| POST | `/api/v1/community/posts/:id/react` | Bearer | Toggle like |
+| POST | `/api/v1/community/posts/:id/comments` | Bearer | `{ body }` |
+| GET | `/api/v1/community/lives` | — | Open stages |
+| POST | `/api/v1/community/lives` | Bearer | `{ title, playback_url?, product_ids? }` |
+| GET | `/api/v1/community/lives/:id` | optional | Stage detail; bumps viewer count while live |
+| POST | `/api/v1/community/lives/:id/end` | Bearer | Host or moderator+ |
+| PATCH | `/api/v1/community/lives/:id/feature` | Bearer | Host pins `{ product_id }` already on the stage |
+| GET | `/api/v1/community/lives/:id/chat` | — | `after` message id |
+| POST | `/api/v1/community/lives/:id/chat` | Bearer | `{ body }` |
+| GET | `/api/v1/community/products` | — | `q`, `limit` — catalog pins |
+
+Multipart field names: `images`, `video`. Images: JPEG/PNG/WebP/GIF, magic-byte sniff, min 200×200, resized to WebP (`communityPost` preset). Video: MP4/WebM magic bytes, stored as uploaded after sniff. Files land in `uploads/community/` (`medias.collection_name = community_media`).
+
+---
+
 ## Related source files
 
 | Concern | Path |
@@ -1960,6 +1992,7 @@ images=<file1>&images=<file2>
 | Upload middleware | `backend-api/src/middleware/upload.ts` |
 | Store chat REST | `backend-api/src/routes/storeChat.ts`, `src/lib/storeChat.ts`, `src/validators/storeChat.ts` |
 | Store chat WebSocket + presence | `backend-api/src/lib/chatSocket.ts` (attached in `src/server.ts`) |
+| Community lookbook | `backend-api/src/routes/community.ts`, `src/lib/community.ts`, `src/lib/communityMedia.ts` |
 | Unsafe input guards | `backend-api/src/validators/customerAuth.ts` (`findUnsafeInputReason`) |
 
 When routes change, update this file in the same PR.

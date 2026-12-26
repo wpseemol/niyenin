@@ -48,6 +48,7 @@ import { dashboardSellerApplicationsRouter } from "./routes/dashboardSellerAppli
 import { supportRouter } from "./routes/support.js";
 import { dashboardSupportRouter } from "./routes/dashboardSupport.js";
 import { storeChatRouter } from "./routes/storeChat.js";
+import { communityRouter } from "./routes/community.js";
 import { attachChatSocket } from "./lib/chatSocket.js";
 import { requireAppKeys } from "./middleware/appKeys.js";
 import { closeKvStore, initKvStore } from "./lib/kvStore.js";
@@ -151,6 +152,7 @@ app.use("/api/home", publicHomeBlocksRouter);
 app.use("/api/seller-applications", sellerApplicationsRouter);
 app.use("/api/support", supportRouter);
 app.use("/api/chat", storeChatRouter);
+app.use("/api/v1/community", communityRouter);
 app.use("/api/dashboard/auth", dashboardAuthRouter);
 app.use("/api/dashboard/users", dashboardUsersRouter);
 app.use("/api/dashboard/shops", dashboardVendorsRouter);
