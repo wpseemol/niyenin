@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Fraunces, Outfit } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
@@ -24,7 +25,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${outfit.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="min-h-full">
         <AuthProvider>
-          <CommunityShell>{children}</CommunityShell>
+          <Suspense fallback={<div className="min-h-screen bg-paper" />}>
+            <CommunityShell>{children}</CommunityShell>
+          </Suspense>
         </AuthProvider>
       </body>
     </html>
