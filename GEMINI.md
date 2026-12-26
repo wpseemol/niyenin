@@ -5,6 +5,7 @@ This is an e-commerce platform monorepo set up using pnpm workspaces.
 ## Architecture
 
 - **frontend**: Next.js 16 storefront (App Router, TypeScript)
+- **community**: Next.js 16 lookbook (posts, films, live stages)
 - **dashboard**: Vite + React admin / vendor dashboard
 - **backend-api**: Express.js (TypeScript) API
 
@@ -12,14 +13,15 @@ This is an e-commerce platform monorepo set up using pnpm workspaces.
 
 From the project root:
 
-- `pnpm dev`: Runs frontend, dashboard and backend-api in parallel.
-- `pnpm build`: Builds all three apps.
+- `pnpm dev`: Runs frontend, community, dashboard and backend-api in parallel.
+- `pnpm build`: Builds all four apps.
 - `pnpm lint`: Runs linting for the workspace.
 - `pnpm type-check`: Runs type-checking for the entire monorepo.
 
 ## Project Structure
 
 - `frontend/`: Next.js application — see `frontend/AGENTS.md`.
+- `community/`: Lookbook — see `community/AGENTS.md`.
 - `dashboard/`: Admin dashboard — see `dashboard/AGENTS.md`.
 - `backend-api/`: Express.js API — see `backend-api/AGENTS.md` and `backend-api/API.md`.
 

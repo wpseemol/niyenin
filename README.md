@@ -26,7 +26,7 @@ pnpm install
 From the **repo root** (uses `concurrently` so Windows does not nest a broken `pnpm.CMD`):
 
 ```bash
-# all three apps in parallel (separate ports)
+# all apps in parallel (separate ports)
 pnpm dev
 
 # or host each server separately
@@ -64,11 +64,28 @@ Uses `docker-compose.db.yml` and the same MySQL volume name as the full local st
 
 WhatsApp OTP stays console-log in development unless you configure a real gateway.
 
+## Upgrade Next.js
+
+The storefront (`frontend/`) and lookbook (`community/`) are Next.js apps. Run the upgrade **inside each app folder** — the repo root has no `next` package.
+
+```bash
+# storefront → latest Next.js
+cd frontend
+pnpm next upgrade --revision latest
+
+# community lookbook → latest Next.js
+cd ../community
+pnpm next upgrade --revision latest
+```
+
+`pnpm next upgrade` with no flag stays on the release channel already installed. Pass `--revision latest` to move to the newest stable Next.js. After upgrading, run `pnpm install` from the repo root if the lockfile changed, then `pnpm dev` and `pnpm build` to confirm both apps still start.
+
 Build:
 
 ```bash
 pnpm build
 pnpm build:frontend
+pnpm build:community
 pnpm build:dashboard
 pnpm build:backend
 ```

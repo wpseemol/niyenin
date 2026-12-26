@@ -5,12 +5,20 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-26
 
+### README: Next.js upgrade command
+
+- Root `README.md`: document Next.js upgrade commands for `frontend/` and `community/`.
+
 ### Community lookbook API (`/api/v1/community`)
 
 - Migration `20261226120000_community`: posts, media, comments, reactions, live stages, live chat. `medias.collection_name` gains `community_media`.
 - `src/routes/community.ts`: feed, posts (text / image / video), likes, comments, live stages + chat, product pins. Login accepts customers and vendors.
 - `src/lib/communityMedia.ts`: image magic-byte sniff + resize (`communityPost` preset); MP4/WebM sniff; 2 MB / 20 MB caps.
 - CORS default includes `http://localhost:3001`. `API.md` documents the new routes.
+
+### `pnpm dev` starts every app
+
+- Root `package.json`: `pnpm dev` / `pnpm build` now also run `community/` with frontend, dashboard, and backend-api.
 
 ## 2026-12-06
 

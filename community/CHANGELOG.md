@@ -5,9 +5,21 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-26
 
+### Post page: load without setState in the effect body
+
+- `app/posts/[id]/page.tsx`: fetch the look in the effect, then `setPost` / `setComments` / `setError` only in the promise callbacks so React does not cascade renders.
+
+### README: Next.js upgrade command
+
+- Root `README.md` and `community/README.md`: document `pnpm next upgrade --revision latest` for the lookbook app.
+
 ### Lookbook UI, posts, and live stages
 
 - Replaced the create-next-app starter with the Niyenin Lookbook: masonry wall, studio composer, post notes, and live stages.
 - `app/api/backend` and `app/api/session/*`: BFF proxy so app keys stay server-side; login cookies are httpOnly.
 - Talks to `backend-api` `/api/v1/community/*`. Dev server is port 3001.
 - `app/layout.tsx`: wrap the shell in `Suspense` so `usePathname()` does not block Cache Components prerender.
+
+### Included in root `pnpm dev`
+
+- Root `package.json`: `pnpm dev` starts community on port 3001 together with frontend, dashboard, and backend-api.

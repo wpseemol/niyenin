@@ -4,6 +4,12 @@ Community app for the Niyenin market: posts (text, photo, film) and live stages.
 
 Copy `.env.example` to `.env.dev` and use the same API keys as `backend-api`.
 
+## Upgrade Next.js
+
+```bash
+pnpm next upgrade --revision latest
+```
+
 ## Getting Started
 
 First, run the development server:

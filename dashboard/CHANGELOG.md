@@ -5,9 +5,17 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-26
 
+### README: Next.js upgrade command
+
+- Root `README.md`: document Next.js upgrade commands for `frontend/` and `community/`.
+
 ### Root docs mention the community app
 
 - Root `README.md` now lists `community/` on port 3001 next to the storefront.
+
+### `pnpm dev` starts every app
+
+- Root `package.json`: `pnpm dev` / `pnpm build` now also run `community/` with frontend, dashboard, and backend-api.
 
 ## 2026-12-06
 
