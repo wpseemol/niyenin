@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Heart, MessageCircle } from "lucide-react";
 import { api } from "@/lib/api";
 import type { CommunityLive, CommunityPost } from "@/lib/types";
@@ -12,6 +12,11 @@ import { useAuth } from "@/components/providers/AuthProvider";
 export function LookbookHome() {
   const params = useSearchParams();
   const q = params.get("q") ?? "";
+  return <LookbookFeed key={q} q={q} />;
+}
+
+function LookbookFeed({ q }: { q: string }) {
+  const router = useRouter();
   const { user } = useAuth();
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [lives, setLives] = useState<CommunityLive[]>([]);
@@ -20,7 +25,6 @@ export function LookbookHome() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     const query = q ? `?q=${encodeURIComponent(q)}` : "";
     api<{ posts: CommunityPost[]; lives: CommunityLive[] }>(`v1/community/feed${query}`)
       .then((data) => {
@@ -48,7 +52,7 @@ export function LookbookHome() {
 
   async function react(post: CommunityPost) {
     if (!user) {
-      window.location.href = "/login";
+      router.push("/login");
       return;
     }
     const data = await api<{ liked: boolean; like_count: number }>(`v1/community/posts/${post.id}/react`, {

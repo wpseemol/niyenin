@@ -5,6 +5,10 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-26
 
+### Lookbook home: lint errors on feed load and login redirect
+
+- `components/lookbook/LookbookHome.tsx`: stop calling `setLoading(true)` inside the effect; remount the feed when the search query changes so loading starts true without a cascading render. Unsigned likes now go to `/login` with `router.push` instead of assigning `window.location.href`.
+
 ### Post page: load without setState in the effect body
 
 - `app/posts/[id]/page.tsx`: fetch the look in the effect, then `setPost` / `setComments` / `setError` only in the promise callbacks so React does not cascade renders.
