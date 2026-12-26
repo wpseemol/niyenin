@@ -1,19 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Fraunces, Outfit } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import { CommunityShell } from "@/components/shell/CommunityShell";
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-});
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Niyenin Lookbook",
@@ -22,10 +12,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${outfit.variable} ${fraunces.variable} h-full antialiased`}>
-      <body className="min-h-full">
+    <html lang="en" className={`${GeistSans.variable} h-full antialiased`}>
+      <body className="min-h-full bg-bg-base font-sans text-text-primary">
         <AuthProvider>
-          <Suspense fallback={<div className="min-h-screen bg-paper" />}>
+          <Suspense fallback={<div className="min-h-screen bg-bg-base" />}>
             <CommunityShell>{children}</CommunityShell>
           </Suspense>
         </AuthProvider>

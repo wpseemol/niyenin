@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { fetchCsrf } from "@/lib/api";
 import { loginSchema, type LoginValues } from "@/lib/validators/community";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { btnPrimary, card, inputClass } from "@/lib/ui";
 import {
   Form,
   FormControl,
@@ -56,13 +57,13 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md pb-20">
-      <p className="text-[11px] uppercase tracking-[0.22em] text-ink/40">Members and makers</p>
-      <h1 className="mt-2 font-serif text-4xl">Sign in to the lookbook</h1>
-      <p className="mt-2 text-sm leading-6 text-ink/60">
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">Members and makers</p>
+      <h1 className="mt-2 text-3xl font-semibold">Sign in to the lookbook</h1>
+      <p className="mt-2 text-sm leading-6 text-text-secondary">
         Use the same Niyenin account as the shop or your store. Customers and vendors both belong here.
       </p>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-8 space-y-4 rounded-[28px] bg-white p-6 ring-1 ring-ink/5">
+        <form onSubmit={form.handleSubmit(onSubmit)} className={`${card} mt-8 space-y-4 p-6`}>
           <FormField
             control={form.control}
             name="email"
@@ -70,7 +71,7 @@ export default function LoginPage() {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <input {...field} type="email" className="w-full rounded-2xl border border-ink/10 px-3 py-2 outline-none" />
+                  <input {...field} type="email" className={inputClass} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -83,7 +84,7 @@ export default function LoginPage() {
               <FormItem>
                 <FormLabel>Password</FormLabel>
                 <FormControl>
-                  <input {...field} type="password" className="w-full rounded-2xl border border-ink/10 px-3 py-2 outline-none" />
+                  <input {...field} type="password" className={inputClass} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -97,7 +98,7 @@ export default function LoginPage() {
                 <FormItem>
                   <FormLabel>Authenticator code</FormLabel>
                   <FormControl>
-                    <input {...field} inputMode="numeric" className="w-full rounded-2xl border border-ink/10 px-3 py-2 outline-none" />
+                    <input {...field} inputMode="numeric" className={inputClass} />
                   </FormControl>
                   <FormDescription>This account has an authenticator turned on.</FormDescription>
                   <FormMessage />
@@ -105,8 +106,8 @@ export default function LoginPage() {
               )}
             />
           )}
-          {error && <p className="text-sm text-live">{error}</p>}
-          <button type="submit" className="w-full rounded-full bg-ink py-3 text-sm font-medium text-paper">
+          {error && <p className="text-sm text-error">{error}</p>}
+          <button type="submit" className={`${btnPrimary} w-full py-3`}>
             Enter lookbook
           </button>
         </form>

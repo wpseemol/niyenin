@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { CommunityLive } from "@/lib/types";
 import { displayName } from "@/lib/utils";
+import { btnPrimary, card } from "@/lib/ui";
 
 export default function LiveIndexPage() {
   const [lives, setLives] = useState<CommunityLive[]>([]);
@@ -20,27 +21,27 @@ export default function LiveIndexPage() {
     <div className="pb-20">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-ink/40">Stages</p>
-          <h1 className="mt-2 font-serif text-4xl">Who is live</h1>
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">Stages</p>
+          <h1 className="mt-2 text-3xl font-semibold">Who is live</h1>
         </div>
-        <Link href="/live/start" className="rounded-full bg-live px-4 py-2 text-sm text-white">
+        <Link href="/live/start" className={btnPrimary}>
           Open a stage
         </Link>
       </div>
-      {error && <p className="mt-4 text-sm text-live">{error}</p>}
+      {error && <p className="mt-4 text-sm text-error">{error}</p>}
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {lives.map((live) => (
-          <Link key={live.id} href={`/live/${live.id}`} className="rounded-[28px] bg-ink p-5 text-paper">
-            <span className="rounded-full bg-live px-2 py-0.5 text-xs">LIVE</span>
-            <h2 className="mt-4 font-serif text-3xl leading-tight">{live.title}</h2>
-            <p className="mt-2 text-sm text-paper/65">
+          <Link key={live.id} href={`/live/${live.id}`} className={`${card} p-5 transition-colors hover:border-brand-primary`}>
+            <span className="rounded bg-brand-primary px-2 py-0.5 text-xs font-semibold text-white">LIVE</span>
+            <h2 className="mt-4 text-2xl font-semibold leading-tight">{live.title}</h2>
+            <p className="mt-2 text-sm text-text-secondary">
               {displayName(live.host)} · {live.viewer_count} watching
             </p>
           </Link>
         ))}
       </div>
       {lives.length === 0 && !error && (
-        <p className="mt-10 text-sm text-ink/50">No stages are open. Vendors and members can start one.</p>
+        <p className="mt-10 text-sm text-text-secondary">No stages are open. Vendors and members can start one.</p>
       )}
     </div>
   );

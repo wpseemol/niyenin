@@ -5,6 +5,12 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-26
 
+### Storefront brand styling
+
+- `components/shell/CommunityShell.tsx`: keep search available on small screens, stop the mobile nav from covering the last cards, and let the header Go live button stay hidden below `sm` (the shared button class was overriding `hidden`).
+- Community now uses the Niyenin storefront look: Geist Sans, brand green `#00B207`, white surfaces, `#E6E6E6` borders, and the same green / black buttons.
+- `app/globals.css`, `app/layout.tsx`, `lib/ui.ts`, shell, lookbook, login, studio, live, post, and confirm dialog updated. Logos copied to `public/logo/`; the header uses `niyenin-white.png`, the dark wordmark for light backgrounds.
+
 ### Tailwind v4 canonical classes
 
 - `components/lookbook/LookbookHome.tsx`, `components/shell/CommunityShell.tsx`, `components/ConfirmDialog.tsx`: replace arbitrary classes that Tailwind IntelliSense flags with the v4 names (`rounded-[32px]` → `rounded-4xl`, `rounded-[24px]` → `rounded-3xl`, `max-w-[1440px]` → `max-w-360`, `min-w-[220px]` → `min-w-55`, `min-w-[240px]` → `min-w-60`, `max-h-[420px]` → `max-h-105`, `z-[90]` → `z-90`).

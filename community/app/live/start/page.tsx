@@ -9,6 +9,7 @@ import { liveStartSchema, type LiveStartValues } from "@/lib/validators/communit
 import type { CommunityProduct } from "@/lib/types";
 import { formatTaka } from "@/lib/utils";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { btnPrimary, card, inputClass } from "@/lib/ui";
 import {
   Form,
   FormControl,
@@ -60,13 +61,13 @@ export default function StartLivePage() {
 
   return (
     <div className="mx-auto max-w-2xl pb-20">
-      <p className="text-[11px] uppercase tracking-[0.22em] text-ink/40">Stage</p>
-      <h1 className="mt-2 font-serif text-4xl">Open a live</h1>
-      <p className="mt-2 text-sm leading-6 text-ink/60">
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">Stage</p>
+      <h1 className="mt-2 text-3xl font-semibold">Open a live</h1>
+      <p className="mt-2 text-sm leading-6 text-text-secondary">
         Anyone signed in can host. Pin products, talk in the margin, and share a playback link if you already stream elsewhere.
       </p>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-5 rounded-[28px] bg-white p-6 ring-1 ring-ink/5">
+        <form onSubmit={form.handleSubmit(onSubmit)} className={`${card} mt-6 space-y-5 p-6`}>
           <FormField
             control={form.control}
             name="title"
@@ -74,7 +75,7 @@ export default function StartLivePage() {
               <FormItem>
                 <FormLabel>Stage title</FormLabel>
                 <FormControl>
-                  <input {...field} className="w-full rounded-2xl border border-ink/10 px-3 py-2 outline-none" />
+                  <input {...field} className={inputClass} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -87,7 +88,7 @@ export default function StartLivePage() {
               <FormItem>
                 <FormLabel>Playback link (optional)</FormLabel>
                 <FormControl>
-                  <input {...field} placeholder="https://" className="w-full rounded-2xl border border-ink/10 px-3 py-2 outline-none" />
+                  <input {...field} placeholder="https://" className={inputClass} />
                 </FormControl>
                 <FormDescription>HLS, MP4, or a page you already stream to. Viewers play this on the stage.</FormDescription>
                 <FormMessage />
@@ -108,7 +109,7 @@ export default function StartLivePage() {
                         on ? current.filter((id) => id !== product.id) : current.length < 8 ? [...current, product.id] : current,
                       )
                     }
-                    className={`rounded-2xl px-3 py-2 text-left text-sm ${on ? "bg-ink text-paper" : "bg-paper"}`}
+                    className={`rounded border px-3 py-2 text-left text-sm ${on ? "border-brand-primary bg-brand-primary text-white" : "border-border-default bg-bg-subtle"}`}
                   >
                     {product.name} · {formatTaka(product.price)}
                   </button>
@@ -116,8 +117,8 @@ export default function StartLivePage() {
               })}
             </div>
           </div>
-          {error && <p className="text-sm text-live">{error}</p>}
-          <button className="rounded-full bg-live px-5 py-3 text-sm text-white">Start stage</button>
+          {error && <p className="text-sm text-error">{error}</p>}
+          <button className={btnPrimary}>Start stage</button>
         </form>
       </Form>
     </div>

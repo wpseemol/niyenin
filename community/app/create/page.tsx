@@ -10,6 +10,7 @@ import { createPostSchema, type CreatePostValues } from "@/lib/validators/commun
 import type { CommunityProduct } from "@/lib/types";
 import { formatTaka } from "@/lib/utils";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { btnPrimary, card, inputClass } from "@/lib/ui";
 import {
   Form,
   FormControl,
@@ -104,10 +105,10 @@ export default function CreatePage() {
   return (
     <div className="grid gap-6 pb-20 lg:grid-cols-[minmax(0,1fr)_320px]">
       <section>
-        <p className="text-[11px] uppercase tracking-[0.22em] text-ink/40">Studio</p>
-        <h1 className="mt-2 font-serif text-4xl">Make a look</h1>
+        <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">Studio</p>
+        <h1 className="mt-2 text-3xl font-semibold">Make a look</h1>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-5 rounded-[28px] bg-white p-6 ring-1 ring-ink/5">
+          <form onSubmit={form.handleSubmit(onSubmit)} className={`${card} mt-6 space-y-5 p-6`}>
             <FormField
               control={form.control}
               name="body"
@@ -119,7 +120,7 @@ export default function CreatePage() {
                       {...field}
                       rows={5}
                       placeholder="What should people notice?"
-                      className="w-full rounded-2xl border border-ink/10 px-3 py-3 outline-none"
+                      className={inputClass}
                     />
                   </FormControl>
                   <FormMessage />
@@ -127,8 +128,8 @@ export default function CreatePage() {
               )}
             />
             <div>
-              <p className="text-sm font-medium text-ink/80">Photos</p>
-              <p className="mt-1 text-xs text-ink/50">{COMMUNITY_IMAGE_PRESET.hint}</p>
+              <p className="text-sm font-medium">Photos</p>
+              <p className="mt-1 text-xs text-text-secondary">{COMMUNITY_IMAGE_PRESET.hint}</p>
               <input
                 type="file"
                 accept={COMMUNITY_IMAGE_PRESET.accept}
@@ -136,11 +137,11 @@ export default function CreatePage() {
                 className="mt-2 block w-full text-sm"
                 onChange={(event) => void onImages(event.target.files)}
               />
-              {images.length > 0 && <p className="mt-2 text-xs text-ink/50">{images.length} photo(s) ready</p>}
+              {images.length > 0 && <p className="mt-2 text-xs text-text-secondary">{images.length} photo(s) ready</p>}
             </div>
             <div>
-              <p className="text-sm font-medium text-ink/80">Film</p>
-              <p className="mt-1 text-xs text-ink/50">{COMMUNITY_VIDEO_PRESET.hint}</p>
+              <p className="text-sm font-medium">Film</p>
+              <p className="mt-1 text-xs text-text-secondary">{COMMUNITY_VIDEO_PRESET.hint}</p>
               <input
                 type="file"
                 accept={COMMUNITY_VIDEO_PRESET.accept}
@@ -155,7 +156,7 @@ export default function CreatePage() {
                 <FormItem>
                   <FormLabel>Pin a product</FormLabel>
                   <FormControl>
-                    <select {...field} className="w-full rounded-2xl border border-ink/10 px-3 py-2 outline-none">
+                    <select {...field} className={inputClass}>
                       <option value="">No product</option>
                       {products.map((product) => (
                         <option key={product.id} value={product.id}>
@@ -169,16 +170,16 @@ export default function CreatePage() {
                 </FormItem>
               )}
             />
-            {error && <p className="text-sm text-live">{error}</p>}
-            <button disabled={busy} className="rounded-full bg-ink px-5 py-3 text-sm text-paper disabled:opacity-60">
+            {error && <p className="text-sm text-error">{error}</p>}
+            <button disabled={busy} className={btnPrimary}>
               {busy ? "Publishing…" : "Pin to lookbook"}
             </button>
           </form>
         </Form>
       </section>
-      <aside className="rounded-[28px] bg-clay/70 p-6">
-        <p className="font-serif text-2xl">Preview sits on the wall</p>
-        <p className="mt-2 text-sm leading-6 text-ink/65">
+      <aside className="rounded-xl border border-brand-primary bg-brand-tint p-6">
+        <p className="text-xl font-semibold">Preview sits on the wall</p>
+        <p className="mt-2 text-sm leading-6 text-text-secondary">
           Tall photos stay tall. Notes without media become large type cards. Films play in place.
         </p>
       </aside>

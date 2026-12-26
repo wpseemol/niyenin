@@ -1,5 +1,7 @@
 "use client";
 
+import { btnOutline } from "@/lib/ui";
+
 export function ConfirmDialog({
   open,
   title,
@@ -19,23 +21,19 @@ export function ConfirmDialog({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-90 grid place-items-center bg-ink/40 p-4">
-      <div className="w-full max-w-md rounded-[28px] bg-paper p-6 shadow-2xl">
-        <h2 className="font-serif text-2xl text-ink">{title}</h2>
-        <p className="mt-2 text-sm leading-6 text-ink/65">{description}</p>
+    <div className="fixed inset-0 z-90 grid place-items-center bg-black/40 p-4">
+      <div className="w-full max-w-md rounded-xl border border-border-default bg-white p-6 shadow-xl">
+        <h2 className="text-xl font-semibold text-text-primary">{title}</h2>
+        <p className="mt-2 text-sm leading-6 text-text-secondary">{description}</p>
         <div className="mt-6 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-full px-4 py-2 text-sm text-ink/70 hover:bg-ink/5"
-          >
+          <button type="button" onClick={onCancel} className={btnOutline}>
             Keep
           </button>
           <button
             type="button"
             disabled={busy}
             onClick={onConfirm}
-            className="rounded-full bg-live px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            className="rounded bg-error px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
           >
             {busy ? "Working…" : confirmLabel}
           </button>

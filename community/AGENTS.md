@@ -41,6 +41,8 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 Next.js 16 lookbook for Niyenin. Not a clone of a regular social feed: masonry looks, studio composer, live stages.
 
+Visual system matches the storefront: Geist Sans, brand green `#00B207`, white cards, `#E6E6E6` borders, green primary buttons and black pill actions. Shared classes live in `lib/ui.ts`.
+
 - **Port:** 3001 (`next dev --port 3001`)
 - **API:** `backend-api` `/api/v1/community/*` via the BFF `/api/backend/*`
 - **Change log:** [`CHANGELOG.md`](./CHANGELOG.md)

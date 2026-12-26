@@ -10,6 +10,7 @@ import { displayName, formatTaka, timeAgo } from "@/lib/utils";
 import { commentSchema, type CommentValues } from "@/lib/validators/community";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { btnPrimary, card, inputClass } from "@/lib/ui";
 import {
     Form,
     FormControl,
@@ -89,22 +90,22 @@ export default function PostPage() {
     }
 
     if (error && (!post || post.id !== id)) {
-        return <p className="text-sm text-live">{error}</p>;
+        return <p className="text-sm text-error">{error}</p>;
     }
     if (!post || post.id !== id) {
-        return <p className="text-sm text-ink/50">Opening this look…</p>;
+        return <p className="text-sm text-text-secondary">Opening this look…</p>;
     }
 
     return (
         <div className="grid gap-6 pb-20 lg:grid-cols-[minmax(0,1fr)_340px]">
-            <article className="overflow-hidden rounded-4xl bg-white ring-1 ring-ink/5">
+            <article className={`${card} overflow-hidden`}>
                 {post.media.map((item) =>
                     item.kind === "video" ? (
                         <video
                             key={item.id}
                             src={item.url}
                             controls
-                            className="w-full bg-ink"
+                            className="w-full bg-black"
                         />
                     ) : (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -117,16 +118,16 @@ export default function PostPage() {
                     ),
                 )}
                 <div className="space-y-3 p-6">
-                    <p className="text-sm text-ink/50">
+                    <p className="text-sm text-text-secondary">
                         {displayName(post.author)} · {timeAgo(post.created_at)}
                     </p>
                     {post.body && (
-                        <p className="font-serif text-3xl leading-snug">
+                        <p className="text-2xl font-semibold leading-snug">
                             {post.body}
                         </p>
                     )}
                     {post.product && (
-                        <div className="rounded-2xl bg-paper px-4 py-3 text-sm">
+                        <div className="rounded border border-border-default bg-bg-subtle px-4 py-3 text-sm">
                             Pinned · {post.product.name} ·{" "}
                             {formatTaka(post.product.price)}
                         </div>
@@ -135,7 +136,7 @@ export default function PostPage() {
                         <button
                             type="button"
                             onClick={() => setConfirm(true)}
-                            className="text-sm text-live"
+                            className="text-sm font-medium text-error"
                         >
                             Delete this look
                         </button>
@@ -143,21 +144,21 @@ export default function PostPage() {
                 </div>
             </article>
             <aside className="space-y-4">
-                <div className="rounded-[28px] bg-white p-5 ring-1 ring-ink/5">
-                    <h2 className="font-serif text-2xl">Notes</h2>
+                <div className={`${card} p-5`}>
+                    <h2 className="text-xl font-semibold">Notes</h2>
                     <ul className="mt-4 space-y-3">
                         {comments.map((comment) => (
                             <li key={comment.id}>
                                 <p className="text-sm font-medium">
                                     {displayName(comment.author)}
                                 </p>
-                                <p className="text-sm text-ink/70">
+                                <p className="text-sm text-text-secondary">
                                     {comment.body}
                                 </p>
                             </li>
                         ))}
                         {comments.length === 0 && (
-                            <li className="text-sm text-ink/45">
+                            <li className="text-sm text-text-secondary">
                                 No notes yet.
                             </li>
                         )}
@@ -166,7 +167,7 @@ export default function PostPage() {
                 <Form {...form}>
                     <form
                         onSubmit={form.handleSubmit(onComment)}
-                        className="rounded-[28px] bg-white p-5 ring-1 ring-ink/5"
+                        className={`${card} p-5`}
                     >
                         <FormField
                             control={form.control}
@@ -178,14 +179,14 @@ export default function PostPage() {
                                         <textarea
                                             {...field}
                                             rows={3}
-                                            className="w-full rounded-2xl border border-ink/10 px-3 py-2 outline-none"
+                                            className={inputClass}
                                         />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )}
                         />
-                        <button className="mt-3 rounded-full bg-ink px-4 py-2 text-sm text-paper">
+                        <button className={`${btnPrimary} mt-3`}>
                             Send
                         </button>
                     </form>

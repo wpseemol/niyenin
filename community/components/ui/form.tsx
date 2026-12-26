@@ -58,7 +58,7 @@ function useFormField() {
 
 function FormLabel({ className, ...props }: React.ComponentProps<typeof Label>) {
   const { error, formItemId } = useFormField();
-  return <Label className={cn(error && "text-live", className)} htmlFor={formItemId} {...props} />;
+  return <Label className={cn(error && "text-error", className)} htmlFor={formItemId} {...props} />;
 }
 
 function FormControl({ ...props }: React.ComponentProps<"div">) {
@@ -74,7 +74,7 @@ function FormControl({ ...props }: React.ComponentProps<"div">) {
 }
 
 function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
-  return <p className={cn("text-xs leading-5 text-ink/55", className)} {...props} />;
+  return <p className={cn("text-xs leading-5 text-text-secondary", className)} {...props} />;
 }
 
 function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
@@ -82,7 +82,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
   const body = error ? String(error.message ?? "") : props.children;
   if (!body) return null;
   return (
-    <p id={formMessageId} className={cn("text-xs text-live", className)} {...props}>
+    <p id={formMessageId} className={cn("text-xs text-error", className)} {...props}>
       {body}
     </p>
   );

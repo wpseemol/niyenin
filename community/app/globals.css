@@ -1,29 +1,53 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f3eee4;
-  --ink: #1c1915;
-  --clay: #e7d3bf;
-  --live: #c81d3a;
-  --moss: #2f5d50;
+  --bg-base: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f5f7f5;
+  --text-primary: #19191d;
+  --text-secondary: #666666;
+  --border-default: #e6e6e6;
+  --brand-primary: #00b207;
+  --brand-hover: #2c742f;
+  --brand-deep: #002603;
+  --brand-tint: #e7ffe4;
+  --error: #e31d1c;
+
+  /* Existing lookbook class names now resolve to the storefront palette. */
+  --paper: var(--bg-subtle);
+  --ink: var(--text-primary);
+  --clay: var(--brand-tint);
+  --live: var(--brand-primary);
+  --moss: var(--brand-hover);
 }
 
 @theme inline {
+  --color-bg-base: var(--bg-base);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border-default: var(--border-default);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-tint: var(--brand-tint);
+  --color-error: var(--error);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-clay: var(--clay);
   --color-live: var(--live);
   --color-moss: var(--moss);
-  --font-sans: var(--font-outfit);
-  --font-serif: var(--font-fraunces);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-outfit), sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 .font-serif {
-  font-family: var(--font-fraunces), serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
 }

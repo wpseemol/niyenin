@@ -105,9 +105,9 @@ export default function LiveRoomPage() {
         setLive(data.live);
     }
 
-    if (error) return <p className="p-6 text-sm text-live">{error}</p>;
+    if (error) return <p className="p-6 text-sm text-error">{error}</p>;
     if (!live)
-        return <p className="p-6 text-sm text-paper/70">Opening the stage…</p>;
+        return <p className="p-6 text-sm text-text-secondary">Opening the stage…</p>;
 
     const playback = live.playback_url;
     const isFile = playback
@@ -115,14 +115,14 @@ export default function LiveRoomPage() {
         : false;
 
     return (
-        <div className="min-h-screen bg-[#14110e] text-paper">
+        <div className="min-h-screen bg-brand-deep text-white">
             <div className="mx-auto grid min-h-screen max-w-375 gap-4 p-4 lg:grid-cols-[240px_minmax(0,1fr)_300px]">
                 <aside className="space-y-3">
-                    <Link href="/live" className="text-sm text-paper/60">
+                    <Link href="/live" className="text-sm text-white/70 hover:text-white">
                         ← Stages
                     </Link>
-                    <p className="font-serif text-2xl">{live.title}</p>
-                    <p className="text-sm text-paper/55">
+                    <p className="text-2xl font-semibold">{live.title}</p>
+                    <p className="text-sm text-white/70">
                         {displayName(live.host)}
                     </p>
                     <div className="space-y-2">
@@ -133,10 +133,10 @@ export default function LiveRoomPage() {
                                 onClick={() =>
                                     isHost && void feature(product.id)
                                 }
-                                className={`w-full rounded-2xl p-3 text-left text-sm ${
+                                className={`w-full rounded border p-3 text-left text-sm ${
                                     live.featured_product?.id === product.id
-                                        ? "bg-live text-white"
-                                        : "bg-white/8"
+                                        ? "border-brand-primary bg-brand-primary text-white"
+                                        : "border-white/15 bg-white/8"
                                 }`}
                             >
                                 <span className="block">{product.name}</span>
@@ -148,9 +148,9 @@ export default function LiveRoomPage() {
                     </div>
                 </aside>
 
-                <section className="relative overflow-hidden rounded-[28px] bg-black">
+                <section className="relative overflow-hidden rounded-xl border border-white/15 bg-black">
                     <div className="absolute left-4 top-4 z-10 flex items-center gap-2">
-                        <span className="rounded-full bg-live px-2 py-1 text-xs font-medium">
+                        <span className="rounded bg-brand-primary px-2 py-1 text-xs font-semibold">
                             {live.status === "live" ? "LIVE" : "ENDED"}
                         </span>
                         <span className="rounded-full bg-black/50 px-2 py-1 text-xs">
@@ -182,10 +182,10 @@ export default function LiveRoomPage() {
                     ) : (
                         <div className="grid min-h-[70vh] place-items-center px-8 text-center">
                             <div>
-                                <p className="font-serif text-4xl">
+                                <p className="text-4xl font-semibold">
                                     {live.title}
                                 </p>
-                                <p className="mt-3 text-sm text-paper/60">
+                                <p className="mt-3 text-sm text-white/70">
                                     The host is on stage. Add a playback link
                                     when you start if viewers should see the
                                     stream here.
@@ -194,9 +194,9 @@ export default function LiveRoomPage() {
                         </div>
                     )}
                     {live.featured_product && (
-                        <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl bg-black/65 p-3 backdrop-blur">
+                        <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-xl border border-white/15 bg-black/65 p-3 backdrop-blur">
                             <div>
-                                <p className="text-xs uppercase tracking-[0.18em] text-paper/50">
+                                <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">
                                     Featured
                                 </p>
                                 <p>{live.featured_product.name}</p>
@@ -206,14 +206,14 @@ export default function LiveRoomPage() {
                     )}
                 </section>
 
-                <aside className="flex min-h-[70vh] flex-col rounded-[28px] bg-white/6 p-4">
-                    <p className="text-xs uppercase tracking-[0.18em] text-paper/45">
+                <aside className="flex min-h-[70vh] flex-col rounded-xl border border-white/15 bg-white/6 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-white/60">
                         Margin notes
                     </p>
                     <div className="mt-3 flex-1 space-y-3 overflow-y-auto">
                         {messages.map((message) => (
                             <p key={message.id} className="text-sm">
-                                <span className="text-paper/50">
+                                <span className="text-white/60">
                                     {displayName(message.author)} ·{" "}
                                 </span>
                                 {message.body}
@@ -235,7 +235,7 @@ export default function LiveRoomPage() {
                                                 <input
                                                     {...field}
                                                     placeholder="Say something…"
-                                                    className="w-full rounded-full bg-white/10 px-4 py-2 text-sm outline-none"
+                                                    className="w-full rounded border border-white/20 bg-white/10 px-4 py-2 text-sm outline-none focus:border-brand-primary"
                                                 />
                                             </FormControl>
                                             <FormMessage />
@@ -249,7 +249,7 @@ export default function LiveRoomPage() {
                         <button
                             type="button"
                             onClick={() => setConfirm(true)}
-                            className="mt-3 text-sm text-live"
+                            className="mt-3 text-sm font-medium text-error"
                         >
                             End stage
                         </button>
