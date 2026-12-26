@@ -133,6 +133,8 @@ const en = {
         rights: "All Rights Reserved.",
         /** Bottom-bar CTA — opens the staff/seller dashboard login. */
         goToDashboard: "Go to Dashboard",
+        /** Bottom-bar CTA — opens the community lookbook. */
+        goToCommunity: "Go to Community",
         paymentMethods: "Accepted payment methods",
         links: {
             laptops: "Laptops & Computers",
@@ -155,6 +157,7 @@ const en = {
             support: "Product Support",
             becomeSeller: "Become a seller",
             supportChat: "Support chat",
+            community: "Community",
         },
     } satisfies {
         logoAlt: string;
@@ -168,6 +171,7 @@ const en = {
         copyright: string;
         rights: string;
         goToDashboard: string;
+        goToCommunity: string;
         paymentMethods: string;
         links: Record<string, string>;
     },
@@ -814,6 +818,7 @@ type En = typeof en;
 export type Dictionary = Omit<En, "footer"> & {
     footer: Omit<En["footer"], "sellAndManage"> & {
         goToDashboard: string;
+        goToCommunity: string;
     };
 };
 export default en;

@@ -133,6 +133,7 @@ Environment (Production):
 | `NEXT_PUBLIC_API_URL` | `https://api.niyenin.com` |
 | `NEXT_PUBLIC_APP_URL` | `https://www.niyenin.com` |
 | `NEXT_PUBLIC_DASHBOARD_URL` | `https://dashboard.niyenin.com` |
+| `NEXT_PUBLIC_COMMUNITY_URL` | Community lookbook origin. Local default is `http://localhost:3001`. |
 | `NEXT_PUBLIC_MEDIA_URL` | only if images are on S3/R2; otherwise omit it and images load from the API `/uploads` path |
 | `AUTH_SECRET` | 32+ random bytes. Server-only. |
 | `REVALIDATE_SECRET` | same as the API |

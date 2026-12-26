@@ -134,6 +134,7 @@ const bn: Dictionary = {
         copyright: "কপিরাইট © {year}।",
         rights: "সর্বস্বত্ব সংরক্ষিত।",
         goToDashboard: "ড্যাশবোর্ডে যান",
+        goToCommunity: "কমিউনিটিতে যান",
         paymentMethods: "গৃহীত পেমেন্ট পদ্ধতি",
         links: {
             laptops: "ল্যাপটপ ও কম্পিউটার",
@@ -156,6 +157,7 @@ const bn: Dictionary = {
             support: "পণ্য সহায়তা",
             becomeSeller: "বিক্রেতা হোন",
             supportChat: "সাপোর্ট চ্যাট",
+            community: "কমিউনিটি",
         },
     },
     reviews: {

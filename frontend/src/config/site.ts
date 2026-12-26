@@ -23,6 +23,10 @@ export const siteConfig = {
     dashboardUrl:
         process.env.NEXT_PUBLIC_DASHBOARD_URL?.replace(/\/$/, "") ??
         "http://localhost:4173",
+    /** Community lookbook origin (posts, films, live stages). */
+    communityUrl:
+        process.env.NEXT_PUBLIC_COMMUNITY_URL?.replace(/\/$/, "") ??
+        "http://localhost:3001",
     locale: "en_BD",
     language: "en",
     keywords: [

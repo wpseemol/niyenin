@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { orderSocialLinks } from "@/lib/socialLinks";
 import Link from "next/link";
-import { LayoutDashboard } from "lucide-react";
+import { LayoutDashboard, Users } from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
 import { selectAuthHydrated, selectAuthUser } from "@/store/authSlice";
 import { selectSiteChrome } from "@/store/siteChromeSlice";
@@ -12,7 +12,9 @@ import { resolveStorefrontHref } from "@/lib/storefrontLinks";
 import { useI18n } from "@/components/providers/LocaleProvider";
 import { AppStoreBadgeIcon, GooglePlayBadgeIcon } from "@/components/home/StoreBadges";
 import { format } from "@/i18n/config";
+import { communityCtaLabel } from "@/i18n/communityCta";
 import { dashboardCtaLabel } from "@/i18n/dashboardCta";
+import { siteConfig } from "@/config/site";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 /** Guests hitting /account are bounced to login — link them there directly. */
@@ -59,6 +61,7 @@ const customerCareLinks: FallbackLink[] = [
     { key: "faq", href: "/faq" },
     { key: "becomeSeller", href: "/become-seller" },
     { key: "supportChat", href: SUPPORT_CHAT_HREF },
+    { key: "community", href: siteConfig.communityUrl, external: true },
 ];
 
 function isFaqHref(href: string): boolean {
@@ -105,6 +108,16 @@ function withRequiredCareLinks(
     }
     if (!next.some((l) => resolveStorefrontHref(l.href).href.split(/[?#]/)[0] === SUPPORT_CHAT_HREF)) {
         next.push({ label: labels.supportChat, href: SUPPORT_CHAT_HREF });
+    }
+    const communityHref = siteConfig.communityUrl;
+    if (
+        !next.some(
+            (l) =>
+                l.href.replace(/\/$/, "") === communityHref ||
+                l.label.trim().toLowerCase() === labels.community.trim().toLowerCase(),
+        )
+    ) {
+        next.push({ label: labels.community, href: communityHref, external: true });
     }
     return next;
 }
@@ -196,6 +209,8 @@ export default function Footer() {
     const { t, locale } = useI18n();
     const footer = t.footer;
     const goToDashboard = dashboardCtaLabel(locale);
+    const goToCommunity = communityCtaLabel(locale);
+    const communityHref = siteConfig.communityUrl;
     const findLinksRaw =
         chrome.nav.footer_find.length > 0
             ? chrome.nav.footer_find
@@ -436,19 +451,34 @@ export default function Footer() {
                             })}
                         </ul>
 
-                        <a
-                            href={dashboardHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex shrink-0 items-center gap-1.5 text-[13px] text-text-secondary transition-colors hover:text-brand-primary"
-                        >
-                            <LayoutDashboard
-                                className="size-3.5 shrink-0"
-                                strokeWidth={1.75}
-                                aria-hidden
-                            />
-                            {goToDashboard}
-                        </a>
+                        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                            <a
+                                href={communityHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex shrink-0 items-center gap-1.5 text-[13px] text-text-secondary transition-colors hover:text-brand-primary"
+                            >
+                                <Users
+                                    className="size-3.5 shrink-0"
+                                    strokeWidth={1.75}
+                                    aria-hidden
+                                />
+                                {goToCommunity}
+                            </a>
+                            <a
+                                href={dashboardHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex shrink-0 items-center gap-1.5 text-[13px] text-text-secondary transition-colors hover:text-brand-primary"
+                            >
+                                <LayoutDashboard
+                                    className="size-3.5 shrink-0"
+                                    strokeWidth={1.75}
+                                    aria-hidden
+                                />
+                                {goToDashboard}
+                            </a>
+                        </div>
 
                         <Image
                             src="/images/payment-methods.png"
