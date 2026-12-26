@@ -219,7 +219,7 @@ export function CategoryIconPicker({
           </div>
         ) : null}
 
-        <div ref={gridRef} className="relative max-h-[320px] overflow-y-auto p-3">
+        <div ref={gridRef} className="relative max-h-80 overflow-y-auto p-3">
           {filtered.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
               No icons match “{query}”.
@@ -322,7 +322,7 @@ export function CategoryIconBadge({
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center border border-brand-primary/15 bg-gradient-to-br from-brand-tint to-background text-brand-deep",
+        "flex shrink-0 items-center justify-center border border-brand-primary/15 bg-linear-to-br from-brand-tint to-background text-brand-deep",
         dims.box,
         dims.rounded,
         className,

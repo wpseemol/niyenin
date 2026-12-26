@@ -66,7 +66,7 @@ function LookbookFeed({ q }: { q: string }) {
   return (
     <div className="grid gap-6 pb-20 lg:grid-cols-[minmax(0,1fr)_280px] lg:pb-0">
       <div className="space-y-6">
-        <section className="overflow-hidden rounded-[32px] bg-ink px-6 py-7 text-paper">
+        <section className="overflow-hidden rounded-4xl bg-ink px-6 py-7 text-paper">
           <p className="text-[11px] uppercase tracking-[0.24em] text-paper/50">Not a timeline</p>
           <h1 className="mt-2 max-w-xl font-serif text-4xl leading-tight sm:text-5xl">
             Looks, films, and live stages from the market.
@@ -89,7 +89,7 @@ function LookbookFeed({ q }: { q: string }) {
                 <Link
                   key={live.id}
                   href={`/live/${live.id}`}
-                  className="min-w-[220px] rounded-[24px] bg-white p-4 shadow-sm ring-1 ring-ink/5"
+                  className="min-w-55 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-ink/5"
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="rounded-full bg-live px-2 py-0.5 font-medium text-white">LIVE</span>
@@ -120,7 +120,7 @@ function LookbookFeed({ q }: { q: string }) {
             <article key={post.id} className="mb-4 break-inside-avoid overflow-hidden rounded-[26px] bg-white shadow-sm ring-1 ring-ink/5">
               <Link href={`/posts/${post.id}`} className="block">
                 {post.media[0]?.kind === "video" ? (
-                  <video src={post.media[0].url} className="max-h-[420px] w-full object-cover" muted playsInline />
+                  <video src={post.media[0].url} className="max-h-105 w-full object-cover" muted playsInline />
                 ) : post.media[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={post.media[0].url} alt="" className="w-full object-cover" />

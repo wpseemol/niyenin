@@ -51,7 +51,7 @@ function Section({
 }) {
   return (
     <section className="rounded-2xl border border-border/80 bg-card">
-      <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-gradient-to-r from-brand-tint/50 via-background to-background px-4 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-linear-to-r from-brand-tint/50 via-background to-background px-4 py-2.5">
         <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wide text-foreground uppercase">
           <Icon className="size-3.5 text-brand-primary" />
           {title}

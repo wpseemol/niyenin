@@ -46,12 +46,12 @@ function BannerHero(props: HeroProps) {
     const { kicker, name, tagline, description, logo, banner, rating, meta, actions } = props;
     return (
         <section className="relative overflow-hidden border-b border-border-default">
-            <div className="relative min-h-65 w-full bg-gradient-to-br from-sc-accent-deep via-sc-accent-deep to-sc-accent sm:min-h-80">
+            <div className="relative min-h-65 w-full bg-linear-to-br from-sc-accent-deep via-sc-accent-deep to-sc-accent sm:min-h-80">
                 {banner?.path ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={banner.path} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
                 ) : null}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/5" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/35 to-black/5" />
                 <div className="container relative mx-auto flex min-h-65 items-end px-4 pb-7 pt-16 sm:min-h-80 sm:px-6 sm:pb-9">
                     <div className="flex w-full flex-col gap-5 sm:flex-row sm:items-end">
                         <Logo
@@ -106,7 +106,7 @@ function SplitHero(props: HeroProps) {
                     </div>
                     {actions ? <div className="mt-6 flex flex-wrap gap-2">{actions}</div> : null}
                 </div>
-                <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-border-default bg-gradient-to-br from-sc-accent-deep to-sc-accent">
+                <div className="relative aspect-16/10 overflow-hidden rounded-2xl border border-border-default bg-linear-to-br from-sc-accent-deep to-sc-accent">
                     {banner?.path ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={banner.path} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />

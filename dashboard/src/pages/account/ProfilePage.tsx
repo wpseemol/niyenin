@@ -187,7 +187,7 @@ function PhotoSection({
 
   return (
     <>
-      <div className="overflow-hidden rounded-xl border border-dashed border-border bg-gradient-to-br from-muted/40 via-background to-brand-tint/20 p-4">
+      <div className="overflow-hidden rounded-xl border border-dashed border-border bg-linear-to-br from-muted/40 via-background to-brand-tint/20 p-4">
         <div className="flex flex-wrap items-center gap-5">
           <AvatarPreview user={user} size="lg" />
           <div className="min-w-0 flex-1 space-y-2">

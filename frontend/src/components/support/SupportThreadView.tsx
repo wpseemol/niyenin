@@ -207,7 +207,7 @@ export default function SupportThreadView({ ticketId }: { ticketId: string }) {
               ) : (
                 <li key={m.id} className={`flex flex-col gap-1 ${m.from === "requester" ? "items-end" : "items-start"}`}>
                   <div
-                    className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
+                    className={`max-w-[85%] whitespace-pre-wrap wrap-break-word rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
                       m.from === "requester"
                         ? "rounded-br-sm bg-brand-primary text-white"
                         : "rounded-bl-sm border border-border-default bg-bg-surface text-text-primary"

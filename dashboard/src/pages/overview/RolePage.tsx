@@ -368,7 +368,7 @@ export function RolePage({ role }: { role: RolePageKey }) {
       {/* Capabilities + quick links */}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <section className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
-          <div className="flex items-start gap-3 border-b border-border/70 bg-gradient-to-r from-brand-tint/40 via-background to-background px-5 py-4">
+          <div className="flex items-start gap-3 border-b border-border/70 bg-linear-to-r from-brand-tint/40 via-background to-background px-5 py-4">
             <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-white shadow-sm">
               <Icon className="size-3.5" />
             </span>
@@ -404,7 +404,7 @@ export function RolePage({ role }: { role: RolePageKey }) {
         </section>
 
         <section className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
-          <div className="flex items-start gap-3 border-b border-border/70 bg-gradient-to-r from-brand-tint/40 via-background to-background px-5 py-4">
+          <div className="flex items-start gap-3 border-b border-border/70 bg-linear-to-r from-brand-tint/40 via-background to-background px-5 py-4">
             <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-white shadow-sm">
               <ArrowRight className="size-3.5" />
             </span>
@@ -422,7 +422,7 @@ export function RolePage({ role }: { role: RolePageKey }) {
               <Link
                 key={link.to}
                 to={link.to}
-                className="group flex items-center gap-3 rounded-xl border border-border/70 bg-gradient-to-br from-background to-muted/20 px-3.5 py-3 transition-all hover:border-brand-primary/30 hover:shadow-sm"
+                className="group flex items-center gap-3 rounded-xl border border-border/70 bg-linear-to-br from-background to-muted/20 px-3.5 py-3 transition-all hover:border-brand-primary/30 hover:shadow-sm"
               >
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-tint text-brand-deep transition-colors group-hover:bg-brand-primary group-hover:text-white">
                   <link.icon className="size-4" />

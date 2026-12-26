@@ -19,7 +19,7 @@ export function ContentHero({
     return (
         <>
             <ShowcaseBreadcrumb label={breadcrumbLabel} items={crumbs} />
-            <section className="relative overflow-hidden border-b border-border-default bg-gradient-to-br from-brand-deep via-[#0a4a10] to-brand-primary text-white dark:from-[#0b2a0e] dark:via-[#0f3a13] dark:to-[#167a1b]">
+            <section className="relative overflow-hidden border-b border-border-default bg-linear-to-br from-brand-deep via-[#0a4a10] to-brand-primary text-white dark:from-[#0b2a0e] dark:via-[#0f3a13] dark:to-[#167a1b]">
                 <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-white/10 blur-3xl" />
                 <div className="pointer-events-none absolute -bottom-24 left-1/3 size-72 rounded-full bg-black/10 blur-3xl" />
                 <div className="container relative mx-auto px-4 py-10 sm:px-6 sm:py-12 lg:py-14">

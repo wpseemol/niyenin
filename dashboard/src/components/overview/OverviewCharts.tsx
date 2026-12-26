@@ -184,7 +184,7 @@ export function TrendChart({ data }: { data: OverviewData }) {
         </div>
       </CardHeader>
       <CardContent className="px-2 pt-4 pb-3 sm:px-5">
-        <ChartContainer config={trendConfig} className="aspect-auto h-[280px] w-full">
+        <ChartContainer config={trendConfig} className="aspect-auto h-70 w-full">
           {metric === "orders" ? (
             <BarChart data={timeseries} margin={{ left: 0, right: 8 }}>
               <CartesianGrid vertical={false} />
@@ -247,7 +247,7 @@ export function TrendChart({ data }: { data: OverviewData }) {
 
 function EmptyChart({ text }: { text: string }) {
   return (
-    <div className="flex h-[220px] items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 px-4 text-center text-sm text-muted-foreground">
+    <div className="flex h-55 items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 px-4 text-center text-sm text-muted-foreground">
       {text}
     </div>
   );
@@ -283,7 +283,7 @@ function DonutCard({
           <EmptyChart text={empty} />
         ) : (
           <>
-            <ChartContainer config={config} className="mx-auto aspect-square h-[190px]">
+            <ChartContainer config={config} className="mx-auto aspect-square h-47.5">
               <PieChart>
                 <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel nameKey="key" />} />
                 <Pie data={rows} dataKey="value" nameKey="key" innerRadius={56} outerRadius={84} paddingAngle={rows.length > 1 ? 2 : 0} strokeWidth={2}>
@@ -379,7 +379,7 @@ export function PaymentMethodChart({ data }: { data: OverviewData }) {
           <EmptyChart text="No paid orders in this period." />
         ) : (
           <>
-            <ChartContainer config={paymentConfig} className="aspect-auto h-[190px] w-full">
+            <ChartContainer config={paymentConfig} className="aspect-auto h-47.5 w-full">
               <BarChart data={rows} margin={{ top: 12, left: 0, right: 4 }}>
                 <CartesianGrid vertical={false} />
                 <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} interval={0} />

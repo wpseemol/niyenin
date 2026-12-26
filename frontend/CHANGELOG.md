@@ -5,6 +5,10 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-26
 
+### Tailwind v4 canonical classes
+
+- Storefront components: replace classes the Tailwind v4 IntelliSense flags with the current names, including `bg-gradient-to-*` → `bg-linear-to-*`, `break-words` → `wrap-break-word`, `aspect-[4/3]` → `aspect-4/3`, and spacing values such as `z-[90]` → `z-90` and `min-h-[2.5rem]` → `min-h-10`.
+
 ### README: Next.js upgrade command
 
 - Root `README.md` and `frontend/README.md`: document `pnpm next upgrade --revision latest` for the storefront.

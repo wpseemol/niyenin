@@ -84,7 +84,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
                     "relative z-10 flex size-6 items-center justify-center rounded-full bg-white shadow-sm",
                     "ring-1 ring-brand-primary/15",
                     "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                    isDark ? "translate-y-[22px]" : "translate-y-0",
+                    isDark ? "translate-y-5.5" : "translate-y-0",
                 )}
             >
                 <span className="relative flex size-4 items-center justify-center text-brand-primary">

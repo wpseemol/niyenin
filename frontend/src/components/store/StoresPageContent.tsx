@@ -22,7 +22,7 @@ function StoreCard({ store, t, locale }: { store: StorefrontStore; t: T; locale:
       className="showcase-theme group overflow-hidden rounded-xl border border-border-default bg-bg-surface transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-sc-accent"
     >
       <Link href={`/stores/${store.slug}`} className="block">
-        <div className="relative aspect-[16/7] bg-gradient-to-br from-sc-accent-deep to-sc-accent">
+        <div className="relative aspect-16/7 bg-linear-to-br from-sc-accent-deep to-sc-accent">
           {store.banner?.path ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={store.banner.path} alt="" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
@@ -46,7 +46,7 @@ function StoreCard({ store, t, locale }: { store: StorefrontStore; t: T; locale:
           <h2 className="mt-3 truncate text-base font-semibold text-text-primary group-hover:text-sc-accent-text">
             {display.name}
           </h2>
-          <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-[13px] leading-relaxed text-text-secondary">
+          <p className="mt-1 line-clamp-2 min-h-10 text-[13px] leading-relaxed text-text-secondary">
             {display.description?.trim() || "\u00a0"}
           </p>
           <div className="mt-3 flex items-center justify-between border-t border-border-default pt-3 text-xs">

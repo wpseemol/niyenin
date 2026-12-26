@@ -5,6 +5,10 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-26
 
+### Tailwind v4 canonical classes
+
+- Admin components and pages: replace classes the Tailwind v4 IntelliSense flags with the current names, including `bg-gradient-to-*` → `bg-linear-to-*`, `data-[disabled]` → `data-disabled`, `supports-[backdrop-filter]` → `supports-backdrop-filter`, CSS variable shorthand such as `h-(--radix-select-trigger-height)`, and spacing values such as `h-[280px]` → `h-70`.
+
 ### README: Next.js upgrade command
 
 - Root `README.md`: document Next.js upgrade commands for `frontend/` and `community/`.

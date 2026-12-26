@@ -29,7 +29,7 @@ export function StoreFormSection({
 }) {
   return (
     <section className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
-      <div className="flex items-start gap-3 border-b border-border/70 bg-gradient-to-r from-brand-tint/50 via-background to-background px-5 py-4">
+      <div className="flex items-start gap-3 border-b border-border/70 bg-linear-to-r from-brand-tint/50 via-background to-background px-5 py-4">
         <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-[11px] font-bold text-white">
           {step}
         </span>
@@ -109,7 +109,7 @@ export function StoreImageDropzone({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border border-dashed bg-gradient-to-br from-muted/40 via-background to-brand-tint/20 transition-colors",
+        "overflow-hidden rounded-xl border border-dashed bg-linear-to-br from-muted/40 via-background to-brand-tint/20 transition-colors",
         error ? "border-destructive/60" : "border-border",
       )}
     >
@@ -123,7 +123,7 @@ export function StoreImageDropzone({
           className={cn(
             "relative flex shrink-0 items-center justify-center overflow-hidden border border-border bg-background shadow-sm",
             isBanner
-              ? "aspect-[21/7] w-full rounded-xl"
+              ? "aspect-21/7 w-full rounded-xl"
               : "size-24 rounded-xl",
           )}
         >
@@ -276,7 +276,7 @@ export function StoreLivePreview({
 
       <div className="relative z-10 -mt-6 space-y-4 px-5 pb-5">
         <div className="overflow-hidden rounded-xl border border-border bg-background shadow-sm">
-          <div className="relative aspect-[4/3] bg-gradient-to-br from-muted/60 to-brand-tint/30">
+          <div className="relative aspect-4/3 bg-linear-to-br from-muted/60 to-brand-tint/30">
             {imageUrl ? (
               <img
                 src={imageUrl}
@@ -348,7 +348,7 @@ export function StoreStickyActions({
   message?: ReactNode;
 }) {
   return (
-    <div className="sticky bottom-3 z-10 rounded-2xl border border-border/80 bg-background/95 p-3 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <div className="sticky bottom-3 z-10 rounded-2xl border border-border/80 bg-background/95 p-3 shadow-lg backdrop-blur supports-backdrop-filter:bg-background/80">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 text-sm">{message}</div>
         <div className="flex flex-wrap items-center gap-2">{children}</div>

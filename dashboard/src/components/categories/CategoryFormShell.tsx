@@ -41,7 +41,7 @@ export function CategoryFormSection({
         className,
       )}
     >
-      <div className="flex items-start gap-3 border-b border-border/70 bg-gradient-to-r from-brand-tint/50 via-background to-background px-5 py-4">
+      <div className="flex items-start gap-3 border-b border-border/70 bg-linear-to-r from-brand-tint/50 via-background to-background px-5 py-4">
         <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-[11px] font-bold text-white">
           {step}
         </span>
@@ -241,7 +241,7 @@ export function CategoryCoverDropzone({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border border-dashed bg-gradient-to-br from-muted/40 via-background to-brand-tint/20 transition-colors",
+        "overflow-hidden rounded-xl border border-dashed bg-linear-to-br from-muted/40 via-background to-brand-tint/20 transition-colors",
         error ? "border-destructive/60" : "border-border",
       )}
     >
@@ -322,7 +322,7 @@ export function CategoryStickyActions({
   message,
 }: CategoryStickyActionsProps) {
   return (
-    <div className="sticky bottom-3 z-10 rounded-2xl border border-border/80 bg-background/95 p-3 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <div className="sticky bottom-3 z-10 rounded-2xl border border-border/80 bg-background/95 p-3 shadow-lg backdrop-blur supports-backdrop-filter:bg-background/80">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 text-sm">{message}</div>
         <div className="flex flex-wrap items-center gap-2">{children}</div>

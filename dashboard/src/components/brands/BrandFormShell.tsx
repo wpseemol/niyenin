@@ -28,7 +28,7 @@ export function BrandFormSection({
 }) {
   return (
     <section className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
-      <div className="flex items-start gap-3 border-b border-border/70 bg-gradient-to-r from-brand-tint/50 via-background to-background px-5 py-4">
+      <div className="flex items-start gap-3 border-b border-border/70 bg-linear-to-r from-brand-tint/50 via-background to-background px-5 py-4">
         <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-[11px] font-bold text-white">
           {step}
         </span>
@@ -92,7 +92,7 @@ export function BrandImageDropzone({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border border-dashed bg-gradient-to-br from-muted/40 via-background to-brand-tint/20 transition-colors",
+        "overflow-hidden rounded-xl border border-dashed bg-linear-to-br from-muted/40 via-background to-brand-tint/20 transition-colors",
         error ? "border-destructive/60" : "border-border",
       )}
     >
@@ -231,7 +231,7 @@ export function BrandLivePreview({
       <div className="relative z-10 -mt-5 space-y-4 px-5 pb-5">
         <div className="rounded-xl border border-border bg-background p-4 shadow-sm">
           <div className="flex items-start gap-3">
-            <div className="flex size-12 items-center justify-center overflow-hidden rounded-xl border border-brand-primary/15 bg-gradient-to-br from-brand-tint to-background text-brand-deep">
+            <div className="flex size-12 items-center justify-center overflow-hidden rounded-xl border border-brand-primary/15 bg-linear-to-br from-brand-tint to-background text-brand-deep">
               {imageUrl ? (
                 <img
                   src={imageUrl}
@@ -291,7 +291,7 @@ export function BrandStickyActions({
   message?: ReactNode;
 }) {
   return (
-    <div className="sticky bottom-3 z-10 rounded-2xl border border-border/80 bg-background/95 p-3 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <div className="sticky bottom-3 z-10 rounded-2xl border border-border/80 bg-background/95 p-3 shadow-lg backdrop-blur supports-backdrop-filter:bg-background/80">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 text-sm">{message}</div>
         <div className="flex flex-wrap items-center gap-2">{children}</div>

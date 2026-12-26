@@ -700,7 +700,7 @@ export function ProductCreatePage() {
                       Generate variants
                     </Button>
                     <Input
-                      className="max-w-[140px]"
+                      className="max-w-35"
                       type="number"
                       min={0}
                       step="0.01"

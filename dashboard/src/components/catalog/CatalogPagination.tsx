@@ -60,7 +60,7 @@ export function CatalogPagination({
           value={String(limit)}
           onValueChange={(v) => onLimit(Number(v))}
         >
-          <SelectTrigger size="sm" className="w-[110px]" aria-label="Rows per page">
+          <SelectTrigger size="sm" className="w-27.5" aria-label="Rows per page">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

@@ -19,7 +19,7 @@ export function ConfirmDialog({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[90] grid place-items-center bg-ink/40 p-4">
+    <div className="fixed inset-0 z-90 grid place-items-center bg-ink/40 p-4">
       <div className="w-full max-w-md rounded-[28px] bg-paper p-6 shadow-2xl">
         <h2 className="font-serif text-2xl text-ink">{title}</h2>
         <p className="mt-2 text-sm leading-6 text-ink/65">{description}</p>

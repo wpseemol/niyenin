@@ -184,7 +184,7 @@ export function WorldMap({
       onMouseLeave={() => setHover(null)}
     >
       {!features ? (
-        <div className="aspect-[960/470] w-full animate-pulse rounded-xl bg-muted/50" />
+        <div className="aspect-960/470 w-full animate-pulse rounded-xl bg-muted/50" />
       ) : (
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -202,7 +202,7 @@ export function WorldMap({
               fill={fillFor(p.id)}
               stroke="var(--background)"
               strokeWidth={0.5}
-              className="cursor-pointer transition-[filter,fill] duration-300 hover:brightness-110 hover:[stroke:var(--foreground)] hover:[stroke-width:0.8]"
+              className="cursor-pointer transition-[filter,fill] duration-300 hover:brightness-110 hover:[stroke:var(--foreground)] hover:stroke-[0.8]"
               onMouseMove={(e) => onMove(e, p.id, p.name)}
             />
           ))}

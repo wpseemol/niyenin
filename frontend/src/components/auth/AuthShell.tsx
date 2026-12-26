@@ -159,7 +159,7 @@ export default function AuthShell({
 
             <div className="container mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-16">
                 <div className="mx-auto grid max-w-5xl grid-cols-1 overflow-hidden rounded-2xl border border-border-default bg-bg-surface shadow-sm lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-                    <aside className="relative hidden min-h-[28rem] overflow-hidden bg-brand-primary text-white lg:block">
+                    <aside className="relative hidden min-h-112 overflow-hidden bg-brand-primary text-white lg:block">
                         {loginImageUrl ? (
                             <img
                                 src={loginImageUrl}

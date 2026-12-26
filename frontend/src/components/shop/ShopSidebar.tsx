@@ -301,7 +301,7 @@ export default function ShopSidebar({
                     <div className="group relative mt-6 flex h-8 items-center">
                         <div className="absolute inset-x-0 h-1 rounded-full bg-border-default" />
                         <div
-                            className="pointer-events-none absolute h-1 rounded-full bg-gradient-to-r from-brand-primary to-brand-hover"
+                            className="pointer-events-none absolute h-1 rounded-full bg-linear-to-r from-brand-primary to-brand-hover"
                             style={{
                                 left: thumbPos(leftPercent),
                                 right: `calc(${100 - rightPercent}% - ${(0.5 - rightPercent / 100) * THUMB}px)`,

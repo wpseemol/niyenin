@@ -254,7 +254,7 @@ export default function CategoryBrowseMenu({
                               </span>
                             </Link>
                             {children.length > 0 ? (
-                              <ul className="mt-2 flex flex-wrap gap-1 pl-[2.75rem]">
+                              <ul className="mt-2 flex flex-wrap gap-1 pl-11">
                                 {children.slice(0, 4).map((child) => (
                                   <li key={child.id}>
                                     <Link

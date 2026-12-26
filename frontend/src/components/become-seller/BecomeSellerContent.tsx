@@ -572,7 +572,7 @@ export default function BecomeSellerContent() {
                             alt={copy[doc.labelKey]}
                           />
                         ) : (
-                          <div className="mt-2 flex aspect-[4/3] items-center justify-center rounded-lg bg-bg-muted text-xs text-text-secondary">
+                          <div className="mt-2 flex aspect-4/3 items-center justify-center rounded-lg bg-bg-muted text-xs text-text-secondary">
                             {copy.noDoc}
                           </div>
                         )}

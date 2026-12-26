@@ -310,7 +310,7 @@ export function StickyFormActions({
   message?: ReactNode;
 }) {
   return (
-    <div className="sticky bottom-3 z-10 rounded-2xl border border-border/80 bg-background/95 p-3 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <div className="sticky bottom-3 z-10 rounded-2xl border border-border/80 bg-background/95 p-3 shadow-lg backdrop-blur supports-backdrop-filter:bg-background/80">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 text-sm">{message}</div>
         <div className="flex flex-wrap items-center gap-2">{children}</div>

@@ -13,7 +13,7 @@ export function HelpCta({ cta }: { cta: ContactCta }) {
         "inline-flex h-11 shrink-0 items-center justify-center rounded bg-brand-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover";
 
     return (
-        <aside className="mt-12 flex flex-col items-start gap-4 rounded-2xl border border-brand-primary/20 bg-gradient-to-br from-brand-tint/70 via-bg-surface to-bg-surface p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8 dark:from-brand-primary/10">
+        <aside className="mt-12 flex flex-col items-start gap-4 rounded-2xl border border-brand-primary/20 bg-linear-to-br from-brand-tint/70 via-bg-surface to-bg-surface p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8 dark:from-brand-primary/10">
             <div className="flex items-start gap-4">
                 <span
                     aria-hidden="true"

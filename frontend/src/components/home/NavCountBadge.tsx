@@ -31,7 +31,7 @@ export default function NavCountBadge({
       aria-label={ariaHidden ? undefined : ariaLabel}
       className={cn(
         // Sit centered on the icon’s top-right corner (parent must be `relative`).
-        "nav-count-badge pointer-events-none absolute top-0 right-0 z-10 inline-flex h-[18px] min-w-[18px] -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full bg-brand-primary px-1 text-[10px] font-bold leading-none tracking-tight text-white tabular-nums shadow-[0_1px_4px_rgba(0,178,7,0.4)] ring-2 ring-bg-surface",
+        "nav-count-badge pointer-events-none absolute top-0 right-0 z-10 inline-flex h-4.5 min-w-4.5 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full bg-brand-primary px-1 text-[10px] font-bold leading-none tracking-tight text-white tabular-nums shadow-[0_1px_4px_rgba(0,178,7,0.4)] ring-2 ring-bg-surface",
         className,
       )}
     >

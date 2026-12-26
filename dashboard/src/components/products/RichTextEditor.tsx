@@ -95,7 +95,7 @@ export function RichTextEditor({
     editorProps: {
       attributes: {
         class:
-          "rich-text-editor min-h-[160px] px-3 py-2.5 text-sm leading-relaxed outline-none",
+          "rich-text-editor min-h-40 px-3 py-2.5 text-sm leading-relaxed outline-none",
       },
     },
   });

@@ -280,7 +280,7 @@ export default function StoreChatThread({ chatId }: { chatId: string }) {
                   {m.product ? <ChatProductCard product={m.product} /> : null}
                   {m.body ? (
                     <div
-                      className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
+                      className={`max-w-[85%] whitespace-pre-wrap wrap-break-word rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
                         m.side === "customer"
                           ? "rounded-br-sm bg-brand-primary text-white"
                           : m.staff

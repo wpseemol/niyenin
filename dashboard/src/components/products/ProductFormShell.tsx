@@ -25,7 +25,7 @@ export function ProductFormSection({
 }) {
   return (
     <section className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
-      <div className="flex items-start gap-3 border-b border-border/70 bg-gradient-to-r from-brand-tint/50 via-background to-background px-5 py-4">
+      <div className="flex items-start gap-3 border-b border-border/70 bg-linear-to-r from-brand-tint/50 via-background to-background px-5 py-4">
         <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-[11px] font-bold text-white">
           {step}
         </span>
@@ -110,7 +110,7 @@ export function ProductLivePreview({
           </Badge>
         </div>
         <div className="relative mt-5 overflow-hidden rounded-xl border border-white/20 bg-white/10 shadow-lg backdrop-blur-sm">
-          <div className="aspect-[4/3] w-full bg-black/20">
+          <div className="aspect-4/3 w-full bg-black/20">
             {imageUrl ? (
               <img
                 src={imageUrl}
@@ -202,7 +202,7 @@ export function ProductStickyActions({
   message?: ReactNode;
 }) {
   return (
-    <div className="sticky bottom-3 z-10 rounded-2xl border border-border/80 bg-background/95 p-3 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <div className="sticky bottom-3 z-10 rounded-2xl border border-border/80 bg-background/95 p-3 shadow-lg backdrop-blur supports-backdrop-filter:bg-background/80">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 text-sm">{message}</div>
         <div className="flex flex-wrap items-center gap-2">{children}</div>
@@ -213,7 +213,7 @@ export function ProductStickyActions({
 
 export function ProductEmptyIcon() {
   return (
-    <div className="flex size-12 items-center justify-center rounded-xl border border-brand-primary/15 bg-gradient-to-br from-brand-tint to-background text-brand-deep">
+    <div className="flex size-12 items-center justify-center rounded-xl border border-brand-primary/15 bg-linear-to-br from-brand-tint to-background text-brand-deep">
       <Package className="size-5" strokeWidth={1.75} />
     </div>
   );

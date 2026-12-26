@@ -5,6 +5,10 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-26
 
+### Tailwind v4 canonical classes
+
+- `components/lookbook/LookbookHome.tsx`, `components/shell/CommunityShell.tsx`, `components/ConfirmDialog.tsx`: replace arbitrary classes that Tailwind IntelliSense flags with the v4 names (`rounded-[32px]` → `rounded-4xl`, `rounded-[24px]` → `rounded-3xl`, `max-w-[1440px]` → `max-w-360`, `min-w-[220px]` → `min-w-55`, `min-w-[240px]` → `min-w-60`, `max-h-[420px]` → `max-h-105`, `z-[90]` → `z-90`).
+
 ### Lookbook home: lint errors on feed load and login redirect
 
 - `components/lookbook/LookbookHome.tsx`: stop calling `setLoading(true)` inside the effect; remount the feed when the search query changes so loading starts true without a cascading render. Unsigned likes now go to `/login` with `router.push` instead of assigning `window.location.href`.

@@ -23,7 +23,7 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-paper text-ink">
       <header className="sticky top-0 z-40 border-b border-ink/8 bg-paper/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-360 items-center gap-4 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
             <span className="grid h-9 w-9 place-items-center rounded-2xl bg-ink text-paper">
               <Aperture className="h-4 w-4" />
@@ -34,7 +34,7 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
           <form
-            className="ml-auto hidden min-w-[240px] flex-1 max-w-md items-center gap-2 rounded-full border border-ink/10 bg-white/70 px-4 py-2 md:flex"
+            className="ml-auto hidden min-w-60 flex-1 max-w-md items-center gap-2 rounded-full border border-ink/10 bg-white/70 px-4 py-2 md:flex"
             onSubmit={(event) => {
               event.preventDefault();
               const q = new FormData(event.currentTarget).get("q");
@@ -71,7 +71,7 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[88px_minmax(0,1fr)]">
+      <div className="mx-auto grid max-w-360 grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[88px_minmax(0,1fr)]">
         <nav className="hidden lg:flex lg:flex-col lg:gap-2">
           {NAV.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);

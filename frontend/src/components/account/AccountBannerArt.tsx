@@ -16,7 +16,7 @@ export function AccountBannerArt({ className }: Props) {
       {/* Quiet watermark */}
       <svg
         viewBox="0 0 160 160"
-        className="absolute right-4 top-1/2 hidden size-35 -translate-y-[55%] text-[#2E7D32] opacity-[0.12] sm:block lg:right-8 lg:size-40 dark:text-[#7ED992] dark:opacity-[0.14]"
+        className="absolute right-4 top-1/2 hidden size-35 translate-y-[-55%] text-[#2E7D32] opacity-[0.12] sm:block lg:right-8 lg:size-40 dark:text-[#7ED992] dark:opacity-[0.14]"
       >
         <circle cx="80" cy="80" r="76" fill="currentColor" opacity="0.2" />
         <circle cx="80" cy="58" r="26" fill="currentColor" />

@@ -72,7 +72,7 @@ export function ShowcasePreview({
             <p className="mt-1.5 truncate text-sm font-semibold">{name}</p>
             {values.tagline ? <p className="line-clamp-2 text-[10px] text-muted-foreground">{values.tagline}</p> : null}
           </div>
-          <div className="relative aspect-[16/10] overflow-hidden rounded-md bg-linear-to-br from-zinc-700 to-(--pv-accent)">
+          <div className="relative aspect-16/10 overflow-hidden rounded-md bg-linear-to-br from-zinc-700 to-(--pv-accent)">
             {banner?.path ? <img src={banner.path} alt="" className="absolute inset-0 size-full object-cover" /> : null}
           </div>
         </div>

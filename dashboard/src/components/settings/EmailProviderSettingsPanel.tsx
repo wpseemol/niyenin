@@ -222,7 +222,7 @@ function TestEmailCard({ token, disabled }: { token: string; disabled: boolean }
       </Form>
       {result ? (
         <p
-          className={cn("mt-3 break-words text-sm", result.ok ? "text-brand-primary" : "text-destructive")}
+          className={cn("mt-3 wrap-break-word text-sm", result.ok ? "text-brand-primary" : "text-destructive")}
           role={result.ok ? "status" : "alert"}
         >
           {result.message}

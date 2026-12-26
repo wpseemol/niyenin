@@ -152,7 +152,7 @@ export function ProductImageGalleryField({
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={cn(
-          "relative overflow-hidden rounded-xl border border-dashed bg-gradient-to-br from-muted/50 via-background to-brand-tint/30 p-4 transition-colors",
+          "relative overflow-hidden rounded-xl border border-dashed bg-linear-to-br from-muted/50 via-background to-brand-tint/30 p-4 transition-colors",
           fileError && "border-destructive/60",
           dragging && "border-brand-primary bg-brand-tint/40",
           disabled && "pointer-events-none opacity-60",
@@ -214,7 +214,7 @@ export function ProductImageGalleryField({
                   alt=""
                   className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-gradient-to-t from-black/70 to-transparent p-2 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-linear-to-t from-black/70 to-transparent p-2 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
                   <Button
                     type="button"
                     size="icon"
@@ -267,7 +267,7 @@ export function ProductImageGalleryField({
                   alt=""
                   className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-gradient-to-t from-black/70 to-transparent p-2 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-linear-to-t from-black/70 to-transparent p-2 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
                   <Button
                     type="button"
                     size="icon"

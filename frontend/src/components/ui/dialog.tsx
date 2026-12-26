@@ -25,11 +25,11 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & { closeLabel?: string }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay data-slot="dialog-overlay" className="fixed inset-0 z-[90] bg-overlay-scrim" />
+      <DialogPrimitive.Overlay data-slot="dialog-overlay" className="fixed inset-0 z-90 bg-overlay-scrim" />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-[91] grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-2xl border border-border-default bg-bg-surface p-6 text-text-primary shadow-2xl outline-none sm:max-w-lg",
+          "fixed top-1/2 left-1/2 z-91 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-2xl border border-border-default bg-bg-surface p-6 text-text-primary shadow-2xl outline-none sm:max-w-lg",
           className,
         )}
         {...props}

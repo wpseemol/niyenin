@@ -374,7 +374,7 @@ function Pagination({
           <span className="font-medium text-foreground">{total}</span>
         </span>
         <Select value={String(limit)} onValueChange={(v) => onLimit(Number(v))}>
-          <SelectTrigger size="sm" className="w-[110px]" aria-label="Rows per page">
+          <SelectTrigger size="sm" className="w-27.5" aria-label="Rows per page">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -840,7 +840,7 @@ export function OrdersPage() {
               </div>
               <div className="grid grid-cols-2 gap-2 sm:flex">
                 <Select value={paymentStatus} onValueChange={(v) => changeFilter(() => setPaymentStatus(v))}>
-                  <SelectTrigger className="w-full bg-background sm:w-[180px]" aria-label="Payment status">
+                  <SelectTrigger className="w-full bg-background sm:w-45" aria-label="Payment status">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -850,7 +850,7 @@ export function OrdersPage() {
                   </SelectContent>
                 </Select>
                 <Select value={paymentMethod} onValueChange={(v) => changeFilter(() => setPaymentMethod(v))}>
-                  <SelectTrigger className="w-full bg-background sm:w-[200px]" aria-label="Payment method">
+                  <SelectTrigger className="w-full bg-background sm:w-50" aria-label="Payment method">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -936,7 +936,7 @@ export function OrdersPage() {
             <div className={cn("relative transition-opacity", loading && "pointer-events-none opacity-60")}>
               {/* Desktop table */}
               <div className="hidden overflow-x-auto md:block">
-                <table className="w-full min-w-[980px] text-sm">
+                <table className="w-full min-w-245 text-sm">
                   <thead>
                     <tr className="border-b border-border/70 bg-muted/30 text-left text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                       <th className="w-10 px-4 py-3">
@@ -990,7 +990,7 @@ export function OrdersPage() {
                             <p>{placed.date}</p>
                             <p className="text-xs text-muted-foreground">{placed.time}</p>
                           </td>
-                          <td className="max-w-[220px] px-3 py-3">
+                          <td className="max-w-55 px-3 py-3">
                             <CustomerCell order={order} />
                           </td>
                           <td className="px-3 py-3 text-center tabular-nums">

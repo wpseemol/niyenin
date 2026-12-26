@@ -594,7 +594,7 @@ export function ReviewsModerationPage() {
               </div>
               <div className="flex gap-2">
                 <Select value={rating} onValueChange={(v) => changeFilter(() => setRating(v))}>
-                  <SelectTrigger className="w-full bg-background sm:w-[150px]" aria-label="Rating">
+                  <SelectTrigger className="w-full bg-background sm:w-37.5" aria-label="Rating">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -645,7 +645,7 @@ export function ReviewsModerationPage() {
           ) : (
             <div className={cn("relative transition-opacity", loading && "pointer-events-none opacity-60")}>
               <div className="hidden overflow-x-auto md:block">
-                <table className="w-full min-w-[1040px] text-sm">
+                <table className="w-full min-w-260 text-sm">
                   <thead>
                     <tr className="border-b border-border/70 bg-muted/30 text-left text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                       <th className="px-4 py-3">Product</th>
@@ -660,7 +660,7 @@ export function ReviewsModerationPage() {
                   <tbody className="divide-y divide-border/60">
                     {reviews.map((review) => (
                       <tr key={review.id} className="align-top transition-colors hover:bg-muted/30">
-                        <td className="max-w-[260px] px-4 py-3">
+                        <td className="max-w-65 px-4 py-3">
                           <ProductCell review={review} />
                         </td>
                         <td className="px-3 py-3 whitespace-nowrap">
@@ -670,7 +670,7 @@ export function ReviewsModerationPage() {
                         <td className="px-3 py-3">
                           <ReviewSnippet review={review} onOpen={() => setViewing(review)} />
                         </td>
-                        <td className="max-w-[220px] px-3 py-3">
+                        <td className="max-w-55 px-3 py-3">
                           <CustomerCell review={review} />
                         </td>
                         <td className="px-3 py-3">

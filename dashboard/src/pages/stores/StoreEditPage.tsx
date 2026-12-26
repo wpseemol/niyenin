@@ -830,7 +830,7 @@ export function StoreEditPage() {
             <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/80 bg-muted/20 p-4">
               <input
                 type="checkbox"
-                className="mt-1 size-4 accent-[var(--brand-primary,#00b207)]"
+                className="mt-1 size-4 accent-(--brand-primary,#00b207)"
                 checked={showBannedBrands}
                 onChange={(e) => setShowBannedBrands(e.target.checked)}
               />

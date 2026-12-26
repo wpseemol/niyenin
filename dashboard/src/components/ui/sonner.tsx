@@ -31,7 +31,7 @@ export function Toaster(props: ToasterProps) {
         unstyled: true,
         classNames: {
           toast:
-            "group relative flex w-full items-start gap-3 overflow-hidden rounded-xl border border-l-4 border-border bg-card py-3.5 pr-9 pl-4 font-sans text-card-foreground shadow-lg shadow-black/10 sm:w-[360px]",
+            "group relative flex w-full items-start gap-3 overflow-hidden rounded-xl border border-l-4 border-border bg-card py-3.5 pr-9 pl-4 font-sans text-card-foreground shadow-lg shadow-black/10 sm:w-90",
           success: "border-l-brand-primary",
           error: "border-l-destructive",
           warning: "border-l-amber-500",

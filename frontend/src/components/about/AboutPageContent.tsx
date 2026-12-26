@@ -264,7 +264,7 @@ export default function AboutPageContent() {
                 className="container mx-auto px-4 sm:px-6 py-8 sm:py-10 lg:py-12"
             >
                 <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-bg-subtle">
+                    <div className="relative aspect-4/3 w-full overflow-hidden rounded-md bg-bg-subtle">
                         <Image
                             src="/images/about/hero.jpg"
                             alt="Retail Market team collaborating in a meeting"
@@ -351,7 +351,7 @@ export default function AboutPageContent() {
                         <FeatureList />
                     </div>
 
-                    <div className="relative order-1 aspect-[4/3] w-full overflow-hidden rounded-md bg-bg-subtle lg:order-2">
+                    <div className="relative order-1 aspect-4/3 w-full overflow-hidden rounded-md bg-bg-subtle lg:order-2">
                         <Image
                             src="/images/about/ceo.jpg"
                             alt="Message from the CEO"
@@ -373,7 +373,7 @@ export default function AboutPageContent() {
                         {TEAM_IMAGES.map((image) => (
                             <div
                                 key={image.src}
-                                className="relative aspect-[4/3] overflow-hidden rounded-md bg-bg-subtle"
+                                className="relative aspect-4/3 overflow-hidden rounded-md bg-bg-subtle"
                             >
                                 <Image
                                     src={image.src}
