@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { fetchCsrf } from "@/lib/api";
 import { loginSchema, type LoginValues } from "@/lib/validators/community";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { LookIcon } from "@/components/ui/look-icon";
 import { btnPrimary, card, inputClass } from "@/lib/ui";
 import {
   Form,
@@ -58,7 +59,10 @@ export default function LoginPage() {
   return (
     <div className="mx-auto max-w-md pb-20">
       <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">Members and makers</p>
-      <h1 className="mt-2 text-3xl font-semibold">Sign in to the lookbook</h1>
+      <h1 className="mt-2 flex items-center gap-3 text-3xl font-semibold">
+        <LookIcon name="security" className="size-8" />
+        Sign in to the lookbook
+      </h1>
       <p className="mt-2 text-sm leading-6 text-text-secondary">
         Use the same Niyenin account as the shop or your store. Customers and vendors both belong here.
       </p>

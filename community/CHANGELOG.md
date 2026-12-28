@@ -5,6 +5,19 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-28
 
+### Dark mode and the Niyenin icon set
+
+- `public/icons/light/`, `public/icons/dark/` (new): the 25-icon Niyenin library, one SVG per theme. `components/ui/look-icon.tsx` (new): `LookIcon` shows the file for the current theme; `tone="white"` is for green or black buttons.
+- `lib/theme.ts`, `components/theme/ThemeToggle.tsx` (new), `app/layout.tsx`: light / dark switch in the header, saved in localStorage and applied before first paint. A first visit follows the storefront's theme cookie when both share a host.
+- `app/globals.css`: `dark` variant and the storefront's dark colours. `lib/ui.ts`, `components/ConfirmDialog.tsx`, `components/shell/CommunityShell.tsx`: `bg-white` replaced with `bg-bg-surface`; the header swaps to the light-text logo in dark mode.
+- Shell, lookbook, post, studio, stages, start-live, login and live room: Lucide icons replaced with `LookIcon`, plus icons on section titles, pinned products, prices and viewer counts. A liked look now shows a green pill.
+- `app/live/[id]/page.tsx`: the live room stays dark in both themes.
+
+### Community favicon
+
+- `app/favicon.ico` (16, 32, 48, 256 px), `app/icon.png` (512 px), `app/apple-icon.png` (180 px, opaque because iOS rounds the corners itself): dark green Niyenin "N" with leaf and people. Next.js adds the `<head>` tags from these file names, so `app/layout.tsx` needs no `icons` metadata.
+- `AGENTS.md`: note where the icons live.
+
 ### Page width matches the storefront
 
 - `app/globals.css`: add the same `container` utility as the storefront (steps by breakpoint, max 96 rem), including its `--container-padding` / `--container-center` variables.

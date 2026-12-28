@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { CommunityLive } from "@/lib/types";
 import { displayName } from "@/lib/utils";
+import { LookIcon } from "@/components/ui/look-icon";
 import { btnPrimary, card } from "@/lib/ui";
 
 export default function LiveIndexPage() {
@@ -22,9 +23,13 @@ export default function LiveIndexPage() {
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">Stages</p>
-          <h1 className="mt-2 text-3xl font-semibold">Who is live</h1>
+          <h1 className="mt-2 flex items-center gap-3 text-3xl font-semibold">
+            <LookIcon name="stages" className="size-8" />
+            Who is live
+          </h1>
         </div>
         <Link href="/live/start" className={btnPrimary}>
+          <LookIcon name="go-live" tone="white" />
           Open a stage
         </Link>
       </div>
@@ -34,8 +39,11 @@ export default function LiveIndexPage() {
           <Link key={live.id} href={`/live/${live.id}`} className={`${card} p-5 transition-colors hover:border-brand-primary`}>
             <span className="rounded bg-brand-primary px-2 py-0.5 text-xs font-semibold text-white">LIVE</span>
             <h2 className="mt-4 text-2xl font-semibold leading-tight">{live.title}</h2>
-            <p className="mt-2 text-sm text-text-secondary">
-              {displayName(live.host)} · {live.viewer_count} watching
+            <p className="mt-2 flex items-center gap-1.5 text-sm text-text-secondary">
+              <LookIcon name="popular" />
+              <span>
+                {displayName(live.host)} · {live.viewer_count} watching
+              </span>
             </p>
           </Link>
         ))}

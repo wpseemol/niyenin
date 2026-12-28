@@ -9,6 +9,7 @@ import { liveStartSchema, type LiveStartValues } from "@/lib/validators/communit
 import type { CommunityProduct } from "@/lib/types";
 import { formatTaka } from "@/lib/utils";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { LookIcon } from "@/components/ui/look-icon";
 import { btnPrimary, card, inputClass } from "@/lib/ui";
 import {
   Form,
@@ -86,7 +87,10 @@ export default function StartLivePage() {
             name="playback_url"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Playback link (optional)</FormLabel>
+                <FormLabel className="flex items-center gap-2">
+                  <LookIcon name="link" />
+                  Playback link (optional)
+                </FormLabel>
                 <FormControl>
                   <input {...field} placeholder="https://" className={inputClass} />
                 </FormControl>
@@ -96,7 +100,10 @@ export default function StartLivePage() {
             )}
           />
           <div>
-            <p className="text-sm font-medium">Pin products</p>
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <LookIcon name="pinned-product" />
+              Pin products
+            </p>
             <div className="mt-2 grid gap-2">
               {products.map((product) => {
                 const on = picked.includes(product.id);
@@ -118,7 +125,10 @@ export default function StartLivePage() {
             </div>
           </div>
           {error && <p className="text-sm text-error">{error}</p>}
-          <button className={btnPrimary}>Start stage</button>
+          <button className={btnPrimary}>
+            <LookIcon name="go-live" tone="white" />
+            Start stage
+          </button>
         </form>
       </Form>
     </div>

@@ -4,6 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import { CommunityShell } from "@/components/shell/CommunityShell";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 export const metadata: Metadata = {
   title: "Niyenin Lookbook",
@@ -12,7 +13,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${GeistSans.variable} h-full antialiased`}>
+    <html lang="en" className={`${GeistSans.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        {/* Blocking: applies the saved theme before first paint. */}
+        <script id="niyenin-theme-init" dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full bg-bg-base font-sans text-text-primary">
         <AuthProvider>
           <Suspense fallback={<div className="min-h-screen bg-bg-base" />}>

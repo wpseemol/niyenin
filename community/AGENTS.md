@@ -54,4 +54,7 @@ Visual system matches the storefront: Geist Sans, brand green `#00B207`, white c
 - Create / login / comment / live forms use shadcn-style `Form` + react-hook-form + Zod (`lib/validators/community.ts`) and safe-input checks.
 - Image uploads: JPEG/PNG/WebP/GIF, max 2 MB, min 200×200, UI copy says the server always resizes. Video: MP4/WebM, max 20 MB.
 - Deletes and ending a live need the confirm dialog.
+- **Icons:** use `LookIcon` (`components/ui/look-icon.tsx`), not Lucide. Files live in `public/icons/light` and `public/icons/dark`; a new icon needs both files and its name in `LookIconName`. Use `tone="white"` on green or black backgrounds.
+- **Dark mode:** `.dark` on `<html>`, set by `lib/theme.ts` and `ThemeToggle`. Use the tokens (`bg-bg-surface`, `text-text-primary`, …), never `bg-white`. The dark colours in `app/globals.css` mirror the storefront. The live room is always dark.
+- **Favicon:** `app/favicon.ico`, `app/icon.png` and `app/apple-icon.png` use the Next.js file convention. Replace all three together; do not add `icons` to the metadata.
 - **Page width:** the header, page body and live room sit in `container mx-auto px-4 sm:px-6` (max 96 rem), the same as the storefront. The `container` utility in `app/globals.css` mirrors `frontend/src/app/globals.css`; change both together.

@@ -11,6 +11,7 @@ import { displayName, formatTaka } from "@/lib/utils";
 import { commentSchema, type CommentValues } from "@/lib/validators/community";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { LookIcon } from "@/components/ui/look-icon";
 import {
     Form,
     FormControl,
@@ -115,7 +116,8 @@ export default function LiveRoomPage() {
         : false;
 
     return (
-        <div className="min-h-screen bg-brand-deep text-white">
+        // Always dark, whatever the site theme. `--brand-deep` turns pale in dark mode, so the colour is fixed here.
+        <div className="dark min-h-screen bg-[#002603] text-white">
             <div className="container mx-auto grid min-h-screen gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)_300px]">
                 <aside className="space-y-3">
                     <Link href="/live" className="text-sm text-white/70 hover:text-white">
@@ -153,7 +155,8 @@ export default function LiveRoomPage() {
                         <span className="rounded bg-brand-primary px-2 py-1 text-xs font-semibold">
                             {live.status === "live" ? "LIVE" : "ENDED"}
                         </span>
-                        <span className="rounded-full bg-black/50 px-2 py-1 text-xs">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-black/50 px-2 py-1 text-xs">
+                            <LookIcon name="popular" className="size-4" />
                             {live.viewer_count} watching
                         </span>
                     </div>
@@ -199,7 +202,10 @@ export default function LiveRoomPage() {
                                 <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">
                                     Featured
                                 </p>
-                                <p>{live.featured_product.name}</p>
+                                <p className="flex items-center gap-2">
+                                    <LookIcon name="pinned-product" />
+                                    {live.featured_product.name}
+                                </p>
                             </div>
                             <p>{formatTaka(live.featured_product.price)}</p>
                         </div>
@@ -207,7 +213,8 @@ export default function LiveRoomPage() {
                 </section>
 
                 <aside className="flex min-h-[70vh] flex-col rounded-xl border border-white/15 bg-white/6 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-white/60">
+                    <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-white/60">
+                        <LookIcon name="comment" />
                         Margin notes
                     </p>
                     <div className="mt-3 flex-1 space-y-3 overflow-y-auto">

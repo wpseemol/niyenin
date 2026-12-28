@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Clapperboard, Compass, Plus, Radio, Search } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { LookIcon, type LookIconName } from "@/components/ui/look-icon";
 import { displayName } from "@/lib/utils";
 import { btnOutline, btnPrimary } from "@/lib/ui";
 
-const NAV = [
-  { href: "/", label: "Lookbook", icon: Compass },
-  { href: "/live", label: "Stages", icon: Radio },
-  { href: "/create", label: "Make", icon: Plus },
+const NAV: { href: string; label: string; icon: LookIconName }[] = [
+  { href: "/", label: "Lookbook", icon: "lookbook" },
+  { href: "/live", label: "Stages", icon: "stages" },
+  { href: "/create", label: "Make", icon: "make" },
 ];
 
 export function CommunityShell({ children }: { children: React.ReactNode }) {
@@ -23,24 +24,27 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-bg-base text-text-primary">
-      <header className="sticky top-0 z-40 border-b border-border-default bg-white">
+      <header className="sticky top-0 z-40 border-b border-border-default bg-bg-surface">
         <div className="container mx-auto flex items-center gap-4 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-3">
+          <Link href="/" className="flex shrink-0 items-center gap-3">
+            {/* File names are the logo colour's target: `white` = for light backgrounds, `dark` = for dark ones. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo/niyenin-white.png" alt="Niyenin" className="h-8 w-auto" />
+            <img src="/logo/niyenin-white.png" alt="Niyenin" className="h-8 w-auto dark:hidden" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo/niyenin-dark.png" alt="Niyenin" className="hidden h-8 w-auto dark:block" />
             <span className="hidden border-l border-border-default pl-3 text-sm font-semibold text-text-primary sm:block">
               Lookbook
             </span>
           </Link>
           <form
-            className="ml-auto hidden min-w-60 max-w-md flex-1 items-center gap-2 rounded border border-border-default bg-white px-3 py-2 md:flex"
+            className="ml-auto hidden min-w-60 max-w-md flex-1 items-center gap-2 rounded border border-border-default bg-bg-surface px-3 py-2 md:flex"
             onSubmit={(event) => {
               event.preventDefault();
               const q = new FormData(event.currentTarget).get("q");
               router.push(q ? `/?q=${encodeURIComponent(String(q))}` : "/");
             }}
           >
-            <Search className="h-4 w-4 text-text-secondary" />
+            <LookIcon name="search" />
             <input
               name="q"
               placeholder="Search looks, makers, products"
@@ -49,17 +53,18 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
           </form>
           <Link
             href="/live/start"
-            className="hidden items-center justify-center gap-2 rounded bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover sm:inline-flex"
+            className="ml-auto hidden items-center justify-center gap-2 whitespace-nowrap rounded bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover sm:inline-flex md:ml-0"
           >
-            <Clapperboard className="h-4 w-4" />
+            <LookIcon name="go-live" tone="white" />
             Go live
           </Link>
+          <ThemeToggle className="ml-auto sm:ml-0" />
           {user ? (
             <button type="button" onClick={() => void logout()} className={btnOutline}>
               {displayName(user)}
             </button>
           ) : (
-            <Link href="/login" className={btnPrimary}>
+            <Link href="/login" className={`${btnPrimary} whitespace-nowrap`}>
               Sign in
             </Link>
           )}
@@ -72,8 +77,8 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
             router.push(q ? `/?q=${encodeURIComponent(String(q))}` : "/");
           }}
         >
-          <div className="flex w-full items-center gap-2 rounded border border-border-default bg-white px-3 py-2">
-            <Search className="h-4 w-4 text-text-secondary" />
+          <div className="flex w-full items-center gap-2 rounded border border-border-default bg-bg-surface px-3 py-2">
+            <LookIcon name="search" />
             <input
               name="q"
               placeholder="Search looks, makers, products"
@@ -87,7 +92,6 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
         <nav className="hidden lg:flex lg:flex-col lg:gap-2">
           {NAV.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-            const Icon = item.icon;
             return (
               <Link
                 key={item.href}
@@ -95,10 +99,10 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
                 className={`flex flex-col items-center gap-1 rounded-xl border px-2 py-3 text-[11px] font-medium ${
                   active
                     ? "border-brand-primary bg-brand-primary text-white"
-                    : "border-border-default bg-white text-text-secondary hover:border-brand-primary hover:text-brand-primary"
+                    : "border-border-default bg-bg-surface text-text-secondary hover:border-brand-primary hover:text-brand-primary"
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <LookIcon name={item.icon} tone={active ? "white" : "theme"} className="size-6" />
                 {item.label}
               </Link>
             );
@@ -107,9 +111,8 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
         <main>{children}</main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border-default bg-white px-2 py-2 lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border-default bg-bg-surface px-2 py-2 lg:hidden">
         {NAV.map((item) => {
-          const Icon = item.icon;
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           return (
             <Link
@@ -117,13 +120,13 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
               href={item.href}
               className={`flex flex-col items-center gap-1 text-[11px] ${active ? "font-semibold text-brand-primary" : "text-text-secondary"}`}
             >
-              <Icon className="h-4 w-4" />
+              <LookIcon name={item.icon} />
               {item.label}
             </Link>
           );
         })}
         <Link href="/live" className="flex flex-col items-center gap-1 text-[11px] font-semibold text-brand-primary">
-          <Radio className="h-4 w-4" />
+          <LookIcon name="go-live" />
           Live
         </Link>
       </nav>

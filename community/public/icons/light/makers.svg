@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#19191D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+<style>
+.accent { stroke:#00B207; }
+.accent-fill { fill:#00B207; stroke:#00B207; }
+</style>
+<circle cx="12" cy="7" r="3"/>
+<circle cx="5" cy="9" r="2"/>
+<circle cx="19" cy="9" r="2"/>
+<path d="M5.5 20v-1.2a6.5 6.5 0 0 1 13 0V20z"/>
+<path d="M2 18.5a3.5 3.5 0 0 1 4-3.4M22 18.5a3.5 3.5 0 0 0-4-3.4" class="accent"/>
+</svg>

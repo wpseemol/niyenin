@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Heart, MessageCircle } from "lucide-react";
 import { api } from "@/lib/api";
 import type { CommunityLive, CommunityPost } from "@/lib/types";
 import { displayName, formatTaka, timeAgo } from "@/lib/utils";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { LookIcon } from "@/components/ui/look-icon";
 import { btnDark, btnPrimary, card } from "@/lib/ui";
 
 export function LookbookHome() {
@@ -77,9 +77,11 @@ function LookbookFeed({ q }: { q: string }) {
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link href="/create" className={btnPrimary}>
+              <LookIcon name="make" tone="white" />
               Make a post
             </Link>
             <Link href="/live/start" className={btnDark}>
+              <LookIcon name="go-live" tone="white" />
               Go live
             </Link>
           </div>
@@ -88,7 +90,10 @@ function LookbookFeed({ q }: { q: string }) {
         {lives.length > 0 && (
           <section>
             <div className="mb-3 flex items-end justify-between">
-              <h2 className="text-xl font-semibold">On stage now</h2>
+              <h2 className="flex items-center gap-2 text-xl font-semibold">
+                <LookIcon name="stages" className="size-6" />
+                On stage now
+              </h2>
               <Link href="/live" className="text-sm font-medium text-brand-primary">
                 All stages
               </Link>
@@ -102,7 +107,10 @@ function LookbookFeed({ q }: { q: string }) {
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="rounded bg-brand-primary px-2 py-0.5 text-xs font-semibold text-white">LIVE</span>
-                    <span className="text-text-secondary">{live.viewer_count} watching</span>
+                    <span className="inline-flex items-center gap-1 text-text-secondary">
+                      <LookIcon name="popular" className="size-4" />
+                      {live.viewer_count} watching
+                    </span>
                   </div>
                   <p className="mt-3 text-lg font-semibold leading-tight">{live.title}</p>
                   <p className="mt-1 text-sm text-text-secondary">{displayName(live.host)}</p>
@@ -119,6 +127,7 @@ function LookbookFeed({ q }: { q: string }) {
             <p className="text-2xl font-semibold">The wall is quiet</p>
             <p className="mt-2 text-sm text-text-secondary">Be the first to pin a look, a film, or a note.</p>
             <Link href="/create" className={`${btnPrimary} mt-5`}>
+              <LookIcon name="make" tone="white" />
               Make a post
             </Link>
           </div>
@@ -148,20 +157,38 @@ function LookbookFeed({ q }: { q: string }) {
                     </p>
                   </div>
                   {post.product && (
-                    <span className="rounded bg-brand-tint px-2 py-1 text-xs font-semibold text-brand-hover">{formatTaka(post.product.price)}</span>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded bg-brand-tint px-2 py-1 text-xs font-semibold text-brand-hover dark:text-brand-deep">
+                      <LookIcon name="tag" className="size-4" />
+                      {formatTaka(post.product.price)}
+                    </span>
                   )}
                 </div>
                 {post.media.length > 0 && post.body && <p className="text-sm leading-6 text-text-primary">{post.body}</p>}
                 {post.product && (
-                  <p className="text-xs text-text-secondary">Pinned · {post.product.name}</p>
+                  <p className="flex items-center gap-1.5 text-xs text-text-secondary">
+                    <LookIcon name="pinned-product" />
+                    <span>Pinned · {post.product.name}</span>
+                  </p>
                 )}
                 <div className="flex items-center gap-3 text-sm text-text-secondary">
-                  <button type="button" onClick={() => void react(post)} className="inline-flex items-center gap-1 hover:text-brand-primary">
-                    <Heart className={`h-4 w-4 ${post.liked ? "fill-brand-primary text-brand-primary" : ""}`} />
+                  <button
+                    type="button"
+                    onClick={() => void react(post)}
+                    aria-pressed={post.liked}
+                    aria-label={`Like, ${post.like_count}`}
+                    className={`-ml-2 inline-flex items-center gap-1 rounded-full px-2 py-1 transition-colors ${
+                      post.liked ? "bg-brand-primary font-semibold text-white" : "hover:text-brand-primary"
+                    }`}
+                  >
+                    <LookIcon name="like" tone={post.liked ? "white" : "theme"} />
                     {post.like_count}
                   </button>
-                  <Link href={`/posts/${post.id}`} className="inline-flex items-center gap-1">
-                    <MessageCircle className="h-4 w-4" />
+                  <Link
+                    href={`/posts/${post.id}`}
+                    aria-label={`Notes, ${post.comment_count}`}
+                    className="inline-flex items-center gap-1 hover:text-brand-primary"
+                  >
+                    <LookIcon name="comment" />
                     {post.comment_count}
                   </Link>
                 </div>
@@ -177,11 +204,15 @@ function LookbookFeed({ q }: { q: string }) {
           <p className="mt-2 text-xl font-semibold">Make something for the wall</p>
           <p className="mt-2 text-sm leading-6 text-text-secondary">Text, photos, a short film, or a product pin.</p>
           <Link href="/create" className={`${btnPrimary} mt-4`}>
+            <LookIcon name="fashion" tone="white" />
             Open studio
           </Link>
         </div>
         <div className={`${card} p-5`}>
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">Makers nearby</p>
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand-primary">
+            <LookIcon name="makers" />
+            Makers nearby
+          </p>
           <ul className="mt-3 space-y-3">
             {makers.length === 0 && <li className="text-sm text-text-secondary">No makers on the wall yet.</li>}
             {makers.map((maker) => (

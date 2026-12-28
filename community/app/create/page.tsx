@@ -10,6 +10,7 @@ import { createPostSchema, type CreatePostValues } from "@/lib/validators/commun
 import type { CommunityProduct } from "@/lib/types";
 import { formatTaka } from "@/lib/utils";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { LookIcon } from "@/components/ui/look-icon";
 import { btnPrimary, card, inputClass } from "@/lib/ui";
 import {
   Form,
@@ -106,7 +107,10 @@ export default function CreatePage() {
     <div className="grid gap-6 pb-20 lg:grid-cols-[minmax(0,1fr)_320px]">
       <section>
         <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">Studio</p>
-        <h1 className="mt-2 text-3xl font-semibold">Make a look</h1>
+        <h1 className="mt-2 flex items-center gap-3 text-3xl font-semibold">
+          <LookIcon name="fashion" className="size-8" />
+          Make a look
+        </h1>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className={`${card} mt-6 space-y-5 p-6`}>
             <FormField
@@ -128,7 +132,10 @@ export default function CreatePage() {
               )}
             />
             <div>
-              <p className="text-sm font-medium">Photos</p>
+              <p className="flex items-center gap-2 text-sm font-medium">
+                <LookIcon name="lookbook" />
+                Photos
+              </p>
               <p className="mt-1 text-xs text-text-secondary">{COMMUNITY_IMAGE_PRESET.hint}</p>
               <input
                 type="file"
@@ -140,7 +147,10 @@ export default function CreatePage() {
               {images.length > 0 && <p className="mt-2 text-xs text-text-secondary">{images.length} photo(s) ready</p>}
             </div>
             <div>
-              <p className="text-sm font-medium">Film</p>
+              <p className="flex items-center gap-2 text-sm font-medium">
+                <LookIcon name="video" />
+                Film
+              </p>
               <p className="mt-1 text-xs text-text-secondary">{COMMUNITY_VIDEO_PRESET.hint}</p>
               <input
                 type="file"
@@ -154,7 +164,10 @@ export default function CreatePage() {
               name="product_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Pin a product</FormLabel>
+                  <FormLabel className="flex items-center gap-2">
+                    <LookIcon name="pinned-product" />
+                    Pin a product
+                  </FormLabel>
                   <FormControl>
                     <select {...field} className={inputClass}>
                       <option value="">No product</option>

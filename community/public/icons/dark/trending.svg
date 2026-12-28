@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+<style>
+.accent { stroke:#00B207; }
+.accent-fill { fill:#00B207; stroke:#00B207; }
+</style>
+<path d="M3 18 9 12l4 3 8-9"/>
+<path d="M15 6h6v6"/>
+<path d="M3 21h18" class="accent"/>
+</svg>

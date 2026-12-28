@@ -10,6 +10,7 @@ import { displayName, formatTaka, timeAgo } from "@/lib/utils";
 import { commentSchema, type CommentValues } from "@/lib/validators/community";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { LookIcon } from "@/components/ui/look-icon";
 import { btnPrimary, card, inputClass } from "@/lib/ui";
 import {
     Form,
@@ -127,9 +128,12 @@ export default function PostPage() {
                         </p>
                     )}
                     {post.product && (
-                        <div className="rounded border border-border-default bg-bg-subtle px-4 py-3 text-sm">
-                            Pinned · {post.product.name} ·{" "}
-                            {formatTaka(post.product.price)}
+                        <div className="flex items-center gap-2 rounded border border-border-default bg-bg-subtle px-4 py-3 text-sm">
+                            <LookIcon name="pinned-product" />
+                            <span>
+                                Pinned · {post.product.name} ·{" "}
+                                {formatTaka(post.product.price)}
+                            </span>
                         </div>
                     )}
                     {user?.id === post.author.id && (
@@ -145,7 +149,10 @@ export default function PostPage() {
             </article>
             <aside className="space-y-4">
                 <div className={`${card} p-5`}>
-                    <h2 className="text-xl font-semibold">Notes</h2>
+                    <h2 className="flex items-center gap-2 text-xl font-semibold">
+                        <LookIcon name="comment" className="size-6" />
+                        Notes
+                    </h2>
                     <ul className="mt-4 space-y-3">
                         {comments.map((comment) => (
                             <li key={comment.id}>
