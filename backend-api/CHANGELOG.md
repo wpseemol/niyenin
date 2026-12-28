@@ -5,6 +5,14 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-28
 
+### Community: real-time notifications
+
+- `prisma/schema.prisma`, `prisma/migrations/20261228140000_community_notifications/`: new `community_notifications`, and `community_follows.notify` (on by default).
+- `src/lib/communityNotifications.ts` (new): followers hear about new posts and lives; people hear about follows, likes and comments. Liking or following again does not notify twice.
+- `src/lib/communitySocket.ts` (new), `src/server.ts`: `/ws/community`. Separate from `/ws/chat`, where an open socket marks a store as online.
+- `src/routes/community.ts`, `src/validators/community.ts`, `src/lib/community.ts`: `GET /notifications`, `POST /notifications/read`, `POST /notifications/ticket`, `PATCH /people/:key/follow`; follow routes and pages return `notify`. `media_pending` on a new post holds the notification until its files are uploaded.
+- `API.md`, `AGENTS.md`: updated.
+
 ### Community: profiles, follows, verified stores, private fields removed
 
 - `prisma/schema.prisma`, `prisma/migrations/20261228130000_community_profiles_follows/`: new `community_profiles` (about, city) and `community_follows`.

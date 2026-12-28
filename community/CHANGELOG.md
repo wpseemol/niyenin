@@ -5,6 +5,15 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-28
 
+### New create page and real-time notifications
+
+- `app/create/page.tsx`: rebuilt as a composer with drag and drop, photo and video previews with remove and Undo, a text counter and a preview using the real feed card. If an upload fails, the post is taken down again and the form keeps its content.
+- `components/create/ProductPicker.tsx` (new): search products with picture and price, replacing the plain select.
+- `components/providers/NotificationProvider.tsx` (new), `app/layout.tsx`: list, unread count and live connection, with an HTTP check every minute and when the tab is opened again.
+- `components/shell/NotificationBell.tsx` (new), `components/shell/CommunityShell.tsx`: bell in the header with the list, and a short message when something arrives.
+- `components/lookbook/FollowButton.tsx`, `app/people/[slug]/page.tsx`: `PageBell` next to Following turns one page's notifications on or off.
+- `lib/types.ts`, `AGENTS.md`: updated.
+
 ### Account page, public pages and follow
 
 - `app/account/page.tsx` (new): edit photo, name, about and city; shows the verified status; sign out moved here from the header. First login opens it.

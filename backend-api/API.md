@@ -1962,10 +1962,14 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | PATCH | `/api/v1/community/me/profile` | Bearer | `{ first_name, last_name, bio?, city? }`. Sets up the page the first time |
 | POST | `/api/v1/community/me/avatar` | Bearer | multipart `avatar` (JPEG/PNG/WebP/GIF, ≤5 MB, always resized to fit 400×400) |
 | GET | `/api/v1/community/people/:key` | optional | `:key` is the author's `page` (`name-<id>`) or id. `cursor`, `limit`. Returns `person` (counts, `following`, `live`), `posts`, `next_cursor`. 404 for customers who never used the community |
-| PUT / DELETE | `/api/v1/community/people/:key/follow` | Bearer | Follow / unfollow. Returns `{ following, follower_count }` |
+| PUT / DELETE | `/api/v1/community/people/:key/follow` | Bearer | Follow / unfollow. Returns `{ following, notify, follower_count }` |
+| PATCH | `/api/v1/community/people/:key/follow` | Bearer | `{ notify: boolean }`: the page's bell. 409 when not following |
+| GET | `/api/v1/community/notifications` | Bearer | The 30 newest and `unread_count`. `type` is `post`, `live`, `follow`, `like` or `comment`; each has `actor`, `post`, `live`, `read`, `created_at` |
+| POST | `/api/v1/community/notifications/read` | Bearer | Marks all as read |
+| POST | `/api/v1/community/notifications/ticket` | Bearer | `{ ticket, path }` for the WebSocket `/ws/community?ticket=…` (valid 60 s, origin must be in `CORS_ORIGINS`). It sends `{ type: "notification", notification }` with `id: null`; reload the list after one |
 | GET | `/api/v1/community/feed` | optional | `q`, `kind`, `cursor`, `limit`, `following=1` (needs login; only followed pages). Returns `posts`, `lives`, `next_cursor` |
 | GET | `/api/v1/community/posts/:id` | optional | `:id` is the post `slug` or its id. Returns `post`, `comments`, `author_following` and `author_live` (`{ id, title }` or `null`) |
-| POST | `/api/v1/community/posts` | Bearer | `{ body, product_id? }`. The `slug` is made by the server and never changes |
+| POST | `/api/v1/community/posts` | Bearer | `{ body, product_id?, media_pending? }`. Send `media_pending: true` when files follow, so followers are notified after the upload. The `slug` is made by the server and never changes |
 | POST | `/api/v1/community/posts/:id/media` | Bearer | multipart `images` (≤6, ≤2 MB each, resized) and/or `video` (MP4/WebM ≤20 MB) |
 | DELETE | `/api/v1/community/posts/:id` | Bearer | Author or moderator+ |
 | POST | `/api/v1/community/posts/:id/react` | Bearer | Toggle like |
