@@ -5,6 +5,18 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-28
 
+### Account page, public pages and follow
+
+- `app/account/page.tsx` (new): edit photo, name, about and city; shows the verified status; sign out moved here from the header. First login opens it.
+- `app/people/[slug]/page.tsx` (new): public page with posts, followers, live status and a follow button.
+- `components/lookbook/FollowButton.tsx`, `PostCard.tsx` (new): follow button; feed card shared by the home and public pages.
+- `components/shell/CommunityShell.tsx`: the header shows the user's picture, linking to the account; the phone menu has Account.
+- `components/lookbook/LookbookHome.tsx`: All posts / Following tabs, and a reminder to set up the page.
+- `components/ui/author.tsx`, `components/ui/avatar-presets.tsx` (copied from the storefront): built-in avatars and `AuthorLink`; the tick shows for every approved store.
+- `lib/session.ts`, `app/api/backend/[...path]/route.ts`: a changed name or photo is copied into the shared login, so the shop shows it too. The proxy accepts `PUT`.
+- `components/providers/AuthProvider.tsx`, `app/login/page.tsx`, `lib/types.ts`, `lib/imagePresets.ts`, `lib/validators/community.ts`, `app/posts/[slug]/page.tsx`: support for the above.
+- `AGENTS.md`: updated.
+
 ### New post page, readable links, new like and comment icons
 
 - `app/posts/[slug]/page.tsx` (was `[id]`): new layout with the media on one side and the store, product, actions and comments on the other. Adds like, share and a "Live now" link. Old number links move to the slug address.

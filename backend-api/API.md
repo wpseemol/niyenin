@@ -1958,9 +1958,13 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | POST | `/api/v1/community/auth/login` | CSRF | Email + password. Customers and vendors. `totp_code` when authenticator is on. |
 | POST | `/api/v1/community/auth/refresh` | — | `{ refreshToken }` |
 | POST | `/api/v1/community/auth/logout` | optional | Revokes session |
-| GET | `/api/v1/community/me` | Bearer | Current user |
-| GET | `/api/v1/community/feed` | optional | `q`, `kind`, `cursor`, `limit`. Returns `posts`, `lives`, `next_cursor` |
-| GET | `/api/v1/community/posts/:id` | optional | `:id` is the post `slug` or its id. Returns `post`, `comments` and `author_live` (`{ id, title }` or `null`) |
+| GET | `/api/v1/community/me` | Bearer | Current user, with `author` (public view), `bio`, `city` and `is_new` (page not set up yet) |
+| PATCH | `/api/v1/community/me/profile` | Bearer | `{ first_name, last_name, bio?, city? }`. Sets up the page the first time |
+| POST | `/api/v1/community/me/avatar` | Bearer | multipart `avatar` (JPEG/PNG/WebP/GIF, ≤5 MB, always resized to fit 400×400) |
+| GET | `/api/v1/community/people/:key` | optional | `:key` is the author's `page` (`name-<id>`) or id. `cursor`, `limit`. Returns `person` (counts, `following`, `live`), `posts`, `next_cursor`. 404 for customers who never used the community |
+| PUT / DELETE | `/api/v1/community/people/:key/follow` | Bearer | Follow / unfollow. Returns `{ following, follower_count }` |
+| GET | `/api/v1/community/feed` | optional | `q`, `kind`, `cursor`, `limit`, `following=1` (needs login; only followed pages). Returns `posts`, `lives`, `next_cursor` |
+| GET | `/api/v1/community/posts/:id` | optional | `:id` is the post `slug` or its id. Returns `post`, `comments`, `author_following` and `author_live` (`{ id, title }` or `null`) |
 | POST | `/api/v1/community/posts` | Bearer | `{ body, product_id? }`. The `slug` is made by the server and never changes |
 | POST | `/api/v1/community/posts/:id/media` | Bearer | multipart `images` (≤6, ≤2 MB each, resized) and/or `video` (MP4/WebM ≤20 MB) |
 | DELETE | `/api/v1/community/posts/:id` | Bearer | Author or moderator+ |
