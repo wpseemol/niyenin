@@ -5,6 +5,14 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-28
 
+### Community: post slugs and product activity
+
+- `prisma/schema.prisma`, `prisma/migrations/20261228120000_community_post_slug/`: `community_posts.slug`, unique. Existing posts are filled in by the migration.
+- `src/lib/community.ts`: `createCommunityPost` makes the slug from the post text (else the product, else `post`) and adds a short random ending when it is taken. `openLiveWhere` skips stages left open for over 12 hours.
+- `src/routes/community.ts`: `GET /posts/:id` takes a slug or an id and returns `author_live`. New `GET /products/:slug/activity` for the storefront product page.
+- `scripts/seed-community-posts.ts`, `scripts/seed-community.ts`: create posts through `createCommunityPost`.
+- `API.md`, `AGENTS.md`: updated.
+
 ### Community: product posts, verified store, separate photo folder
 
 - `src/lib/communityMedia.ts`, `src/routes/community.ts`: post photos are saved in `uploads/community-post-image/` with readable names, `<store>-<product>-post-<id>-<random>.webp`, built from our own slugs and never from the uploaded file name. Videos stay in `uploads/community/`.

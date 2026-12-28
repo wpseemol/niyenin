@@ -5,6 +5,14 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-28
 
+### Product page: community photos, videos and live badge
+
+- `src/components/shop/useProductCommunity.ts` (new): loads community media for the product and the store's open live stage in the browser, and checks again every minute.
+- `src/components/shop/ProductPageContent.tsx`: post photos and videos join the gallery with a link to the post; a "Live now" badge links to the stage.
+- `src/components/shop/ProductImageZoom.tsx`: takes `GalleryItem[]` and plays videos in the page and in the full-screen view.
+- `src/i18n/dictionaries/en.ts`, `bn.ts`: `productCommunity` texts.
+- `AGENTS.md`: updated.
+
 ### One login with the community site
 
 - `src/lib/sessionToken.ts`, `src/auth.ts`: optional `AUTH_COOKIE_DOMAIN` shares the login cookie across subdomains. Unset, nothing changes.

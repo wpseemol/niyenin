@@ -1960,8 +1960,8 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | POST | `/api/v1/community/auth/logout` | optional | Revokes session |
 | GET | `/api/v1/community/me` | Bearer | Current user |
 | GET | `/api/v1/community/feed` | optional | `q`, `kind`, `cursor`, `limit`. Returns `posts`, `lives`, `next_cursor` |
-| GET | `/api/v1/community/posts/:id` | optional | Post + comments |
-| POST | `/api/v1/community/posts` | Bearer | `{ body, product_id? }` |
+| GET | `/api/v1/community/posts/:id` | optional | `:id` is the post `slug` or its id. Returns `post`, `comments` and `author_live` (`{ id, title }` or `null`) |
+| POST | `/api/v1/community/posts` | Bearer | `{ body, product_id? }`. The `slug` is made by the server and never changes |
 | POST | `/api/v1/community/posts/:id/media` | Bearer | multipart `images` (≤6, ≤2 MB each, resized) and/or `video` (MP4/WebM ≤20 MB) |
 | DELETE | `/api/v1/community/posts/:id` | Bearer | Author or moderator+ |
 | POST | `/api/v1/community/posts/:id/react` | Bearer | Toggle like |
@@ -1974,6 +1974,7 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | GET | `/api/v1/community/lives/:id/chat` | — | `after` message id |
 | POST | `/api/v1/community/lives/:id/chat` | Bearer | `{ body }` |
 | GET | `/api/v1/community/products` | — | `q`, `limit` — catalog pins |
+| GET | `/api/v1/community/products/:slug/activity` | — | For the storefront product page. `posts`: up to 6 newest photo/video posts about the product, only from its own store or staff. `live`: the store's open stage or `null` (stages open for over 12 hours are left out) |
 
 Multipart field names: `images`, `video`. Images: JPEG/PNG/WebP/GIF, magic-byte sniff, min 200×200, resized to WebP (`communityPost` preset). Video: MP4/WebM magic bytes, stored as uploaded after sniff. Photos land in `uploads/community-post-image/` as `<store>-<product>-post-<id>-<random>.webp` (`member` / `look` when there is no store or product), videos in `uploads/community/` (`medias.collection_name = community_media`).
 

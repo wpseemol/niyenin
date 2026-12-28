@@ -5,6 +5,14 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-28
 
+### New post page, readable links, new like and comment icons
+
+- `app/posts/[slug]/page.tsx` (was `[id]`): new layout with the media on one side and the store, product, actions and comments on the other. Adds like, share and a "Live now" link. Old number links move to the slug address.
+- `components/lookbook/PostMedia.tsx` (new): photos and video one at a time with arrows and previews.
+- `components/lookbook/PostActions.tsx` (new): `LikeButton` (heart, filled red when liked) and `CommentLink`, used on the home page and the post page.
+- `components/lookbook/LookbookHome.tsx`, `app/create/page.tsx`, `lib/types.ts`: use `slug` in links.
+- `AGENTS.md`: updated.
+
 ### Social-style posts with a verified store badge
 
 - `components/ui/author.tsx` (new): `AuthorAvatar` (store logo, photo or first letter) and `AuthorName` with a green verified tick for official Niyenin stores.
