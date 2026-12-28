@@ -16,7 +16,8 @@ import type { ProductTabId, ShopProduct } from "./types";
 import { useAppDispatch } from "@/store/hooks";
 import { addCartItem, buyNow, cartSnapshot } from "@/store/cartSlice";
 import WishlistToggleButton from "./WishlistToggleButton";
-import { ProductImageZoom } from "./ProductImageZoom";
+import { ProductImageZoom, VideoThumb, type GalleryItem } from "./ProductImageZoom";
+import { useProductCommunity } from "./useProductCommunity";
 import ProductShare from "./ProductShare";
 import ProductChatButton from "@/components/chat/ProductChatButton";
 import ProductPrice from "./ProductPrice";
@@ -130,6 +131,24 @@ function StarRating({
     );
 }
 
+/** Marks a photo or video that comes from a community post. */
+function PostIcon({ size = 14 }: { size?: number }) {
+    return (
+        <svg
+            width={size}
+            height={size}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z" />
+        </svg>
+    );
+}
+
 function BoltIcon() {
     return (
         <svg
@@ -183,7 +202,14 @@ export default function ProductPageContent({
     };
     const dispatch = useAppDispatch();
     const router = useRouter();
-    const gallery = useMemo(() => getProductGallery(product), [product]);
+    const community = useProductCommunity(product.slug);
+    const gallery = useMemo<GalleryItem[]>(
+        () => [
+            ...getProductGallery(product).map((src) => ({ src, kind: "image" as const })),
+            ...community.media,
+        ],
+        [product, community.media],
+    );
     const relatedProducts = useMemo(
         () =>
             relatedFromApi && relatedFromApi.length > 0
@@ -192,7 +218,7 @@ export default function ProductPageContent({
         [product, relatedFromApi],
     );
 
-    const [activeImage, setActiveImage] = useState(gallery[0]);
+    const [activeSrc, setActiveSrc] = useState(gallery[0].src);
     const [quantity, setQuantity] = useState(1);
     const [activeTab, setActiveTab] = useState<ProductTabId>("specification");
     const [relatedIndex, setRelatedIndex] = useState(0);
@@ -282,6 +308,12 @@ export default function ProductPageContent({
         return () => observer.disconnect();
     }, []);
 
+    const activeIndex = Math.max(
+        0,
+        gallery.findIndex((item) => item.src === activeSrc),
+    );
+    const activeItem = gallery[activeIndex];
+
     const visibleRelated = relatedProducts.slice(
         relatedIndex,
         relatedIndex + 3,
@@ -360,34 +392,52 @@ export default function ProductPageContent({
                         aria-label={`${product.name} images`}
                         className="lg:col-span-5 flex flex-col sm:flex-row gap-3 sm:gap-4"
                     >
-                        <ProductImageZoom
-                            images={gallery}
-                            activeIndex={Math.max(0, gallery.indexOf(activeImage))}
-                            alt={product.alt}
-                            onIndexChange={(index) => setActiveImage(gallery[index])}
-                        >
-                            <ProductImage
-                                src={activeImage}
+                        <div className="relative flex min-w-0 flex-1">
+                            <ProductImageZoom
+                                items={gallery}
+                                activeIndex={activeIndex}
                                 alt={product.alt}
-                                fill
-                                sizes="(max-width: 1024px) 100vw, 420px"
-                                className="object-contain object-center p-4 sm:p-6"
-                                priority
-                            />
-                        </ProductImageZoom>
+                                onIndexChange={(index) => setActiveSrc(gallery[index].src)}
+                            >
+                                <ProductImage
+                                    src={activeItem.src}
+                                    alt={product.alt}
+                                    fill
+                                    sizes="(max-width: 1024px) 100vw, 420px"
+                                    className="object-contain object-center p-4 sm:p-6"
+                                    priority
+                                />
+                            </ProductImageZoom>
+                            {activeItem.postUrl ? (
+                                <a
+                                    href={activeItem.postUrl}
+                                    className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-border-default bg-bg-base/95 px-3 py-1.5 text-xs font-medium text-text-primary shadow-sm transition-colors hover:border-brand-primary hover:text-brand-primary"
+                                >
+                                    <PostIcon />
+                                    {t.productCommunity.viewPost}
+                                </a>
+                            ) : null}
+                        </div>
 
                         <ul
                             aria-label="Image thumbnails"
-                            className="flex sm:flex-col gap-2.5 shrink-0 overflow-x-auto sm:overflow-visible pb-1 sm:pb-0 list-none m-0 p-0"
+                            className="flex sm:flex-col gap-2.5 shrink-0 overflow-x-auto sm:overflow-x-visible sm:overflow-y-auto sm:max-h-105 list-none m-0 p-0.5"
                         >
-                            {gallery.map((src, index) => {
-                                const isActive = src === activeImage;
+                            {gallery.map((item, index) => {
+                                const { src } = item;
+                                const isActive = index === activeIndex;
+                                const label = !item.postUrl
+                                    ? `View image ${index + 1}`
+                                    : item.kind === "video"
+                                      ? t.productCommunity.showVideo
+                                      : t.productCommunity.showPhoto;
                                 return (
                                     <li key={`${src}-${index}`} className="shrink-0">
                                     <button
                                         type="button"
-                                        onClick={() => setActiveImage(src)}
-                                        aria-label={`View image ${index + 1}`}
+                                        onClick={() => setActiveSrc(src)}
+                                        aria-label={label}
+                                        title={item.postUrl ? label : undefined}
                                         aria-pressed={isActive}
                                         className={`relative h-17 w-17 sm:h-19 sm:w-19 rounded-md border overflow-hidden bg-white dark:bg-bg-subtle shrink-0 cursor-pointer transition-colors ${
                                             isActive
@@ -395,14 +445,25 @@ export default function ProductPageContent({
                                                 : "border-border-default hover:border-brand-primary"
                                         }`}
                                     >
-                                        <ProductImage
-                                            src={src}
-                                            alt=""
-                                            fill
-                                            sizes="76px"
-                                            className="object-contain object-center p-1.5"
-                                            aria-hidden
-                                        />
+                                        {item.kind === "video" ? (
+                                            <VideoThumb src={src} />
+                                        ) : (
+                                            <ProductImage
+                                                src={src}
+                                                alt=""
+                                                fill
+                                                sizes="76px"
+                                                className={`object-center ${
+                                                    item.postUrl ? "object-cover" : "object-contain p-1.5"
+                                                }`}
+                                                aria-hidden
+                                            />
+                                        )}
+                                        {item.postUrl ? (
+                                            <span className="absolute bottom-1 right-1 rounded bg-black/65 p-0.5 text-white">
+                                                <PostIcon size={11} />
+                                            </span>
+                                        ) : null}
                                     </button>
                                     </li>
                                 );
@@ -416,6 +477,29 @@ export default function ProductPageContent({
                         className="lg:col-span-7 flex flex-col gap-3.5"
                     >
                         <header className="flex flex-col gap-3.5">
+                            {community.live ? (
+                                <a
+                                    href={community.live.url}
+                                    className="group inline-flex w-fit max-w-full items-center gap-2.5 rounded-full border border-red-600/30 bg-red-600/8 py-1.5 pl-1.5 pr-4 text-[13px] text-text-primary transition-colors hover:border-red-600"
+                                >
+                                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-xs font-semibold text-white">
+                                        <span
+                                            aria-hidden="true"
+                                            className="size-1.5 animate-pulse rounded-full bg-white motion-reduce:animate-none"
+                                        />
+                                        {t.productCommunity.liveNow}
+                                    </span>
+                                    <span className="truncate">
+                                        <strong className="font-semibold">
+                                            {community.live.storeName ?? store?.name}
+                                        </strong>{" "}
+                                        · {community.live.title}
+                                    </span>
+                                    <span className="shrink-0 font-semibold text-red-600 group-hover:underline dark:text-red-400">
+                                        {t.productCommunity.watch}
+                                    </span>
+                                </a>
+                            ) : null}
                             <h1
                                 id="product-title"
                                 className="text-5.5 sm:text-6.5 lg:text-7 font-bold text-text-primary leading-snug m-0"

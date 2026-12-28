@@ -82,7 +82,7 @@ export default function CreatePage() {
     setBusy(true);
     setError(null);
     try {
-      const created = await api<{ post: { id: string } }>("v1/community/posts", {
+      const created = await api<{ post: { id: string; slug: string } }>("v1/community/posts", {
         method: "POST",
         body: JSON.stringify({
           body: values.body.trim(),

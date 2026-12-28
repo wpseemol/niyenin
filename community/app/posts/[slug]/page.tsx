@@ -225,7 +225,7 @@ export default function PostPage() {
               />
               <button
                 type="button"
-                onClick={() => form.setFocus("body")}
+                onClick={() => (user ? form.setFocus("body") : router.push("/login"))}
                 aria-label={`Write a comment, ${post.comment_count} so far`}
                 className={cn(postAction, "cursor-pointer hover:bg-brand-primary/10 hover:text-brand-primary")}
               >

@@ -494,6 +494,13 @@ const bn: Dictionary = {
         price: "দাম",
         resetPrice: "রিসেট",
     },
+    productCommunity: {
+        liveNow: "এখন লাইভ",
+        watch: "দেখুন",
+        viewPost: "পোস্ট দেখুন",
+        showPhoto: "কমিউনিটি পোস্টের ছবি দেখুন",
+        showVideo: "কমিউনিটি পোস্টের ভিডিও দেখুন",
+    },
     productTabs: {
         menu: "পণ্যের তথ্য",
         specification: "স্পেসিফিকেশন",

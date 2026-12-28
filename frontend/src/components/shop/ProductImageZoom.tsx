@@ -10,6 +10,13 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+export type GalleryItem = {
+    src: string;
+    kind: "image" | "video";
+    /** Set when the photo or video comes from a community post. */
+    postUrl?: string;
+};
+
 const HOVER_ZOOM = 2.5;
 const LIGHTBOX_ZOOM = 2.5;
 
@@ -64,18 +71,43 @@ const ICONS = {
     next: "M9 18l6-6-6-6",
 };
 
+/** First frame of a video with a play mark. Fills its (relative) parent. */
+export function VideoThumb({ src }: { src: string }) {
+    return (
+        <>
+            <video
+                src={`${src}#t=0.1`}
+                muted
+                playsInline
+                preload="metadata"
+                tabIndex={-1}
+                aria-hidden="true"
+                className="absolute inset-0 size-full bg-black object-cover"
+            />
+            <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="absolute inset-0 m-auto size-7 rounded-full bg-black/60 p-1.5 text-white"
+            >
+                <path d="M8 5v14l11-7z" fill="currentColor" />
+            </svg>
+        </>
+    );
+}
+
 /**
  * Main product image with a hover magnifier (mouse) and a click/tap
  * full-screen preview with next/prev, thumbnails and click-to-zoom.
+ * A video plays in place with its own controls instead.
  */
 export function ProductImageZoom({
-    images,
+    items,
     activeIndex,
     alt,
     onIndexChange,
     children,
 }: {
-    images: string[];
+    items: GalleryItem[];
     activeIndex: number;
     alt: string;
     onIndexChange: (index: number) => void;
@@ -85,11 +117,28 @@ export function ProductImageZoom({
     const canHover = useCanHover();
     const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
     const [open, setOpen] = useState(false);
-    const src = images[activeIndex] ?? images[0];
+    const active = items[activeIndex] ?? items[0];
+    const src = active?.src;
     const openPreview = () => {
         setHover(null);
         setOpen(true);
     };
+
+    if (active?.kind === "video") {
+        return (
+            <div className="relative flex-1 min-h-70 sm:min-h-90 lg:min-h-105 rounded-lg border border-border-default bg-black overflow-hidden">
+                <video
+                    key={active.src}
+                    src={active.src}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    aria-label={alt}
+                    className="absolute inset-0 size-full object-contain"
+                />
+            </div>
+        );
+    }
 
     return (
         <>
@@ -132,7 +181,7 @@ export function ProductImageZoom({
 
             {open ? (
                 <ProductLightbox
-                    images={images}
+                    items={items}
                     index={activeIndex}
                     alt={alt}
                     onIndexChange={onIndexChange}
@@ -144,13 +193,13 @@ export function ProductImageZoom({
 }
 
 function ProductLightbox({
-    images,
+    items,
     index,
     alt,
     onIndexChange,
     onClose,
 }: {
-    images: string[];
+    items: GalleryItem[];
     index: number;
     alt: string;
     onIndexChange: (index: number) => void;
@@ -159,7 +208,7 @@ function ProductLightbox({
     const [zoomed, setZoomed] = useState(false);
     const [origin, setOrigin] = useState({ x: 50, y: 50 });
     const closeRef = useRef<HTMLButtonElement>(null);
-    const count = images.length;
+    const count = items.length;
 
     const go = useCallback(
         (delta: number) => {
@@ -182,6 +231,8 @@ function ProductLightbox({
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
+            // Arrow keys on a focused video seek in it.
+            if (e.target instanceof HTMLVideoElement && e.key !== "Escape") return;
             if (e.key === "Escape") onClose();
             else if (e.key === "ArrowLeft" && count > 1) go(-1);
             else if (e.key === "ArrowRight" && count > 1) go(1);
@@ -192,7 +243,9 @@ function ProductLightbox({
         return () => window.removeEventListener("keydown", onKey);
     }, [go, onClose, count]);
 
-    const src = images[index] ?? images[0];
+    const item = items[index] ?? items[0];
+    const src = item.src;
+    const isVideo = item.kind === "video";
 
     return createPortal(
         <div
@@ -206,15 +259,17 @@ function ProductLightbox({
                     {index + 1} / {count}
                 </span>
                 <div className="flex items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={() => setZoomed((z) => !z)}
-                        aria-label={zoomed ? "Zoom out" : "Zoom in"}
-                        aria-pressed={zoomed}
-                        className="h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer transition-colors"
-                    >
-                        <Icon d={zoomed ? ICONS.zoomOut : ICONS.zoomIn} />
-                    </button>
+                    {isVideo ? null : (
+                        <button
+                            type="button"
+                            onClick={() => setZoomed((z) => !z)}
+                            aria-label={zoomed ? "Zoom out" : "Zoom in"}
+                            aria-pressed={zoomed}
+                            className="h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                            <Icon d={zoomed ? ICONS.zoomOut : ICONS.zoomIn} />
+                        </button>
+                    )}
                     <button
                         ref={closeRef}
                         type="button"
@@ -233,33 +288,45 @@ function ProductLightbox({
                     if (e.target === e.currentTarget) onClose();
                 }}
             >
-                <div
-                    className={`absolute inset-0 flex items-center justify-center p-4 sm:p-10 ${
-                        zoomed ? "cursor-zoom-out" : "cursor-zoom-in"
-                    }`}
-                    onClick={(e) => {
-                        if (e.target !== e.currentTarget) {
-                            setOrigin(percentFromEvent(e));
-                            setZoomed((z) => !z);
-                        } else {
-                            onClose();
-                        }
-                    }}
-                    onMouseMove={zoomed ? (e) => setOrigin(percentFromEvent(e)) : undefined}
-                >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                {isVideo ? (
+                    <video
                         key={src}
                         src={src}
-                        alt={`${alt} — image ${index + 1}`}
-                        draggable={false}
-                        className="h-full w-full max-w-5xl select-none object-contain transition-transform duration-200 ease-out"
-                        style={{
-                            transform: zoomed ? `scale(${LIGHTBOX_ZOOM})` : "scale(1)",
-                            transformOrigin: `${origin.x}% ${origin.y}%`,
-                        }}
+                        controls
+                        autoPlay
+                        playsInline
+                        aria-label={alt}
+                        className="absolute inset-0 m-auto max-h-full max-w-full px-16 py-4"
                     />
-                </div>
+                ) : (
+                    <div
+                        className={`absolute inset-0 flex items-center justify-center p-4 sm:p-10 ${
+                            zoomed ? "cursor-zoom-out" : "cursor-zoom-in"
+                        }`}
+                        onClick={(e) => {
+                            if (e.target !== e.currentTarget) {
+                                setOrigin(percentFromEvent(e));
+                                setZoomed((z) => !z);
+                            } else {
+                                onClose();
+                            }
+                        }}
+                        onMouseMove={zoomed ? (e) => setOrigin(percentFromEvent(e)) : undefined}
+                    >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                            key={src}
+                            src={src}
+                            alt={`${alt} — image ${index + 1}`}
+                            draggable={false}
+                            className="h-full w-full max-w-5xl select-none object-contain transition-transform duration-200 ease-out"
+                            style={{
+                                transform: zoomed ? `scale(${LIGHTBOX_ZOOM})` : "scale(1)",
+                                transformOrigin: `${origin.x}% ${origin.y}%`,
+                            }}
+                        />
+                    </div>
+                )}
 
                 {count > 1 ? (
                     <>
@@ -285,9 +352,9 @@ function ProductLightbox({
 
             {count > 1 ? (
                 <div className="flex justify-center gap-2 overflow-x-auto px-4 py-3">
-                    {images.map((thumb, i) => (
+                    {items.map((thumb, i) => (
                         <button
-                            key={`${thumb}-${i}`}
+                            key={`${thumb.src}-${i}`}
                             type="button"
                             onClick={() => {
                                 setZoomed(false);
@@ -295,21 +362,25 @@ function ProductLightbox({
                             }}
                             aria-label={`Show image ${i + 1}`}
                             aria-current={i === index ? "true" : undefined}
-                            className={`h-14 w-14 shrink-0 overflow-hidden rounded-md border-2 bg-white dark:bg-bg-subtle cursor-pointer transition-opacity ${
+                            className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-md border-2 bg-white dark:bg-bg-subtle cursor-pointer transition-opacity ${
                                 i === index
                                     ? "border-brand-primary opacity-100"
                                     : "border-transparent opacity-60 hover:opacity-100"
                             }`}
                         >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={thumb} alt="" className="size-full object-contain p-1" />
+                            {thumb.kind === "video" ? (
+                                <VideoThumb src={thumb.src} />
+                            ) : (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={thumb.src} alt="" className="size-full object-contain p-1" />
+                            )}
                         </button>
                     ))}
                 </div>
             ) : null}
 
             <p className="pb-3 text-center text-xs text-white/60">
-                Click the image to zoom · ← → to browse · Esc to close
+                {isVideo ? "" : "Click the image to zoom · "}← → to browse · Esc to close
             </p>
         </div>,
         document.body,

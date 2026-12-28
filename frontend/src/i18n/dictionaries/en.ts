@@ -509,6 +509,13 @@ const en = {
         price: "Price",
         resetPrice: "Reset",
     },
+    productCommunity: {
+        liveNow: "Live now",
+        watch: "Watch",
+        viewPost: "View post",
+        showPhoto: "Show photo from a community post",
+        showVideo: "Show video from a community post",
+    },
     productTabs: {
         menu: "Product information",
         specification: "Specification",
