@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { AuthorAvatar } from "@/components/ui/author";
 import { LookIcon, type LookIconName } from "@/components/ui/look-icon";
 import { displayName } from "@/lib/utils";
-import { btnOutline, btnPrimary } from "@/lib/ui";
+import { btnPrimary } from "@/lib/ui";
 
 const NAV: { href: string; label: string; icon: LookIconName }[] = [
   { href: "/", label: "Lookbook", icon: "lookbook" },
@@ -17,7 +18,7 @@ const NAV: { href: string; label: string; icon: LookIconName }[] = [
 export function CommunityShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, loading } = useAuth();
   const liveRoom = /^\/live\/\d+/.test(pathname);
 
   if (liveRoom) return <>{children}</>;
@@ -60,12 +61,16 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
           </Link>
           <ThemeToggle className="ml-auto sm:ml-0" />
           {user ? (
-            <>
-              <span className="hidden max-w-40 truncate text-sm font-medium text-text-primary lg:block">{displayName(user)}</span>
-              <button type="button" onClick={() => void logout()} className={`${btnOutline} whitespace-nowrap`}>
-                Sign out
-              </button>
-            </>
+            <Link
+              href="/account"
+              aria-label={`Your account, ${displayName(user.author)}`}
+              title="Your account"
+              className="shrink-0 rounded-full ring-brand-primary ring-offset-2 ring-offset-bg-surface transition-shadow hover:ring-2 focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <AuthorAvatar author={user.author} />
+            </Link>
+          ) : loading ? (
+            <span aria-hidden className="size-10 shrink-0 rounded-full bg-bg-subtle" />
           ) : (
             <Link href="/login" className={`${btnPrimary} whitespace-nowrap`}>
               Sign in
@@ -128,9 +133,12 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
             </Link>
           );
         })}
-        <Link href="/live" className="flex flex-col items-center gap-1 text-[11px] font-semibold text-brand-primary">
-          <LookIcon name="go-live" />
-          Live
+        <Link
+          href={user ? "/account" : "/login"}
+          className={`flex flex-col items-center gap-1 text-[11px] ${pathname.startsWith("/account") ? "font-semibold text-brand-primary" : "text-text-secondary"}`}
+        >
+          {user ? <AuthorAvatar author={user.author} className="size-5 text-[10px]" /> : <LookIcon name="makers" />}
+          Account
         </Link>
       </nav>
     </div>

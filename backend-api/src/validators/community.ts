@@ -28,6 +28,17 @@ export const communityFeedQuerySchema = z.object({
   kind: z.enum(["text", "image", "video", "mixed", "live"]).optional(),
   cursor: z.string().trim().regex(/^\d{1,19}$/).optional(),
   limit: z.coerce.number().int().min(1).max(40).default(20),
+  /** `1`: only posts from pages the signed-in user follows. */
+  following: z.literal("1").optional(),
+});
+
+export const communityPersonQuerySchema = communityFeedQuerySchema.pick({ cursor: true, limit: true });
+
+export const communityProfileSchema = z.object({
+  first_name: safe(1, 100),
+  last_name: withSafeInput(z.string().trim().max(100)),
+  bio: withSafeInput(z.string().trim().max(300)).default(""),
+  city: withSafeInput(z.string().trim().max(80)).default(""),
 });
 
 export const communityCreatePostSchema = z.object({

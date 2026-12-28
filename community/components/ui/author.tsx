@@ -1,13 +1,22 @@
+import Link from "next/link";
+import { AvatarPresetSvg, isAvatarPresetId } from "@/components/ui/avatar-presets";
 import type { CommunityAuthor } from "@/lib/types";
 import { cn, displayName } from "@/lib/utils";
 
-/** Store logo, profile photo, or the first letter of the name. Decorative: the name is always next to it. */
+/** Store logo, profile photo, chosen built-in avatar, or the first letter of the name. Decorative: the name is always next to it. */
 export function AuthorAvatar({ author, className }: { author: CommunityAuthor; className?: string }) {
   const src = author.shop?.logo ?? author.avatar?.path;
   const shape = cn("size-10 shrink-0 rounded-full border border-border-default", className);
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={src} alt="" className={cn(shape, "bg-white object-cover")} />;
+  }
+  if (!author.shop && author.avatar_preset && isAvatarPresetId(author.avatar_preset)) {
+    return (
+      <span aria-hidden className={cn(shape, "block overflow-hidden")}>
+        <AvatarPresetSvg id={author.avatar_preset} className="size-full" />
+      </span>
+    );
   }
   return (
     <span aria-hidden className={cn(shape, "grid place-items-center bg-brand-tint text-sm font-semibold text-text-primary")}>
@@ -16,12 +25,12 @@ export function AuthorAvatar({ author, className }: { author: CommunityAuthor; c
   );
 }
 
-/** Name with the verified tick for official Niyenin stores. */
+/** Name with the verified tick. Every approved store has it. */
 export function AuthorName({ author, className }: { author: CommunityAuthor; className?: string }) {
   return (
     <span className={cn("inline-flex min-w-0 max-w-full items-center gap-1", className)}>
       <span className="truncate">{displayName(author)}</span>
-      {author.shop?.verified && (
+      {author.verified && (
         <svg viewBox="0 0 24 24" role="img" aria-label="Verified store" className="size-4 shrink-0">
           <title>Verified store</title>
           <path
@@ -32,5 +41,18 @@ export function AuthorName({ author, className }: { author: CommunityAuthor; cla
         </svg>
       )}
     </span>
+  );
+}
+
+/** Picture, name and one small line under it. Opens the author's page. */
+export function AuthorLink({ author, note }: { author: CommunityAuthor; note: React.ReactNode }) {
+  return (
+    <Link href={`/people/${author.page}`} className="group flex min-w-0 flex-1 items-center gap-3">
+      <AuthorAvatar author={author} />
+      <span className="min-w-0">
+        <AuthorName author={author} className="text-sm font-semibold group-hover:text-brand-primary" />
+        <span className="block text-xs text-text-secondary">{note}</span>
+      </span>
+    </Link>
   );
 }

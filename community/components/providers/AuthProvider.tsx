@@ -7,14 +7,15 @@ type AuthState = {
   user: SessionUser | null;
   loading: boolean;
   refresh: () => Promise<void>;
-  logout: () => Promise<void>;
+  /** `false` when the server could not sign the user out. */
+  logout: () => Promise<boolean>;
 };
 
 const AuthContext = createContext<AuthState>({
   user: null,
   loading: true,
   refresh: async () => {},
-  logout: async () => {},
+  logout: async () => false,
 });
 
 /** The current user, `null` when signed out, or `undefined` when the server could not say. */
@@ -35,7 +36,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const apply = useCallback((next: SessionUser | null | undefined) => {
     // A failed check keeps the current state, so a network blip never looks like a sign-out.
-    if (next !== undefined) setUser((current) => (next && current?.id === next.id ? current : next));
+    if (next !== undefined) setUser((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
     setLoading(false);
   }, []);
 
@@ -43,7 +44,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     const res = await fetch("/api/session/logout", { method: "POST", credentials: "include" }).catch(() => null);
-    if (res?.ok) setUser(null);
+    if (!res?.ok) return false;
+    setUser(null);
+    return true;
   }, []);
 
   useEffect(() => {

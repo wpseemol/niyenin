@@ -2,15 +2,12 @@ import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma.js";
 import { slugify } from "./slug.js";
-import { mediaPublicUrl, toPublicMedia } from "./user.js";
+import { mediaPublicUrl, toPublicMedia, toPublicUser } from "./user.js";
 
 export const communityAuthorInclude = {
   avatar: true,
-  vendorProfile: { select: { id: true, shop_name: true, slug: true, status: true, logo: true } },
+  vendorProfile: { select: { id: true, shop_name: true, slug: true, status: true, deleted_at: true, logo: true } },
 } as const;
-
-/** Roles whose own store is an official Niyenin store, shown with the verified badge. */
-const OFFICIAL_SHOP_ROLES: readonly string[] = ["super_admin", "admin"];
 
 export const communityPostInclude = {
   author: { include: communityAuthorInclude },
@@ -44,17 +41,22 @@ type LiveRow = Prisma.CommunityLiveGetPayload<{ include: typeof communityLiveInc
 
 export function toCommunityAuthor(user: AuthorRow) {
   const shop =
-    user.vendorProfile && user.vendorProfile.status === "active"
+    user.vendorProfile && user.vendorProfile.status === "active" && !user.vendorProfile.deleted_at
       ? {
           id: user.vendorProfile.id.toString(),
           shop_name: user.vendorProfile.shop_name,
           slug: user.vendorProfile.slug,
           logo: user.vendorProfile.logo ? mediaPublicUrl(user.vendorProfile.logo) : null,
-          verified: OFFICIAL_SHOP_ROLES.includes(user.role),
         }
       : null;
+  const id = user.id.toString();
+  const name = slugify(shop?.shop_name ?? `${user.first_name} ${user.last_name}`).slice(0, 60);
   return {
-    id: user.id.toString(),
+    id,
+    /** Address of the user's page, `/people/<page>`. Only the id at the end is read. */
+    page: name ? `${name}-${id}` : id,
+    /** Every approved store is verified. */
+    verified: Boolean(shop),
     first_name: user.first_name,
     last_name: user.last_name,
     username: user.username,
@@ -63,6 +65,55 @@ export function toCommunityAuthor(user: AuthorRow) {
     avatar: toPublicMedia(user.avatar),
     shop,
   };
+}
+
+/** Includes for the signed-in user's own account (`toCommunityMe`). */
+export const communityMeInclude = { ...communityAuthorInclude, communityProfile: true } as const;
+
+type MeRow = Prisma.UserGetPayload<{ include: typeof communityMeInclude }>;
+
+/** The signed-in user's own account. Has private fields, so never return it for someone else. */
+export function toCommunityMe(user: MeRow) {
+  return {
+    ...toPublicUser(user),
+    author: toCommunityAuthor(user),
+    bio: user.communityProfile?.bio ?? null,
+    city: user.communityProfile?.city ?? null,
+    /** Has not set up the community page yet. */
+    is_new: !user.communityProfile,
+  };
+}
+
+/**
+ * A user's public page. Customers who never used the community have none, so the
+ * addresses cannot be used to list the shop's customers.
+ */
+export async function findCommunityPerson(key: string) {
+  const id = /^(?:[a-z0-9-]*-)?(\d{1,19})$/.exec(key)?.[1];
+  if (!id) return null;
+  return prisma.user.findFirst({
+    where: {
+      id: BigInt(id),
+      deleted_at: null,
+      status: "active",
+      OR: [
+        { communityProfile: { isNot: null } },
+        { vendorProfile: { status: "active", deleted_at: null } },
+        { communityPosts: { some: { deleted_at: null } } },
+        { communityComments: { some: { deleted_at: null } } },
+      ],
+    },
+    include: communityMeInclude,
+  });
+}
+
+export async function isFollowing(followerId: bigint | undefined, followingId: bigint) {
+  if (!followerId || followerId === followingId) return false;
+  const row = await prisma.communityFollow.findUnique({
+    where: { follower_id_following_id: { follower_id: followerId, following_id: followingId } },
+    select: { follower_id: true },
+  });
+  return Boolean(row);
 }
 
 function toPinnedProduct(

@@ -11,9 +11,15 @@ export const COMMUNITY_VIDEO_PRESET = {
   hint: "MP4 or WebM · max 20 MB",
 };
 
-export async function checkCommunityImage(file: File): Promise<string | null> {
-  if (file.size > COMMUNITY_IMAGE_PRESET.maxBytes) {
-    return "Each photo must be 2 MB or smaller";
+export const AVATAR_PRESET = {
+  maxBytes: 5 * 1024 * 1024,
+  accept: COMMUNITY_IMAGE_PRESET.accept,
+  hint: "JPEG, PNG, WebP, or GIF · max 5 MB · at least 200×200 · always resized on the server",
+};
+
+export async function checkCommunityImage(file: File, maxBytes = COMMUNITY_IMAGE_PRESET.maxBytes): Promise<string | null> {
+  if (file.size > maxBytes) {
+    return `Each photo must be ${maxBytes / (1024 * 1024)} MB or smaller`;
   }
   if (!COMMUNITY_IMAGE_PRESET.accept.split(",").includes(file.type)) {
     return "Only JPEG, PNG, WebP, or GIF images are allowed";

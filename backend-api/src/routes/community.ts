@@ -3,7 +3,9 @@ import { prisma } from "../lib/prisma.js";
 import { requireAuth, optionalAuth } from "../middleware/auth.js";
 import { requireCsrf } from "../middleware/csrf.js";
 import { validateBody } from "../middleware/validate.js";
-import { communityMediaUpload, uploadBytes } from "../middleware/upload.js";
+import { avatarUpload, communityMediaUpload, uploadBytes } from "../middleware/upload.js";
+import { uploadAvatar } from "../controllers/customerAuthController.js";
+import { AVATAR_MAX_BYTES } from "../lib/avatarImage.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { parseBigIntId } from "../utils/ids.js";
 import { rateLimit, loginIpLimiter } from "../lib/rateLimit.js";
@@ -28,13 +30,17 @@ import {
 import {
   communityAuthorInclude,
   communityLiveInclude,
+  communityMeInclude,
   communityPostInclude,
   createCommunityPost,
+  findCommunityPerson,
+  isFollowing,
   likedPostIds,
   openLiveWhere,
   refreshPostKind,
   toCommunityAuthor,
   toCommunityLive,
+  toCommunityMe,
   toCommunityPost,
   vendorIdForHost,
 } from "../lib/community.js";
@@ -46,7 +52,9 @@ import {
   communityLiveFeatureSchema,
   communityLiveStartSchema,
   communityLoginSchema,
+  communityPersonQuerySchema,
   communityProductSearchSchema,
+  communityProfileSchema,
   communityRefreshSchema,
 } from "../validators/community.js";
 import { verifyRefreshToken } from "../lib/token.js";
@@ -65,6 +73,18 @@ const commentLimiter = rateLimit({
   max: 60,
   windowMs: 15 * 60 * 1000,
   message: "Too many comments. Please try again later.",
+});
+const followLimiter = rateLimit({
+  name: "COMMUNITY_FOLLOW",
+  max: 100,
+  windowMs: 15 * 60 * 1000,
+  message: "Too many follows. Please try again later.",
+});
+const profileLimiter = rateLimit({
+  name: "COMMUNITY_PROFILE",
+  max: 30,
+  windowMs: 15 * 60 * 1000,
+  message: "Too many changes. Please try again later.",
 });
 const liveChatLimiter = rateLimit({
   name: "COMMUNITY_LIVE_CHAT",
@@ -179,18 +199,135 @@ communityRouter.post(
 
 communityRouter.post("/auth/logout", asyncHandler(handleLogout));
 
+async function loadMe(userId: bigint) {
+  const user = await prisma.user.findFirst({
+    where: { id: userId, deleted_at: null },
+    include: communityMeInclude,
+  });
+  return user ? toCommunityMe(user) : null;
+}
+
 communityRouter.get(
   "/me",
   requireAuth,
   asyncHandler(async (req, res) => {
-    const user = await prisma.user.findFirst({
-      where: { id: req.auth!.userId, deleted_at: null },
-      include: userWithAvatarInclude,
-    });
+    const user = await loadMe(req.auth!.userId);
     if (!user) return res.status(401).json({ message: "User not found" });
-    return res.json({ user: toPublicUser(user) });
+    return res.json({ user });
   }),
 );
+
+communityRouter.patch(
+  "/me/profile",
+  requireAuth,
+  profileLimiter,
+  validateBody(communityProfileSchema),
+  asyncHandler(async (req, res) => {
+    const { first_name, last_name, bio, city } = req.body;
+    const userId = req.auth!.userId;
+    const profile = { bio: bio || null, city: city || null };
+    await prisma.$transaction([
+      prisma.user.update({ where: { id: userId }, data: { first_name, last_name } }),
+      prisma.communityProfile.upsert({
+        where: { user_id: userId },
+        create: { user_id: userId, ...profile },
+        update: profile,
+      }),
+    ]);
+    return res.json({ message: "Profile saved", user: await loadMe(userId) });
+  }),
+);
+
+communityRouter.post(
+  "/me/avatar",
+  requireAuth,
+  profileLimiter,
+  (req, res, next) => {
+    avatarUpload.single("avatar")(req, res, (err: unknown) => {
+      if (!err) return next();
+      const tooLarge = (err as { code?: string }).code === "LIMIT_FILE_SIZE";
+      return res.status(400).json({
+        message: tooLarge
+          ? `Image must be ${AVATAR_MAX_BYTES / (1024 * 1024)} MB or smaller`
+          : err instanceof Error
+            ? err.message
+            : "Upload failed",
+        code: tooLarge ? "AVATAR_TOO_LARGE" : "AVATAR_UPLOAD_FAILED",
+      });
+    });
+  },
+  asyncHandler(uploadAvatar),
+);
+
+communityRouter.get(
+  "/people/:key",
+  optionalAuth,
+  asyncHandler(async (req, res) => {
+    const parsed = communityPersonQuerySchema.safeParse(req.query);
+    if (!parsed.success) {
+      return validationError(res, parsed.error.issues[0]?.message ?? "Invalid query");
+    }
+    const person = await findCommunityPerson(String(req.params.key));
+    if (!person) return res.status(404).json({ message: "This page does not exist" });
+
+    const { cursor, limit } = parsed.data;
+    const mine = { user_id: person.id, deleted_at: null };
+    const [postCount, followerCount, followingCount, following, live, rows] = await Promise.all([
+      prisma.communityPost.count({ where: mine }),
+      prisma.communityFollow.count({ where: { following_id: person.id, follower: { deleted_at: null, status: "active" } } }),
+      prisma.communityFollow.count({ where: { follower_id: person.id, following: { deleted_at: null, status: "active" } } }),
+      isFollowing(req.auth?.userId, person.id),
+      prisma.communityLive.findFirst({
+        where: { host_id: person.id, ...openLiveWhere() },
+        select: { id: true, title: true },
+        orderBy: { started_at: "desc" },
+      }),
+      prisma.communityPost.findMany({
+        where: { ...mine, ...(cursor ? { id: { lt: BigInt(cursor) } } : {}) },
+        include: communityPostInclude,
+        orderBy: { id: "desc" },
+        take: limit + 1,
+      }),
+    ]);
+    const page = rows.slice(0, limit);
+    const liked = await likedPostIds(req.auth?.userId, page.map((row) => row.id));
+    return res.json({
+      person: {
+        ...toCommunityAuthor(person),
+        bio: person.communityProfile?.bio ?? null,
+        city: person.communityProfile?.city ?? null,
+        joined_at: person.created_at,
+        post_count: postCount,
+        follower_count: followerCount,
+        following_count: followingCount,
+        following,
+        live: live ? { id: live.id.toString(), title: live.title } : null,
+      },
+      posts: page.map((row) => toCommunityPost(row, liked.has(row.id.toString()))),
+      next_cursor: rows.length > limit ? page[page.length - 1]!.id.toString() : null,
+    });
+  }),
+);
+
+/** PUT follows and DELETE unfollows. Both can be repeated safely. */
+const setFollow = (follow: boolean) =>
+  asyncHandler(async (req: Request, res: Response) => {
+    const person = await findCommunityPerson(String(req.params.key));
+    if (!person) return res.status(404).json({ message: "This page does not exist" });
+    const pair = { follower_id: req.auth!.userId, following_id: person.id };
+    if (pair.follower_id === pair.following_id) {
+      return res.status(400).json({ message: "You cannot follow your own page" });
+    }
+    if (follow) await prisma.communityFollow.createMany({ data: [pair], skipDuplicates: true });
+    else await prisma.communityFollow.deleteMany({ where: pair });
+    const followerCount = await prisma.communityFollow.count({
+      where: { following_id: person.id, follower: { deleted_at: null, status: "active" } },
+    });
+    return res.json({ following: follow, follower_count: followerCount });
+  });
+
+communityRouter.put("/people/:key/follow", requireAuth, followLimiter, setFollow(true));
+communityRouter.delete("/people/:key/follow", requireAuth, followLimiter, setFollow(false));
 
 communityRouter.get(
   "/feed",
@@ -200,7 +337,10 @@ communityRouter.get(
     if (!parsed.success) {
       return validationError(res, parsed.error.issues[0]?.message ?? "Invalid query");
     }
-    const { q, kind, cursor, limit } = parsed.data;
+    const { q, kind, cursor, limit, following } = parsed.data;
+    if (following && !req.auth) {
+      return res.status(401).json({ message: "Sign in to see posts from pages you follow" });
+    }
     const cursorId = cursor ? parseBigIntId(cursor) : null;
 
     const lives =
@@ -218,6 +358,7 @@ communityRouter.get(
         deleted_at: null,
         ...(cursorId ? { id: { lt: cursorId } } : {}),
         ...(kind && kind !== "live" ? { kind } : {}),
+        ...(following ? { author: { communityFollowers: { some: { follower_id: req.auth!.userId } } } } : {}),
         ...(q
           ? {
               OR: [
@@ -277,6 +418,7 @@ communityRouter.get(
     });
     return res.json({
       post: toCommunityPost(post, liked.has(post.id.toString())),
+      author_following: await isFollowing(req.auth?.userId, post.user_id),
       author_live: authorLive ? { id: authorLive.id.toString(), title: authorLive.title } : null,
       comments: comments.map((row) => ({
         id: row.id.toString(),
@@ -499,7 +641,7 @@ communityRouter.post(
     if (!post) return res.status(404).json({ message: "Post not found" });
     const comment = await prisma.communityComment.create({
       data: { post_id: id, user_id: req.auth!.userId, body: req.body.body },
-      include: { author: { include: userWithAvatarInclude } },
+      include: { author: { include: communityAuthorInclude } },
     });
     await prisma.communityPost.update({
       where: { id },
@@ -510,7 +652,7 @@ communityRouter.post(
         id: comment.id.toString(),
         body: comment.body,
         created_at: comment.created_at,
-        author: toPublicUser(comment.author),
+        author: toCommunityAuthor(comment.author),
       },
     });
   }),
@@ -677,7 +819,7 @@ communityRouter.get(
     const after = parsed.data.after ? BigInt(parsed.data.after) : 0n;
     const messages = await prisma.communityLiveMessage.findMany({
       where: { live_id: id, id: { gt: after } },
-      include: { author: { include: userWithAvatarInclude } },
+      include: { author: { include: communityAuthorInclude } },
       orderBy: { id: "asc" },
       take: 50,
     });
@@ -686,7 +828,7 @@ communityRouter.get(
         id: row.id.toString(),
         body: row.body,
         created_at: row.created_at,
-        author: toPublicUser(row.author),
+        author: toCommunityAuthor(row.author),
       })),
     });
   }),
@@ -707,14 +849,14 @@ communityRouter.post(
     }
     const message = await prisma.communityLiveMessage.create({
       data: { live_id: id, user_id: req.auth!.userId, body: req.body.body },
-      include: { author: { include: userWithAvatarInclude } },
+      include: { author: { include: communityAuthorInclude } },
     });
     return res.status(201).json({
       message: {
         id: message.id.toString(),
         body: message.body,
         created_at: message.created_at,
-        author: toPublicUser(message.author),
+        author: toCommunityAuthor(message.author),
       },
     });
   }),

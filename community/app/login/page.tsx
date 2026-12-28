@@ -65,7 +65,8 @@ export default function LoginPage() {
 
   // Covers this form, and someone who signs in on the shop and comes back to this tab.
   useEffect(() => {
-    if (!loading && user) router.replace("/");
+    // The first time, people set up their page.
+    if (!loading && user) router.replace(user.is_new ? "/account" : "/");
   }, [loading, user, router]);
 
   async function onSubmit(values: LoginValues) {

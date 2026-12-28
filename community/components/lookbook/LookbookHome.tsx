@@ -2,23 +2,38 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import type { CommunityLive, CommunityPost } from "@/lib/types";
-import { formatTaka, timeAgo } from "@/lib/utils";
-import { CommentLink, LikeButton, type LikeChange } from "@/components/lookbook/PostActions";
-import { AuthorAvatar, AuthorName } from "@/components/ui/author";
+import { cn } from "@/lib/utils";
+import type { LikeChange } from "@/components/lookbook/PostActions";
+import { PostCard } from "@/components/lookbook/PostCard";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { AuthorAvatar, AuthorLink, AuthorName } from "@/components/ui/author";
 import { LookIcon } from "@/components/ui/look-icon";
-import { STOREFRONT_URL } from "@/lib/site";
-import { btnDark, btnPrimary, card } from "@/lib/ui";
+import { btnDark, btnOutline, btnPrimary, card } from "@/lib/ui";
+
+type Tab = "all" | "following";
 
 export function LookbookHome() {
   const params = useSearchParams();
   const q = params.get("q") ?? "";
-  return <LookbookFeed key={q} q={q} />;
+  const router = useRouter();
+  const { user } = useAuth();
+  const [tab, setTab] = useState<Tab>("all");
+  const shown = user ? tab : "all";
+  return (
+    <LookbookFeed
+      key={`${shown}:${q}`}
+      q={q}
+      tab={shown}
+      onTab={(next) => (next === "following" && !user ? router.push("/login") : setTab(next))}
+    />
+  );
 }
 
-function LookbookFeed({ q }: { q: string }) {
+function LookbookFeed({ q, tab, onTab }: { q: string; tab: Tab; onTab: (tab: Tab) => void }) {
+  const { user } = useAuth();
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [lives, setLives] = useState<CommunityLive[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -26,8 +41,8 @@ function LookbookFeed({ q }: { q: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    const query = q ? `?q=${encodeURIComponent(q)}` : "";
-    api<{ posts: CommunityPost[]; lives: CommunityLive[] }>(`v1/community/feed${query}`)
+    const params = new URLSearchParams({ ...(q ? { q } : {}), ...(tab === "following" ? { following: "1" } : {}) });
+    api<{ posts: CommunityPost[]; lives: CommunityLive[] }>(`v1/community/feed?${params}`)
       .then((data) => {
         if (cancelled) return;
         setPosts(data.posts);
@@ -43,7 +58,7 @@ function LookbookFeed({ q }: { q: string }) {
     return () => {
       cancelled = true;
     };
-  }, [q]);
+  }, [q, tab]);
 
   const makers = useMemo(() => {
     const seen = new Map<string, CommunityPost["author"]>();
@@ -78,6 +93,19 @@ function LookbookFeed({ q }: { q: string }) {
           </div>
         </section>
 
+        {user?.is_new && (
+          <section className={`${card} flex flex-wrap items-center gap-4 p-5`}>
+            <AuthorAvatar author={user.author} />
+            <div className="min-w-0 flex-1 basis-56">
+              <h2 className="font-semibold">Set up your page</h2>
+              <p className="mt-0.5 text-sm text-text-secondary">Add a photo and a few words, so people know who they follow.</p>
+            </div>
+            <Link href="/account" className={btnOutline}>
+              Set up
+            </Link>
+          </section>
+        )}
+
         {lives.length > 0 && (
           <section>
             <div className="mb-3 flex items-end justify-between">
@@ -111,9 +139,33 @@ function LookbookFeed({ q }: { q: string }) {
           </section>
         )}
 
+        <div role="group" aria-label="Which posts to show" className="flex gap-6 border-b border-border-default">
+          {(["all", "following"] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={tab === item}
+              onClick={() => onTab(item)}
+              className={cn(
+                "-mb-px cursor-pointer border-b-2 pb-2.5 text-sm font-semibold transition-colors",
+                tab === item
+                  ? "border-brand-primary text-text-primary"
+                  : "border-transparent text-text-secondary hover:text-text-primary",
+              )}
+            >
+              {item === "all" ? "All posts" : "Following"}
+            </button>
+          ))}
+        </div>
+
         {loading && <p className="text-sm text-text-secondary">Opening the lookbook…</p>}
         {error && <p className="rounded-xl border border-error/20 bg-error/5 px-4 py-3 text-sm text-error">{error}</p>}
-        {!loading && posts.length === 0 && (
+        {!loading && !error && posts.length === 0 && tab === "following" && (
+          <p className="py-10 text-center text-sm text-text-secondary">
+            {q ? "No matching posts from pages you follow." : "No posts here yet. Open a store or member page and follow it."}
+          </p>
+        )}
+        {!loading && !error && posts.length === 0 && tab === "all" && (
           <div className="rounded-xl border border-dashed border-border-default bg-bg-subtle px-6 py-16 text-center">
             <p className="text-2xl font-semibold">The wall is quiet</p>
             <p className="mt-2 text-sm text-text-secondary">Be the first to pin a look, a film, or a note.</p>
@@ -126,59 +178,7 @@ function LookbookFeed({ q }: { q: string }) {
 
         <div className="columns-1 gap-4 sm:columns-2 xl:columns-3">
           {posts.map((post) => (
-            <article key={post.id} className={`${card} mb-4 break-inside-avoid overflow-hidden`}>
-              <div className="flex items-center gap-3 p-4">
-                <AuthorAvatar author={post.author} />
-                <div className="min-w-0">
-                  <AuthorName author={post.author} className="text-sm font-semibold" />
-                  <p className="text-xs text-text-secondary">
-                    {post.author.shop ? "Store" : "Member"} · {timeAgo(post.created_at)}
-                  </p>
-                </div>
-              </div>
-              {post.media.length > 0 && post.body && (
-                <p className="px-4 pb-3 text-sm leading-6 text-text-primary">{post.body}</p>
-              )}
-              <Link href={`/posts/${post.slug}`} aria-label="Open this post" className="block">
-                {post.media[0]?.kind === "video" ? (
-                  <video src={post.media[0].url} className="max-h-105 w-full object-cover" muted playsInline />
-                ) : post.media[0] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={post.media[0].url}
-                    alt={post.product?.name ?? ""}
-                    width={post.media[0].width ?? undefined}
-                    height={post.media[0].height ?? undefined}
-                    loading="lazy"
-                    className="h-auto w-full"
-                  />
-                ) : (
-                  <div className="bg-brand-tint px-5 py-8">
-                    <p className="text-2xl font-semibold leading-snug">{post.body || "A quiet note"}</p>
-                  </div>
-                )}
-              </Link>
-              <div className="space-y-3 p-4">
-                {post.product && (
-                  <a
-                    href={`${STOREFRONT_URL}/shop/${post.product.slug}`}
-                    className="flex items-center justify-between gap-3 rounded border border-border-default bg-bg-subtle px-3 py-2 text-xs transition-colors hover:border-brand-primary"
-                  >
-                    <span className="flex min-w-0 items-center gap-1.5">
-                      <LookIcon name="pinned-product" />
-                      <span className="line-clamp-2">{post.product.name}</span>
-                    </span>
-                    <span className="shrink-0 font-semibold text-brand-hover dark:text-brand-deep">
-                      {formatTaka(post.product.price)}
-                    </span>
-                  </a>
-                )}
-                <div className="-mx-2 flex items-center gap-1">
-                  <LikeButton post={post} onChange={(change) => updatePost(post.id, change)} />
-                  <CommentLink post={post} />
-                </div>
-              </div>
-            </article>
+            <PostCard key={post.id} post={post} onChange={(change) => updatePost(post.id, change)} />
           ))}
         </div>
       </div>
@@ -201,10 +201,8 @@ function LookbookFeed({ q }: { q: string }) {
           <ul className="mt-3 space-y-3">
             {makers.length === 0 && <li className="text-sm text-text-secondary">No makers on the wall yet.</li>}
             {makers.map((maker) => (
-              <li key={maker.id} className="flex items-center gap-2 text-sm">
-                <AuthorAvatar author={maker} className="size-8" />
-                <AuthorName author={maker} />
-                <span className="ml-auto shrink-0 text-xs text-text-secondary">{maker.shop ? "Shop" : "Guest maker"}</span>
+              <li key={maker.id}>
+                <AuthorLink author={maker} note={maker.shop ? "Store" : "Member"} />
               </li>
             ))}
           </ul>

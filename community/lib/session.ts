@@ -1,5 +1,5 @@
 import { encode, getToken, type JWT } from "next-auth/jwt";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { backendFetch, clientHeaders, cookieOptions } from "@/lib/serverApi";
 import type { SessionUser } from "@/lib/types";
 
@@ -133,6 +133,40 @@ export async function startSession(
     ...tokens,
     backendUser: user,
     accessTokenExpires: Date.now() + ACCESS_TOKEN_TTL_MS,
+  });
+}
+
+/**
+ * Copies a changed name or photo into the shared login, where the storefront reads it.
+ * Run it after `saveCookies`: tokens that were just renewed are kept.
+ */
+export async function updateSharedUser(request: NextRequest, response: NextResponse, payload: ArrayBuffer) {
+  if (readLocal(request)) return;
+  let user: Record<string, unknown> | undefined;
+  try {
+    user = (JSON.parse(new TextDecoder().decode(payload)) as { user?: Record<string, unknown> }).user;
+  } catch {
+    return;
+  }
+  const { name } = sharedCookie(request);
+  const renewed = response.cookies
+    .getAll()
+    .filter((cookie) => cookie.value && (cookie.name === name || cookie.name.startsWith(`${name}.`)));
+  const source = renewed.length
+    ? new NextRequest(request.url, {
+        headers: { ...Object.fromEntries(request.headers), cookie: renewed.map((c) => `${c.name}=${c.value}`).join("; ") },
+      })
+    : request;
+  const session = await readShared(source);
+  if (!user || !session?.shared || session.shared.sub !== user.id) return;
+  const current = (session.shared.backendUser ?? {}) as Record<string, unknown>;
+  // Only fields the shop already keeps, so the cookie stays small.
+  const next = Object.fromEntries(Object.keys(current).map((key) => [key, key in user ? user[key] : current[key]]));
+  for (const key of ["avatar", "avatar_id", "avatar_preset"]) if (key in user) next[key] = user[key];
+  await writeShared(request, response, {
+    ...session.shared,
+    name: `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim(),
+    backendUser: next,
   });
 }
 

@@ -22,6 +22,13 @@ export const commentSchema = z.object({
   body: safe(z.string().trim().min(1, "Write a comment").max(500)),
 });
 
+export const profileSchema = z.object({
+  first_name: safe(z.string().trim().min(1, "Enter your first name").max(100)),
+  last_name: safe(z.string().trim().max(100)),
+  bio: safe(z.string().trim().max(300, "Keep it under 300 characters")),
+  city: safe(z.string().trim().max(80)),
+});
+
 export const liveStartSchema = z.object({
   title: safe(z.string().trim().min(2, "Give the stage a title").max(160)),
   playback_url: z
@@ -32,6 +39,7 @@ export const liveStartSchema = z.object({
     .refine((value) => !value || /^https?:\/\//i.test(value), "Use an http(s) playback link"),
 });
 
+export type ProfileValues = z.infer<typeof profileSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type CreatePostValues = z.infer<typeof createPostSchema>;
 export type CommentValues = z.infer<typeof commentSchema>;

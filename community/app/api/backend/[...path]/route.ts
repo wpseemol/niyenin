@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { fetchAsUser } from "@/lib/session";
+import { fetchAsUser, updateSharedUser } from "@/lib/session";
 
 type RouteContext = { params: Promise<{ path: string[] }> };
 
@@ -49,11 +49,16 @@ async function proxy(request: NextRequest, context: RouteContext) {
 
   const { upstream, saveCookies } = result;
   const noBody = upstream.status === 204 || upstream.status === 205 || upstream.status === 304;
-  const response = new NextResponse(noBody ? null : await upstream.arrayBuffer(), {
+  const payload = noBody ? null : await upstream.arrayBuffer();
+  const response = new NextResponse(payload, {
     status: upstream.status,
     headers: noBody ? undefined : { "Content-Type": upstream.headers.get("content-type") || "application/json" },
   });
   await saveCookies(response);
+  // A changed name or photo must also show on the shop, which keeps a copy in the shared login.
+  if (upstream.ok && method !== "GET" && path.slice(0, 3).join("/") === "v1/community/me" && payload) {
+    await updateSharedUser(request, response, payload);
+  }
   for (const value of upstream.headers.getSetCookie?.() ?? []) {
     response.headers.append("Set-Cookie", rewriteSetCookie(value));
   }
@@ -62,5 +67,6 @@ async function proxy(request: NextRequest, context: RouteContext) {
 
 export const GET = proxy;
 export const POST = proxy;
+export const PUT = proxy;
 export const PATCH = proxy;
 export const DELETE = proxy;

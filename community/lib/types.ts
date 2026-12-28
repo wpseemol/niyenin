@@ -1,12 +1,16 @@
 export type CommunityAuthor = {
   id: string;
+  /** Address of the public page: `/people/<page>`. */
+  page: string;
+  /** True for every approved store. */
+  verified: boolean;
   first_name: string;
   last_name: string;
   username: string | null;
   role: string;
   avatar_preset: string | null;
   avatar: { path?: string } | null;
-  shop: { id: string; shop_name: string; slug: string; logo: string | null; verified: boolean } | null;
+  shop: { id: string; shop_name: string; slug: string; logo: string | null } | null;
 };
 
 export type CommunityProduct = {
@@ -65,6 +69,17 @@ export type CommunityComment = {
   author: CommunityAuthor;
 };
 
+export type CommunityPerson = CommunityAuthor & {
+  bio: string | null;
+  city: string | null;
+  joined_at: string;
+  post_count: number;
+  follower_count: number;
+  following_count: number;
+  following: boolean;
+  live: { id: string; title: string } | null;
+};
+
 export type SessionUser = {
   id: string;
   first_name: string;
@@ -73,4 +88,10 @@ export type SessionUser = {
   role: string;
   username: string | null;
   avatar?: { path?: string } | null;
+  /** How other people see this user. */
+  author: CommunityAuthor;
+  bio: string | null;
+  city: string | null;
+  /** Has not set up the community page yet. */
+  is_new: boolean;
 };

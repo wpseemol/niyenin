@@ -8,19 +8,21 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Check, MessageCircle, Send, Share2, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { CommunityComment, CommunityPost } from "@/lib/types";
-import { cn, formatTaka, timeAgo } from "@/lib/utils";
+import { cn, displayName, formatTaka, timeAgo } from "@/lib/utils";
 import { commentSchema, type CommentValues } from "@/lib/validators/community";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { FollowButton } from "@/components/lookbook/FollowButton";
 import { LikeButton, postAction } from "@/components/lookbook/PostActions";
 import { PostMedia } from "@/components/lookbook/PostMedia";
-import { AuthorAvatar, AuthorName } from "@/components/ui/author";
+import { AuthorAvatar, AuthorLink, AuthorName } from "@/components/ui/author";
 import { STOREFRONT_URL } from "@/lib/site";
 import { btnPrimary, card, inputClass } from "@/lib/ui";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 
 type PostResponse = {
   post: CommunityPost;
+  author_following: boolean;
   author_live: { id: string; title: string } | null;
   comments: CommunityComment[];
 };
@@ -138,6 +140,7 @@ export default function PostPage() {
 
   return (
     <div className="pb-20 lg:pb-0">
+      <h1 className="sr-only">Post by {displayName(post.author)}</h1>
       <Link
         href="/"
         className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-brand-primary"
@@ -162,16 +165,15 @@ export default function PostPage() {
         <div className="space-y-4">
           <article className={`${card} p-5`}>
             <header className="flex items-center gap-3">
-              <AuthorAvatar author={post.author} className="size-11" />
-              <div className="min-w-0 flex-1">
-                <h1 className="flex text-base font-semibold leading-tight">
-                  <AuthorName author={post.author} />
-                </h1>
-                <p className="mt-0.5 text-xs text-text-secondary">
-                  {post.author.shop ? "Store" : "Member"} ·{" "}
-                  <time dateTime={post.created_at}>{when(post.created_at)}</time>
-                </p>
-              </div>
+              <AuthorLink
+                author={post.author}
+                note={
+                  <>
+                    {post.author.shop ? "Store" : "Member"} ·{" "}
+                    <time dateTime={post.created_at}>{when(post.created_at)}</time>
+                  </>
+                }
+              />
               {live && (
                 <Link
                   href={`/live/${live.id}`}
@@ -181,6 +183,13 @@ export default function PostPage() {
                   <span aria-hidden className="size-2 animate-pulse rounded-full bg-white motion-reduce:animate-none" />
                   Live now
                 </Link>
+              )}
+              {!live && (
+                <FollowButton
+                  author={post.author}
+                  following={current.author_following}
+                  onChange={({ following }) => setData((now) => now && { ...now, author_following: following })}
+                />
               )}
             </header>
 
@@ -274,7 +283,9 @@ export default function PostPage() {
               <ul className="mt-4 max-h-96 space-y-4 overflow-y-auto">
                 {comments.map((comment) => (
                   <li key={comment.id} className="flex gap-2.5">
-                    <AuthorAvatar author={comment.author} className="size-8 text-xs" />
+                    <Link href={`/people/${comment.author.page}`} className="h-fit" aria-label={`Open the page of ${displayName(comment.author)}`}>
+                      <AuthorAvatar author={comment.author} className="size-8 text-xs" />
+                    </Link>
                     <div className="min-w-0 flex-1">
                       <div className="w-fit max-w-full rounded-2xl rounded-tl-sm bg-bg-subtle px-3.5 py-2">
                         <AuthorName author={comment.author} className="text-[13px] font-semibold" />

@@ -220,6 +220,9 @@ model User {
   communityReactions  CommunityReaction[]
   communityLives      CommunityLive[]
   communityLiveMessages CommunityLiveMessage[]
+  communityProfile    CommunityProfile?
+  communityFollowing  CommunityFollow[]     @relation("CommunityFollower")
+  communityFollowers  CommunityFollow[]     @relation("CommunityFollowed")
 
   @@map("users")
 }
@@ -1654,6 +1657,32 @@ enum CommunityLiveStatus {
 }
 
 /// Lookbook post: text, photos, video, or a mix. Optional catalog product pin.
+/// Extra text on a user's community page. No row yet = the user has not set up the page.
+model CommunityProfile {
+  user_id    BigInt   @id @db.UnsignedBigInt
+  bio        String?  @db.VarChar(300)
+  city       String?  @db.VarChar(80)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("community_profiles")
+}
+
+model CommunityFollow {
+  follower_id  BigInt   @db.UnsignedBigInt
+  following_id BigInt   @db.UnsignedBigInt
+  created_at   DateTime @default(now())
+
+  follower  User @relation("CommunityFollower", fields: [follower_id], references: [id], onDelete: Cascade)
+  following User @relation("CommunityFollowed", fields: [following_id], references: [id], onDelete: Cascade)
+
+  @@id([follower_id, following_id])
+  @@index([following_id, created_at])
+  @@map("community_follows")
+}
+
 model CommunityPost {
   id            BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
   /// Public link, set once by `createCommunityPost`. Never only digits (those are ids).
