@@ -60,9 +60,12 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
           </Link>
           <ThemeToggle className="ml-auto sm:ml-0" />
           {user ? (
-            <button type="button" onClick={() => void logout()} className={btnOutline}>
-              {displayName(user)}
-            </button>
+            <>
+              <span className="hidden max-w-40 truncate text-sm font-medium text-text-primary lg:block">{displayName(user)}</span>
+              <button type="button" onClick={() => void logout()} className={`${btnOutline} whitespace-nowrap`}>
+                Sign out
+              </button>
+            </>
           ) : (
             <Link href="/login" className={`${btnPrimary} whitespace-nowrap`}>
               Sign in

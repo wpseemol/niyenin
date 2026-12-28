@@ -9,6 +9,7 @@ import {
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
+import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 
@@ -61,10 +62,11 @@ function FormLabel({ className, ...props }: React.ComponentProps<typeof Label>) 
   return <Label className={cn(error && "text-error", className)} htmlFor={formItemId} {...props} />;
 }
 
-function FormControl({ ...props }: React.ComponentProps<"div">) {
+function FormControl({ ...props }: React.ComponentProps<typeof Slot.Root>) {
   const { error, formItemId, formMessageId } = useFormField();
   return (
-    <div
+    // Slot puts the id on the input itself, so clicking a label focuses its field.
+    <Slot.Root
       id={formItemId}
       aria-invalid={Boolean(error)}
       aria-describedby={error ? formMessageId : undefined}

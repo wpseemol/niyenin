@@ -11,6 +11,7 @@ import StoreProvider from "@/components/providers/StoreProvider";
 import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
 import AuthHydrator from "@/components/providers/AuthHydrator";
+import SharedLoginSync from "@/components/providers/SharedLoginSync";
 import WishlistHydrator from "@/components/providers/WishlistHydrator";
 import CartHydrator from "@/components/providers/CartHydrator";
 import ConnectionBanner from "@/components/providers/ConnectionBanner";
@@ -269,6 +270,7 @@ export default async function RootLayout({
                                 <ConnectionBanner />
                                 <OfflineCache />
                                 <AuthHydrator />
+                                <SharedLoginSync />
                                 <WishlistHydrator />
                                 <CartHydrator />
                                 <SiteChromeHydrator payload={chromePayload} />

@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import { appKeyRecord, SERVER_API_URL, type ApiUser, type AuthTokenResponse } from "@/lib/api";
 import { trustedClientHeaders } from "@/lib/clientIp";
 import { SESSION_MAX_AGE_SEC } from "@/lib/sessionCrypto";
+import { sessionCookieDomain, sessionCookieName } from "@/lib/sessionToken";
 
 const BACKEND_URL = SERVER_API_URL;
 
@@ -164,13 +165,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   cookies: {
     sessionToken: {
-      // Name stays Auth.js default (`authjs.session-token` / `__Secure-…`).
+      // Auth.js default name, unless the login is shared across subdomains (see sessionToken.ts).
+      ...(sessionCookieDomain() ? { name: sessionCookieName(true) } : {}),
       options: {
         httpOnly: true,
         sameSite: "lax",
         path: "/",
-        secure: process.env.NODE_ENV === "production",
+        secure: Boolean(sessionCookieDomain()) || process.env.NODE_ENV === "production",
         maxAge: SESSION_MAX_AGE_SEC,
+        ...(sessionCookieDomain() ? { domain: sessionCookieDomain() } : {}),
       },
     },
   },
