@@ -3,6 +3,15 @@
 Every change made to this app is recorded here, newest first.
 Format: date heading, then one bullet per change with the files touched.
 
+## 2026-12-28
+
+### Page width matches the storefront
+
+- `app/globals.css`: add the same `container` utility as the storefront (steps by breakpoint, max 96 rem).
+- `components/shell/CommunityShell.tsx`: header, mobile search and page body use `container` instead of the fixed `max-w-360` (1440px), so both sites line up. Mobile search also gets the header's `sm:px-6` padding.
+- `app/live/[id]/page.tsx`: the live room uses `container` instead of `max-w-375` (1500px).
+- `AGENTS.md`: document the page width rule.
+
 ## 2026-12-26
 
 ### Storefront brand styling

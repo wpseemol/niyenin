@@ -116,7 +116,7 @@ export default function LiveRoomPage() {
 
     return (
         <div className="min-h-screen bg-brand-deep text-white">
-            <div className="mx-auto grid min-h-screen max-w-375 gap-4 p-4 lg:grid-cols-[240px_minmax(0,1fr)_300px]">
+            <div className="container mx-auto grid min-h-screen gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)_300px]">
                 <aside className="space-y-3">
                     <Link href="/live" className="text-sm text-white/70 hover:text-white">
                         ← Stages

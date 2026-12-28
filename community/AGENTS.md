@@ -54,3 +54,4 @@ Visual system matches the storefront: Geist Sans, brand green `#00B207`, white c
 - Create / login / comment / live forms use shadcn-style `Form` + react-hook-form + Zod (`lib/validators/community.ts`) and safe-input checks.
 - Image uploads: JPEG/PNG/WebP/GIF, max 2 MB, min 200×200, UI copy says the server always resizes. Video: MP4/WebM, max 20 MB.
 - Deletes and ending a live need the confirm dialog.
+- **Page width:** the header, page body and live room sit in `container mx-auto px-4 sm:px-6` (max 96 rem), the same as the storefront. The `container` utility in `app/globals.css` mirrors `frontend/src/app/globals.css`; change both together.

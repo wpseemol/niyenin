@@ -24,7 +24,7 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-bg-base text-text-primary">
       <header className="sticky top-0 z-40 border-b border-border-default bg-white">
-        <div className="mx-auto flex max-w-360 items-center gap-4 px-4 py-3 sm:px-6">
+        <div className="container mx-auto flex items-center gap-4 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo/niyenin-white.png" alt="Niyenin" className="h-8 w-auto" />
@@ -65,7 +65,7 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
           )}
         </div>
         <form
-          className="mx-auto flex max-w-360 items-center gap-2 border-t border-border-default px-4 py-2 md:hidden"
+          className="container mx-auto flex items-center gap-2 border-t border-border-default px-4 py-2 sm:px-6 md:hidden"
           onSubmit={(event) => {
             event.preventDefault();
             const q = new FormData(event.currentTarget).get("q");
@@ -83,7 +83,7 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
         </form>
       </header>
 
-      <div className="mx-auto grid max-w-360 grid-cols-1 gap-6 px-4 py-6 pb-24 sm:px-6 lg:grid-cols-[88px_minmax(0,1fr)] lg:pb-6">
+      <div className="container mx-auto grid grid-cols-1 gap-6 px-4 py-6 pb-24 sm:px-6 lg:grid-cols-[88px_minmax(0,1fr)] lg:pb-6">
         <nav className="hidden lg:flex lg:flex-col lg:gap-2">
           {NAV.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
