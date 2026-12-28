@@ -124,60 +124,59 @@ export function ProductImageZoom({
         setOpen(true);
     };
 
-    if (active?.kind === "video") {
-        return (
-            <div className="relative flex-1 min-h-70 sm:min-h-90 lg:min-h-105 rounded-lg border border-border-default bg-black overflow-hidden">
-                <video
-                    key={active.src}
-                    src={active.src}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    aria-label={alt}
-                    className="absolute inset-0 size-full object-contain"
-                />
-            </div>
-        );
-    }
-
     return (
         <>
-            <div
-                role="button"
-                tabIndex={0}
-                aria-label={`Open full-screen preview of ${alt}`}
-                onClick={openPreview}
-                onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        openPreview();
-                    }
-                }}
-                onMouseMove={canHover ? (e) => setHover(percentFromEvent(e)) : undefined}
-                onMouseLeave={() => setHover(null)}
-                className={`group relative flex-1 min-h-70 sm:min-h-90 lg:min-h-105 rounded-lg border border-border-default bg-white dark:bg-bg-subtle overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${
-                    canHover ? "cursor-zoom-in" : "cursor-pointer"
-                }`}
-            >
-                {children}
-
-                {hover && src ? (
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-white dark:bg-bg-subtle bg-no-repeat"
-                        style={{
-                            backgroundImage: cssUrl(src),
-                            backgroundSize: `${HOVER_ZOOM * 100}%`,
-                            backgroundPosition: `${hover.x}% ${hover.y}%`,
-                        }}
+            {/* Keep the preview below mounted: it can step from a photo to a video. */}
+            {active?.kind === "video" ? (
+                <div className="relative flex-1 min-h-70 sm:min-h-90 lg:min-h-105 rounded-lg border border-border-default bg-black overflow-hidden">
+                    <video
+                        key={active.src}
+                        src={active.src}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        aria-label={alt}
+                        className="absolute inset-0 size-full object-contain"
                     />
-                ) : null}
+                </div>
+            ) : (
+                <div
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Open full-screen preview of ${alt}`}
+                    onClick={openPreview}
+                    onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            openPreview();
+                        }
+                    }}
+                    onMouseMove={canHover ? (e) => setHover(percentFromEvent(e)) : undefined}
+                    onMouseLeave={() => setHover(null)}
+                    className={`group relative flex-1 min-h-70 sm:min-h-90 lg:min-h-105 rounded-lg border border-border-default bg-white dark:bg-bg-subtle overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${
+                        canHover ? "cursor-zoom-in" : "cursor-pointer"
+                    }`}
+                >
+                    {children}
 
-                <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-bg-base/90 px-2.5 py-1.5 text-xs font-medium text-text-secondary shadow-sm border border-border-default opacity-90 group-hover:opacity-100">
-                    <Icon d={canHover ? ICONS.zoomIn : ICONS.expand} size={14} />
-                    {canHover ? "Hover to zoom · click to expand" : "Tap to expand"}
-                </span>
-            </div>
+                    {hover && src ? (
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-white dark:bg-bg-subtle bg-no-repeat"
+                            style={{
+                                backgroundImage: cssUrl(src),
+                                backgroundSize: `${HOVER_ZOOM * 100}%`,
+                                backgroundPosition: `${hover.x}% ${hover.y}%`,
+                            }}
+                        />
+                    ) : null}
+
+                    <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-bg-base/90 px-2.5 py-1.5 text-xs font-medium text-text-secondary shadow-sm border border-border-default opacity-90 group-hover:opacity-100">
+                        <Icon d={canHover ? ICONS.zoomIn : ICONS.expand} size={14} />
+                        {canHover ? "Hover to zoom · click to expand" : "Tap to expand"}
+                    </span>
+                </div>
+            )}
 
             {open ? (
                 <ProductLightbox
