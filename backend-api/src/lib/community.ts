@@ -7,7 +7,9 @@ import { mediaPublicUrl, toPublicMedia, toPublicUser } from "./user.js";
 export const communityAuthorInclude = {
   avatar: true,
   vendorProfile: { select: { id: true, shop_name: true, slug: true, status: true, deleted_at: true, logo: true } },
-} as const;
+  /** One real purchase, by the same rule as product reviews. Earns a shopper the verified badge. */
+  orders: { where: { status: "delivered", payment_status: "paid" }, select: { id: true }, take: 1 },
+} as const satisfies Prisma.UserInclude;
 
 export const communityPostInclude = {
   author: { include: communityAuthorInclude },
@@ -55,8 +57,8 @@ export function toCommunityAuthor(user: AuthorRow) {
     id,
     /** Address of the user's page, `/people/<page>`. Only the id at the end is read. */
     page: name ? `${name}-${id}` : id,
-    /** Every approved store is verified. */
-    verified: Boolean(shop),
+    /** Every vendor, and every shopper with a delivered and paid order. */
+    verified: user.role === "vendor" || Boolean(shop) || user.orders.length > 0,
     first_name: user.first_name,
     last_name: user.last_name,
     username: user.username,

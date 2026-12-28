@@ -61,21 +61,21 @@ export default function AccountPage() {
 
       <section className={`${card} p-5 sm:p-6`}>
         <h2 className="font-semibold">Verified badge</h2>
-        {user.author.verified ? (
-          <p className="mt-1 text-sm leading-6 text-text-secondary">
-            Your store is approved, so the green tick shows next to your name everywhere in the lookbook.
-          </p>
-        ) : user.role === "vendor" ? (
-          <p className="mt-1 text-sm leading-6 text-text-secondary">You get the green tick as soon as your store is approved.</p>
-        ) : (
-          <p className="mt-1 text-sm leading-6 text-text-secondary">
-            Every approved Niyenin store has the green tick.{" "}
-            <a href={`${STOREFRONT_URL}/become-seller`} className="font-semibold text-brand-primary hover:underline">
-              Open a store
-            </a>{" "}
-            to get one. You can post, comment and follow without it.
-          </p>
-        )}
+        <p className="mt-1 text-sm leading-6 text-text-secondary">
+          {user.author.shop || user.role === "vendor" ? (
+            "Every Niyenin vendor is verified. The green tick shows next to your name everywhere in the lookbook."
+          ) : user.author.verified ? (
+            "You bought from the Niyenin shop, so you are verified. The green tick shows next to your name everywhere in the lookbook."
+          ) : (
+            <>
+              Buy something from the shop with this account. When your order is delivered and paid, you get the green tick
+              automatically.{" "}
+              <a href={`${STOREFRONT_URL}/shop`} className="font-semibold text-brand-primary hover:underline">
+                Go to the shop
+              </a>
+            </>
+          )}
+        </p>
       </section>
 
       <section className={`${card} flex flex-wrap items-center gap-4 p-5 sm:p-6`}>

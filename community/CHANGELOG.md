@@ -12,7 +12,7 @@ Format: date heading, then one bullet per change with the files touched.
 - `components/lookbook/FollowButton.tsx`, `PostCard.tsx` (new): follow button; feed card shared by the home and public pages.
 - `components/shell/CommunityShell.tsx`: the header shows the user's picture, linking to the account; the phone menu has Account.
 - `components/lookbook/LookbookHome.tsx`: All posts / Following tabs, and a reminder to set up the page.
-- `components/ui/author.tsx`, `components/ui/avatar-presets.tsx` (copied from the storefront): built-in avatars and `AuthorLink`; the tick shows for every approved store.
+- `components/ui/author.tsx`, `components/ui/avatar-presets.tsx` (copied from the storefront): built-in avatars and `AuthorLink`; the tick shows for every vendor, and for shoppers with a delivered and paid order. The account page explains how to get it.
 - `lib/session.ts`, `app/api/backend/[...path]/route.ts`: a changed name or photo is copied into the shared login, so the shop shows it too. The proxy accepts `PUT`.
 - `components/providers/AuthProvider.tsx`, `app/login/page.tsx`, `lib/types.ts`, `lib/imagePresets.ts`, `lib/validators/community.ts`, `app/posts/[slug]/page.tsx`: support for the above.
 - `AGENTS.md`: updated.

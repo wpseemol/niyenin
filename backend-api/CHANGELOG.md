@@ -9,7 +9,7 @@ Format: date heading, then one bullet per change with the files touched.
 
 - `prisma/schema.prisma`, `prisma/migrations/20261228130000_community_profiles_follows/`: new `community_profiles` (about, city) and `community_follows`.
 - `src/routes/community.ts`, `src/validators/community.ts`: `PATCH /me/profile`, `POST /me/avatar`, `GET /people/:key`, `PUT` / `DELETE /people/:key/follow`, `following=1` on the feed, `author_following` on a post.
-- `src/lib/community.ts`: authors have `page` and `verified`. Every approved store is verified now, not only Niyenin's own. Customers who never used the community have no public page.
+- `src/lib/community.ts`: authors have `page` and `verified`. `verified` is true for every vendor and store owner, and for shoppers with a delivered and paid order. Customers who never used the community have no public page.
 - **Privacy fix:** live chat (a public endpoint) and new comments returned the author's full account, with email, phone and birth date. They now return public author fields only.
 - `API.md`, `AGENTS.md`: updated.
 

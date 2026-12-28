@@ -25,14 +25,14 @@ export function AuthorAvatar({ author, className }: { author: CommunityAuthor; c
   );
 }
 
-/** Name with the verified tick. Every approved store has it. */
+/** Name with the verified tick. Vendors have it, and shoppers who bought something. */
 export function AuthorName({ author, className }: { author: CommunityAuthor; className?: string }) {
   return (
     <span className={cn("inline-flex min-w-0 max-w-full items-center gap-1", className)}>
       <span className="truncate">{displayName(author)}</span>
       {author.verified && (
-        <svg viewBox="0 0 24 24" role="img" aria-label="Verified store" className="size-4 shrink-0">
-          <title>Verified store</title>
+        <svg viewBox="0 0 24 24" role="img" aria-label="Verified" className="size-4 shrink-0">
+          <title>Verified</title>
           <path
             className="fill-brand-primary"
             d="M12 1.5l2.6 2 3.2-.3 1.2 3 2.9 1.5-.6 3.2 1.5 2.9-2.2 2.4-.1 3.3-3.2.7-1.9 2.7-3.4-1.1-3.4 1.1-1.9-2.7-3.2-.7-.1-3.3-2.2-2.4 1.5-2.9-.6-3.2L5 6.2l1.2-3 3.2.3z"
