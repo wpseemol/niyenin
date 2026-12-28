@@ -3,6 +3,12 @@
 Every change made to this app is recorded here, newest first.
 Format: date heading, then one bullet per change with the files touched.
 
+## 2026-12-28
+
+### Unused images removed from git
+
+- `.gitignore`: ignore 12 images that no code or page uses (5 in `public/images`, 7 in `public/icons`) and stop tracking them. Images the storefront uses must stay in git, or they go missing on Vercel.
+
 ## 2026-12-26
 
 ### Footer community link
