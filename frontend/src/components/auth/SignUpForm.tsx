@@ -157,7 +157,8 @@ export default function SignUpForm() {
           last_name: values.last_name,
           email: values.email,
           password: values.password,
-          csrfToken,
+          // Not `csrfToken`: Auth.js overwrites that name with its own token.
+          apiCsrfToken: csrfToken,
           captchaToken: nextCaptcha ?? "",
           redirect: false,
         });
@@ -217,6 +218,7 @@ export default function SignUpForm() {
 
       <Form {...form}>
         <form
+          method="post"
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-4"
           noValidate

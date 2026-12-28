@@ -135,7 +135,8 @@ Environment (Production):
 | `NEXT_PUBLIC_DASHBOARD_URL` | `https://dashboard.niyenin.com` |
 | `NEXT_PUBLIC_COMMUNITY_URL` | Community lookbook origin. Local default is `http://localhost:3001`. |
 | `NEXT_PUBLIC_MEDIA_URL` | only if images are on S3/R2; otherwise omit it and images load from the API `/uploads` path |
-| `AUTH_SECRET` | 32+ random bytes. Server-only. |
+| `AUTH_SECRET` | 32+ random bytes. Server-only. The community site needs the same value. |
+| `AUTH_COOKIE_DOMAIN` | `.niyenin.com` to share the login with the community site (see below). |
 | `REVALIDATE_SECRET` | same as the API |
 | `PROXY_IP_SECRET` | same as the API. Server-only. Do not use a `NEXT_PUBLIC_` name. |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | same client id as the API, when Google sign-in is on |
@@ -145,6 +146,16 @@ Environment (Production):
 Deploy from the Vercel dashboard (Import, then Redeploy). That is the manual step. Do not add GitHub Actions yet.
 
 The storefront login calls the API from Vercel. `PROXY_IP_SECRET` tells the API which shopper it was, so login limits apply per person. Without it, every storefront login shares Vercel's outbound address. The per-account limit still applies.
+
+### Shared login with the community site
+
+Customers who sign in or out on the shop or the community site do so on both. In production this needs:
+
+1. The community site on a subdomain of the shop's domain, e.g. `community.niyenin.com`. A `*.vercel.app` address cannot share the login.
+2. The same `AUTH_SECRET` and `AUTH_COOKIE_DOMAIN=.niyenin.com` on both projects.
+3. On the community project also: `PROXY_IP_SECRET` (same as the API) and `NEXT_PUBLIC_STOREFRONT_URL`.
+
+Turning on `AUTH_COOKIE_DOMAIN` signs every shopper out once, because the login cookie gets a new name.
 
 ## 3. Dashboard on Vercel
 

@@ -42,16 +42,4 @@ next-env.d.ts
 
 .vercel
 
-# unused images, kept locally only (images the site uses must stay in git)
-/public/images/products_group (3).png
-/public/images/products_group (4).png
-/public/images/Deals of The Day img_82 3.png
-/public/images/Deals of The Day right product images.png
-/public/images/hero_Group 24.png
-/public/icons/CalendarBlank.svg
-/public/icons/Map Pin.svg
-/public/icons/Deals of The Day Group 199.svg
-/public/icons/Deals of The Day Vector.svg
-/public/icons/Deals of The Day Vector-1.svg
-/public/icons/Deals of The Day Vector-2.svg
-/public/icons/Deals of The Day Vector-3.svg
+

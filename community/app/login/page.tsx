@@ -124,7 +124,7 @@ export default function LoginPage() {
         </p>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
+          <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
             <FormField
               control={form.control}
               name="email"

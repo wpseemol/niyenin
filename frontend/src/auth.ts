@@ -187,13 +187,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
-        csrfToken: {},
+        apiCsrfToken: {},
         captchaToken: {},
       },
       async authorize(credentials) {
         const email = String(credentials?.email ?? "");
         const password = String(credentials?.password ?? "");
-        const csrfToken = String(credentials?.csrfToken ?? "").trim();
+        const csrfToken = String(credentials?.apiCsrfToken ?? "").trim();
         const captchaToken = String(credentials?.captchaToken ?? "").trim();
         if (!email || !password) return null;
         try {
@@ -218,12 +218,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: {},
         password: {},
         phone: {},
-        csrfToken: {},
+        apiCsrfToken: {},
         captchaToken: {},
       },
       async authorize(credentials) {
         try {
-          const csrfToken = String(credentials?.csrfToken ?? "").trim();
+          const csrfToken = String(credentials?.apiCsrfToken ?? "").trim();
           const captchaToken = String(credentials?.captchaToken ?? "").trim();
           const data = await callBackendAuth("/api/auth/register", {
             first_name: String(credentials?.first_name ?? ""),

@@ -5,6 +5,18 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-28
 
+### One login with the community site
+
+- `src/lib/sessionToken.ts`, `src/auth.ts`: optional `AUTH_COOKIE_DOMAIN` shares the login cookie across subdomains. Unset, nothing changes.
+- `src/components/providers/SharedLoginSync.tsx` (new), `src/app/layout.tsx`: an open tab catches up when the shopper signed in or out on the community site.
+- `.env.example`, `../DEPLOY.md`: document the shared login settings.
+
+### Email login and sign-up fixed
+
+- `src/auth.ts`, `src/components/auth/LoginForm.tsx`, `src/components/auth/SignUpForm.tsx`: the API's CSRF token is sent as `apiCsrfToken`. Auth.js overwrites any field called `csrfToken`, so the API refused email login and sign-up with "Your session expired".
+- Both forms use `method="post"`, which keeps the password out of the URL if the form is sent before the page's JavaScript is ready.
+- `src/lib/clientIp.ts`: send the shopper's User-Agent to the API. Every device used to report `node` and share one API session, so signing in or out on one could sign out the others.
+
 ### Unused images removed from git
 
 - `.gitignore`: ignore 12 images that no code or page uses (5 in `public/images`, 7 in `public/icons`) and stop tracking them. Images the storefront uses must stay in git, or they go missing on Vercel.

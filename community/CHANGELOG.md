@@ -5,6 +5,15 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-28
 
+### One login with the storefront, new login page
+
+- `lib/session.ts` (new), `lib/serverApi.ts`, `app/api/session/{login,logout,me}/route.ts`, `app/api/backend/[...path]/route.ts`: customers use the storefront's Auth.js cookie, so signing in or out on either site applies to both. Vendors and staff cannot sign in on the storefront, so they keep a community-only cookie. Expired access tokens now renew (before, people were dropped after about an hour).
+- `components/providers/AuthProvider.tsx`: an open tab rechecks the login when you come back to it.
+- `app/login/page.tsx`: own lookbook design in light and dark, show/hide password, authenticator code step, links to the shop for new accounts and Google. `method="post"` keeps the password out of the URL if the form is sent before the page's JavaScript is ready.
+- `components/shell/CommunityShell.tsx`: a "Sign out" button next to the name (before, clicking the name signed you out).
+- `components/ui/form.tsx`: `FormControl` puts its id on the input, so clicking a label focuses the field. `lib/site.ts` (new): storefront URL.
+- `package.json`: `next-auth`, same version as the storefront. `.env.example`: `AUTH_SECRET`, `AUTH_COOKIE_DOMAIN`, `PROXY_IP_SECRET`, `NEXT_PUBLIC_STOREFRONT_URL`.
+
 ### Dark mode and the Niyenin icon set
 
 - `public/icons/light/`, `public/icons/dark/` (new): the 25-icon Niyenin library, one SVG per theme. `components/ui/look-icon.tsx` (new): `LookIcon` shows the file for the current theme; `tone="white"` is for green or black buttons.
