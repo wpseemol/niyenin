@@ -11,6 +11,7 @@ import {
   communityImageBaseName,
   finalizeCommunityImage,
 } from "../src/lib/communityMedia.js";
+import { createCommunityPost } from "../src/lib/community.js";
 import { prisma } from "../src/lib/prisma.js";
 
 const SHOP_SLUG = "niyenin-gadgets";
@@ -72,8 +73,11 @@ async function main() {
 
     const sourceName = `${SHOP_SLUG}-${slug}.webp`;
     const source = fs.readFileSync(path.join(IMAGES_DIR, sourceName));
-    const post = await prisma.communityPost.create({
-      data: { user_id: shop.user_id, product_id: product.id, body, kind: "image" },
+    const post = await createCommunityPost({
+      user_id: shop.user_id,
+      product_id: product.id,
+      body,
+      kind: "image",
     });
     try {
       // Same checks and resize as a real upload.

@@ -1,5 +1,7 @@
-import type { Prisma } from "@prisma/client";
+import { randomBytes } from "node:crypto";
+import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma.js";
+import { slugify } from "./slug.js";
 import { mediaPublicUrl, toPublicMedia } from "./user.js";
 
 export const communityAuthorInclude = {
@@ -79,9 +81,36 @@ function toPinnedProduct(
   };
 }
 
+/** Slug base from the post text, else the pinned product (e.g. for Bangla text), else `post`. */
+function postSlugBase(body: string, productSlug?: string | null) {
+  const text = slugify(body);
+  const short = text.length > 60 ? text.slice(0, 61).replace(/-[^-]*$/, "").slice(0, 60) : text;
+  const base = short || productSlug?.slice(0, 60) || "post";
+  // Only digits would read as an id in `/posts/:id`.
+  return /^\d+$/.test(base) ? `post-${base}` : base;
+}
+
+/** Creates a post with its public slug. A taken slug gets a short random ending. */
+export async function createCommunityPost(data: Omit<Prisma.CommunityPostUncheckedCreateInput, "slug">) {
+  const product = data.product_id
+    ? await prisma.product.findUnique({ where: { id: data.product_id }, select: { slug: true } })
+    : null;
+  const base = postSlugBase(data.body, product?.slug);
+  for (let attempt = 0; ; attempt += 1) {
+    const slug = attempt === 0 ? base : `${base}-${randomBytes(3).toString("hex")}`;
+    try {
+      return await prisma.communityPost.create({ data: { ...data, slug }, include: communityPostInclude });
+    } catch (error) {
+      const taken = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+      if (!taken || attempt >= 5) throw error;
+    }
+  }
+}
+
 export function toCommunityPost(row: PostRow, liked = false) {
   return {
     id: row.id.toString(),
+    slug: row.slug,
     body: row.body,
     kind: row.kind,
     like_count: row.like_count,
@@ -100,6 +129,13 @@ export function toCommunityPost(row: PostRow, liked = false) {
       height: (item.media.dimensions as { height?: number } | null)?.height ?? null,
     })),
   };
+}
+
+/**
+ * Stages end only when the host ends them, so "live now" badges skip one left open for over 12 hours.
+ */
+export function openLiveWhere() {
+  return { status: "live" as const, started_at: { gte: new Date(Date.now() - 12 * 60 * 60 * 1000) } };
 }
 
 export function toCommunityLive(row: LiveRow) {

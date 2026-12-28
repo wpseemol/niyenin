@@ -95,7 +95,7 @@ export default function CreatePage() {
         if (video) media.append("video", video);
         await api(`v1/community/posts/${created.post.id}/media`, { method: "POST", body: media });
       }
-      router.push(`/posts/${created.post.id}`);
+      router.push(`/posts/${created.post.slug}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not publish");
     } finally {

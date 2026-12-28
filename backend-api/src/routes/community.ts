@@ -29,7 +29,9 @@ import {
   communityAuthorInclude,
   communityLiveInclude,
   communityPostInclude,
+  createCommunityPost,
   likedPostIds,
+  openLiveWhere,
   refreshPostKind,
   toCommunityAuthor,
   toCommunityLive,
@@ -249,10 +251,23 @@ communityRouter.get(
   "/posts/:id",
   optionalAuth,
   asyncHandler(async (req, res) => {
-    const id = parseBigIntId(req.params.id);
-    if (!id) return res.status(404).json({ message: "Post not found" });
-    const post = await loadPost(id);
+    // Slug, or an id from an older link.
+    const key = String(req.params.id);
+    const numericId = parseBigIntId(key);
+    if (!numericId && !/^[a-z0-9-]{1,191}$/.test(key)) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+    const post = await prisma.communityPost.findFirst({
+      where: { ...(numericId ? { id: numericId } : { slug: key }), deleted_at: null },
+      include: communityPostInclude,
+    });
     if (!post) return res.status(404).json({ message: "Post not found" });
+    const id = post.id;
+    const authorLive = await prisma.communityLive.findFirst({
+      where: { host_id: post.user_id, ...openLiveWhere() },
+      select: { id: true, title: true },
+      orderBy: { started_at: "desc" },
+    });
     const liked = await likedPostIds(req.auth?.userId, [post.id]);
     const comments = await prisma.communityComment.findMany({
       where: { post_id: id, deleted_at: null },
@@ -262,6 +277,7 @@ communityRouter.get(
     });
     return res.json({
       post: toCommunityPost(post, liked.has(post.id.toString())),
+      author_live: authorLive ? { id: authorLive.id.toString(), title: authorLive.title } : null,
       comments: comments.map((row) => ({
         id: row.id.toString(),
         body: row.body,
@@ -290,14 +306,11 @@ communityRouter.post(
       });
       if (!product) return res.status(400).json({ message: "Product is not available" });
     }
-    const created = await prisma.communityPost.create({
-      data: {
-        user_id: req.auth!.userId,
-        body,
-        product_id: productId,
-        kind: "text",
-      },
-      include: communityPostInclude,
+    const created = await createCommunityPost({
+      user_id: req.auth!.userId,
+      body,
+      product_id: productId,
+      kind: "text",
     });
     return res.status(201).json({ post: toCommunityPost(created, false) });
   }),
@@ -703,6 +716,58 @@ communityRouter.post(
         created_at: message.created_at,
         author: toPublicUser(message.author),
       },
+    });
+  }),
+);
+
+/**
+ * For the storefront product page: photo and video posts about a product, and the store's open live.
+ * Only posts by the product's own store or Niyenin staff, because nobody reviews member posts
+ * before they appear.
+ */
+communityRouter.get(
+  "/products/:slug/activity",
+  asyncHandler(async (req, res) => {
+    const slug = String(req.params.slug);
+    const product = /^[a-z0-9-]{1,191}$/i.test(slug)
+      ? await prisma.product.findFirst({
+          where: { slug, deleted_at: null, status: "active" },
+          select: { id: true, vendor_id: true },
+        })
+      : null;
+    if (!product) return res.status(404).json({ message: "Product not found" });
+
+    const vendorId = product.vendor_id;
+    const [posts, live] = await Promise.all([
+      prisma.communityPost.findMany({
+        where: {
+          product_id: product.id,
+          deleted_at: null,
+          kind: { not: "text" },
+          author: {
+            OR: [
+              { role: { in: ["super_admin", "admin", "moderator"] } },
+              ...(vendorId
+                ? [{ vendorProfile: { id: vendorId } }, { vendorMemberships: { some: { vendor_id: vendorId } } }]
+                : []),
+            ],
+          },
+        },
+        include: communityPostInclude,
+        orderBy: { id: "desc" },
+        take: 6,
+      }),
+      vendorId
+        ? prisma.communityLive.findFirst({
+            where: { vendor_id: vendorId, ...openLiveWhere() },
+            include: communityLiveInclude,
+            orderBy: { started_at: "desc" },
+          })
+        : null,
+    ]);
+    return res.json({
+      posts: posts.map((row) => toCommunityPost(row)),
+      live: live ? toCommunityLive(live) : null,
     });
   }),
 );

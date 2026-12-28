@@ -1,3 +1,4 @@
+import { createCommunityPost } from "../src/lib/community.js";
 import { prisma } from "../src/lib/prisma.js";
 
 async function main() {
@@ -31,13 +32,11 @@ async function main() {
   ];
 
   for (const [index, user] of users.entries()) {
-    await prisma.communityPost.create({
-      data: {
-        user_id: user.id,
-        body: notes[index] ?? notes[0]!,
-        kind: "text",
-        product_id: index === 2 ? product?.id ?? null : null,
-      },
+    await createCommunityPost({
+      user_id: user.id,
+      body: notes[index] ?? notes[0]!,
+      kind: "text",
+      product_id: index === 2 ? product?.id ?? null : null,
     });
   }
 

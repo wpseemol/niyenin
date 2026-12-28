@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import type { CommunityLive, CommunityPost } from "@/lib/types";
 import { formatTaka, timeAgo } from "@/lib/utils";
-import { useAuth } from "@/components/providers/AuthProvider";
+import { CommentLink, LikeButton, type LikeChange } from "@/components/lookbook/PostActions";
 import { AuthorAvatar, AuthorName } from "@/components/ui/author";
 import { LookIcon } from "@/components/ui/look-icon";
 import { STOREFRONT_URL } from "@/lib/site";
@@ -19,8 +19,6 @@ export function LookbookHome() {
 }
 
 function LookbookFeed({ q }: { q: string }) {
-  const router = useRouter();
-  const { user } = useAuth();
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [lives, setLives] = useState<CommunityLive[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -53,17 +51,8 @@ function LookbookFeed({ q }: { q: string }) {
     return [...seen.values()].slice(0, 8);
   }, [posts]);
 
-  async function react(post: CommunityPost) {
-    if (!user) {
-      router.push("/login");
-      return;
-    }
-    const data = await api<{ liked: boolean; like_count: number }>(`v1/community/posts/${post.id}/react`, {
-      method: "POST",
-    });
-    setPosts((current) =>
-      current.map((item) => (item.id === post.id ? { ...item, liked: data.liked, like_count: data.like_count } : item)),
-    );
+  function updatePost(id: string, change: LikeChange) {
+    setPosts((current) => current.map((item) => (item.id === id ? { ...item, ...change } : item)));
   }
 
   return (
@@ -150,7 +139,7 @@ function LookbookFeed({ q }: { q: string }) {
               {post.media.length > 0 && post.body && (
                 <p className="px-4 pb-3 text-sm leading-6 text-text-primary">{post.body}</p>
               )}
-              <Link href={`/posts/${post.id}`} aria-label="Open this post" className="block">
+              <Link href={`/posts/${post.slug}`} aria-label="Open this post" className="block">
                 {post.media[0]?.kind === "video" ? (
                   <video src={post.media[0].url} className="max-h-105 w-full object-cover" muted playsInline />
                 ) : post.media[0] ? (
@@ -184,27 +173,9 @@ function LookbookFeed({ q }: { q: string }) {
                     </span>
                   </a>
                 )}
-                <div className="flex items-center gap-3 text-sm text-text-secondary">
-                  <button
-                    type="button"
-                    onClick={() => void react(post)}
-                    aria-pressed={post.liked}
-                    aria-label={`Like, ${post.like_count}`}
-                    className={`-ml-2 inline-flex items-center gap-1 rounded-full px-2 py-1 transition-colors ${
-                      post.liked ? "bg-brand-primary font-semibold text-white" : "hover:text-brand-primary"
-                    }`}
-                  >
-                    <LookIcon name="like" tone={post.liked ? "white" : "theme"} />
-                    {post.like_count}
-                  </button>
-                  <Link
-                    href={`/posts/${post.id}`}
-                    aria-label={`Notes, ${post.comment_count}`}
-                    className="inline-flex items-center gap-1 hover:text-brand-primary"
-                  >
-                    <LookIcon name="comment" />
-                    {post.comment_count}
-                  </Link>
+                <div className="-mx-2 flex items-center gap-1">
+                  <LikeButton post={post} onChange={(change) => updatePost(post.id, change)} />
+                  <CommentLink post={post} />
                 </div>
               </div>
             </article>

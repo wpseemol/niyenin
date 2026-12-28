@@ -1656,6 +1656,8 @@ enum CommunityLiveStatus {
 /// Lookbook post: text, photos, video, or a mix. Optional catalog product pin.
 model CommunityPost {
   id            BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
+  /// Public link, set once by `createCommunityPost`. Never only digits (those are ids).
+  slug          String            @unique @db.VarChar(191)
   user_id       BigInt            @db.UnsignedBigInt
   product_id    BigInt?           @db.UnsignedBigInt
   body          String            @db.Text

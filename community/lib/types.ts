@@ -31,6 +31,8 @@ export type CommunityMedia = {
 
 export type CommunityPost = {
   id: string;
+  /** Used in the address: `/posts/<slug>`. */
+  slug: string;
   body: string;
   kind: "text" | "image" | "video" | "mixed";
   like_count: number;
