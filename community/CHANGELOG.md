@@ -5,6 +5,12 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-28
 
+### Social-style posts with a verified store badge
+
+- `components/ui/author.tsx` (new): `AuthorAvatar` (store logo, photo or first letter) and `AuthorName` with a green verified tick for official Niyenin stores.
+- `components/lookbook/LookbookHome.tsx`, `app/posts/[id]/page.tsx`: posts read like a social feed: logo, name and time on top, then text, picture, and the product with its price linking to the shop. Pictures reserve their space while loading.
+- `app/live/page.tsx`, `lib/types.ts`: same badge on stages; `shop` gains `logo` and `verified`.
+
 ### One login with the storefront, new login page
 
 - `lib/session.ts` (new), `lib/serverApi.ts`, `app/api/session/{login,logout,me}/route.ts`, `app/api/backend/[...path]/route.ts`: customers use the storefront's Auth.js cookie, so signing in or out on either site applies to both. Vendors and staff cannot sign in on the storefront, so they keep a community-only cookie. Expired access tokens now renew (before, people were dropped after about an hour).

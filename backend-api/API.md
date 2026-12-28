@@ -1975,7 +1975,9 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | POST | `/api/v1/community/lives/:id/chat` | Bearer | `{ body }` |
 | GET | `/api/v1/community/products` | — | `q`, `limit` — catalog pins |
 
-Multipart field names: `images`, `video`. Images: JPEG/PNG/WebP/GIF, magic-byte sniff, min 200×200, resized to WebP (`communityPost` preset). Video: MP4/WebM magic bytes, stored as uploaded after sniff. Files land in `uploads/community/` (`medias.collection_name = community_media`).
+Multipart field names: `images`, `video`. Images: JPEG/PNG/WebP/GIF, magic-byte sniff, min 200×200, resized to WebP (`communityPost` preset). Video: MP4/WebM magic bytes, stored as uploaded after sniff. Photos land in `uploads/community-post-image/` as `<store>-<product>-post-<id>-<random>.webp` (`member` / `look` when there is no store or product), videos in `uploads/community/` (`medias.collection_name = community_media`).
+
+Post, comment and live host authors carry `shop: { id, shop_name, slug, logo, verified } | null`. `verified` is true for official Niyenin stores (owner is `super_admin` or `admin`).
 
 ---
 

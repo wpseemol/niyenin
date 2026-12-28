@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { CommunityLive } from "@/lib/types";
-import { displayName } from "@/lib/utils";
+import { AuthorName } from "@/components/ui/author";
 import { LookIcon } from "@/components/ui/look-icon";
 import { btnPrimary, card } from "@/lib/ui";
 
@@ -41,9 +41,8 @@ export default function LiveIndexPage() {
             <h2 className="mt-4 text-2xl font-semibold leading-tight">{live.title}</h2>
             <p className="mt-2 flex items-center gap-1.5 text-sm text-text-secondary">
               <LookIcon name="popular" />
-              <span>
-                {displayName(live.host)} · {live.viewer_count} watching
-              </span>
+              <AuthorName author={live.host} />
+              <span className="shrink-0">· {live.viewer_count} watching</span>
             </p>
           </Link>
         ))}

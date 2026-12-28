@@ -4,8 +4,11 @@ import { mediaPublicUrl, toPublicMedia } from "./user.js";
 
 export const communityAuthorInclude = {
   avatar: true,
-  vendorProfile: { select: { id: true, shop_name: true, slug: true, status: true } },
+  vendorProfile: { select: { id: true, shop_name: true, slug: true, status: true, logo: true } },
 } as const;
+
+/** Roles whose own store is an official Niyenin store, shown with the verified badge. */
+const OFFICIAL_SHOP_ROLES: readonly string[] = ["super_admin", "admin"];
 
 export const communityPostInclude = {
   author: { include: communityAuthorInclude },
@@ -44,6 +47,8 @@ export function toCommunityAuthor(user: AuthorRow) {
           id: user.vendorProfile.id.toString(),
           shop_name: user.vendorProfile.shop_name,
           slug: user.vendorProfile.slug,
+          logo: user.vendorProfile.logo ? mediaPublicUrl(user.vendorProfile.logo) : null,
+          verified: OFFICIAL_SHOP_ROLES.includes(user.role),
         }
       : null;
   return {

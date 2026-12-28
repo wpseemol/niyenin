@@ -5,9 +5,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import type { CommunityLive, CommunityPost } from "@/lib/types";
-import { displayName, formatTaka, timeAgo } from "@/lib/utils";
+import { formatTaka, timeAgo } from "@/lib/utils";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { AuthorAvatar, AuthorName } from "@/components/ui/author";
 import { LookIcon } from "@/components/ui/look-icon";
+import { STOREFRONT_URL } from "@/lib/site";
 import { btnDark, btnPrimary, card } from "@/lib/ui";
 
 export function LookbookHome() {
@@ -113,7 +115,7 @@ function LookbookFeed({ q }: { q: string }) {
                     </span>
                   </div>
                   <p className="mt-3 text-lg font-semibold leading-tight">{live.title}</p>
-                  <p className="mt-1 text-sm text-text-secondary">{displayName(live.host)}</p>
+                  <AuthorName author={live.host} className="mt-1 text-sm text-text-secondary" />
                 </Link>
               ))}
             </div>
@@ -136,12 +138,31 @@ function LookbookFeed({ q }: { q: string }) {
         <div className="columns-1 gap-4 sm:columns-2 xl:columns-3">
           {posts.map((post) => (
             <article key={post.id} className={`${card} mb-4 break-inside-avoid overflow-hidden`}>
-              <Link href={`/posts/${post.id}`} className="block">
+              <div className="flex items-center gap-3 p-4">
+                <AuthorAvatar author={post.author} />
+                <div className="min-w-0">
+                  <AuthorName author={post.author} className="text-sm font-semibold" />
+                  <p className="text-xs text-text-secondary">
+                    {post.author.shop ? "Store" : "Member"} · {timeAgo(post.created_at)}
+                  </p>
+                </div>
+              </div>
+              {post.media.length > 0 && post.body && (
+                <p className="px-4 pb-3 text-sm leading-6 text-text-primary">{post.body}</p>
+              )}
+              <Link href={`/posts/${post.id}`} aria-label="Open this post" className="block">
                 {post.media[0]?.kind === "video" ? (
                   <video src={post.media[0].url} className="max-h-105 w-full object-cover" muted playsInline />
                 ) : post.media[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={post.media[0].url} alt="" className="w-full object-cover" />
+                  <img
+                    src={post.media[0].url}
+                    alt={post.product?.name ?? ""}
+                    width={post.media[0].width ?? undefined}
+                    height={post.media[0].height ?? undefined}
+                    loading="lazy"
+                    className="h-auto w-full"
+                  />
                 ) : (
                   <div className="bg-brand-tint px-5 py-8">
                     <p className="text-2xl font-semibold leading-snug">{post.body || "A quiet note"}</p>
@@ -149,26 +170,19 @@ function LookbookFeed({ q }: { q: string }) {
                 )}
               </Link>
               <div className="space-y-3 p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-medium">{displayName(post.author)}</p>
-                    <p className="text-xs text-text-secondary">
-                      {post.author.shop ? "Maker" : "Member"} · {timeAgo(post.created_at)}
-                    </p>
-                  </div>
-                  {post.product && (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded bg-brand-tint px-2 py-1 text-xs font-semibold text-brand-hover dark:text-brand-deep">
-                      <LookIcon name="tag" className="size-4" />
+                {post.product && (
+                  <a
+                    href={`${STOREFRONT_URL}/shop/${post.product.slug}`}
+                    className="flex items-center justify-between gap-3 rounded border border-border-default bg-bg-subtle px-3 py-2 text-xs transition-colors hover:border-brand-primary"
+                  >
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <LookIcon name="pinned-product" />
+                      <span className="line-clamp-2">{post.product.name}</span>
+                    </span>
+                    <span className="shrink-0 font-semibold text-brand-hover dark:text-brand-deep">
                       {formatTaka(post.product.price)}
                     </span>
-                  )}
-                </div>
-                {post.media.length > 0 && post.body && <p className="text-sm leading-6 text-text-primary">{post.body}</p>}
-                {post.product && (
-                  <p className="flex items-center gap-1.5 text-xs text-text-secondary">
-                    <LookIcon name="pinned-product" />
-                    <span>Pinned · {post.product.name}</span>
-                  </p>
+                  </a>
                 )}
                 <div className="flex items-center gap-3 text-sm text-text-secondary">
                   <button
@@ -216,9 +230,10 @@ function LookbookFeed({ q }: { q: string }) {
           <ul className="mt-3 space-y-3">
             {makers.length === 0 && <li className="text-sm text-text-secondary">No makers on the wall yet.</li>}
             {makers.map((maker) => (
-              <li key={maker.id} className="flex items-center justify-between text-sm">
-                <span>{displayName(maker)}</span>
-                <span className="text-xs text-text-secondary">{maker.shop ? "Shop" : "Guest maker"}</span>
+              <li key={maker.id} className="flex items-center gap-2 text-sm">
+                <AuthorAvatar author={maker} className="size-8" />
+                <AuthorName author={maker} />
+                <span className="ml-auto shrink-0 text-xs text-text-secondary">{maker.shop ? "Shop" : "Guest maker"}</span>
               </li>
             ))}
           </ul>

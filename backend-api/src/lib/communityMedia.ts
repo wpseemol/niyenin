@@ -13,8 +13,12 @@ import {
   StorageError,
 } from "./storage/files.js";
 
+/** Videos, and the temporary files of a running upload. */
 export const COMMUNITY_MEDIA_DIR = path.resolve(process.cwd(), "uploads", "community");
 export const COMMUNITY_MEDIA_RELATIVE = "community";
+/** Finished post photos. */
+export const COMMUNITY_IMAGE_DIR = path.resolve(process.cwd(), "uploads", "community-post-image");
+export const COMMUNITY_IMAGE_RELATIVE = "community-post-image";
 
 export const COMMUNITY_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 export const COMMUNITY_VIDEO_MAX_BYTES = 20 * 1024 * 1024;
@@ -23,6 +27,22 @@ const IMAGE_MIN_BYTES = 32;
 const VIDEO_MIN_BYTES = 32;
 
 ensureLocalUploadDir(COMMUNITY_MEDIA_DIR);
+ensureLocalUploadDir(COMMUNITY_IMAGE_DIR);
+
+/** `niyenin-gadgets-basilisk-v3-pro-post-12`. Built from our own slugs, never the uploaded file name. */
+export function communityImageBaseName(input: {
+  shopSlug?: string | null;
+  productSlug?: string | null;
+  postId: bigint;
+}) {
+  const clean = (value: string | null | undefined, fallback: string) =>
+    (value ?? "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .slice(0, 60)
+      .replace(/^-+|-+$/g, "") || fallback;
+  return `${clean(input.shopSlug, "member")}-${clean(input.productSlug, "look")}-post-${input.postId}`;
+}
 
 export type CommunityVideoType = {
   mime: "video/mp4" | "video/webm";
@@ -83,7 +103,9 @@ export function originalNameLooksSafe(name: string | undefined): boolean {
 
 export async function finalizeCommunityImage(
   source: Buffer | string,
-  declaredMime?: string | null,
+  declaredMime: string | null | undefined,
+  /** From `communityImageBaseName`. */
+  baseName: string,
 ): Promise<FinalizedCommunityFile> {
   let buffer: Buffer;
   try {
@@ -129,10 +151,11 @@ export async function finalizeCommunityImage(
     if (!optimized) {
       return reject("Each photo must be 2 MB or smaller after resize", "COMMUNITY_IMAGE_TOO_LARGE");
     }
-    const fileName = `${randomUUID()}${optimized.ext}`;
+    // The random part keeps names unique when a post has several photos.
+    const fileName = `${baseName}-${randomUUID().slice(0, 8)}${optimized.ext}`;
     await saveMediaFile({
-      absoluteDir: COMMUNITY_MEDIA_DIR,
-      relativeDir: COMMUNITY_MEDIA_RELATIVE,
+      absoluteDir: COMMUNITY_IMAGE_DIR,
+      relativeDir: COMMUNITY_IMAGE_RELATIVE,
       fileName,
       body: optimized.output,
       contentType: optimized.mime,

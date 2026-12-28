@@ -17,17 +17,21 @@ import { currentMediaDisk } from "../config/storage.config.js";
 import {
   COMMUNITY_IMAGE_MAX_BYTES,
   COMMUNITY_IMAGE_MAX_FILES,
+  COMMUNITY_IMAGE_RELATIVE,
   COMMUNITY_MEDIA_RELATIVE,
   COMMUNITY_VIDEO_MAX_BYTES,
+  communityImageBaseName,
   finalizeCommunityImage,
   finalizeCommunityVideo,
   sanitizeOriginalName,
 } from "../lib/communityMedia.js";
 import {
+  communityAuthorInclude,
   communityLiveInclude,
   communityPostInclude,
   likedPostIds,
   refreshPostKind,
+  toCommunityAuthor,
   toCommunityLive,
   toCommunityPost,
   vendorIdForHost,
@@ -252,7 +256,7 @@ communityRouter.get(
     const liked = await likedPostIds(req.auth?.userId, [post.id]);
     const comments = await prisma.communityComment.findMany({
       where: { post_id: id, deleted_at: null },
-      include: { author: { include: { avatar: true, vendorProfile: { select: { id: true, shop_name: true, slug: true, status: true } } } } },
+      include: { author: { include: communityAuthorInclude } },
       orderBy: { id: "asc" },
       take: 80,
     });
@@ -262,25 +266,7 @@ communityRouter.get(
         id: row.id.toString(),
         body: row.body,
         created_at: row.created_at,
-        author: {
-          id: row.author.id.toString(),
-          first_name: row.author.first_name,
-          last_name: row.author.last_name,
-          username: row.author.username,
-          role: row.author.role,
-          avatar_preset: row.author.avatar_preset,
-          avatar: row.author.avatar
-            ? { path: mediaPublicUrl(row.author.avatar) }
-            : null,
-          shop:
-            row.author.vendorProfile && row.author.vendorProfile.status === "active"
-              ? {
-                  id: row.author.vendorProfile.id.toString(),
-                  shop_name: row.author.vendorProfile.shop_name,
-                  slug: row.author.vendorProfile.slug,
-                }
-              : null,
-        },
+        author: toCommunityAuthor(row.author),
       })),
     });
   }),
@@ -336,13 +322,16 @@ communityRouter.post(
   asyncHandler(async (req, res) => {
     const id = parseBigIntId(req.params.id);
     if (!id) return res.status(404).json({ message: "Post not found" });
-    const post = await prisma.communityPost.findFirst({
-      where: { id, deleted_at: null },
-    });
+    const post = await loadPost(id);
     if (!post) return res.status(404).json({ message: "Post not found" });
     if (post.user_id !== req.auth!.userId) {
       return res.status(403).json({ message: "You can only add media to your own post" });
     }
+    const imageName = communityImageBaseName({
+      shopSlug: post.author.vendorProfile?.slug,
+      productSlug: post.product?.slug,
+      postId: id,
+    });
 
     const files = req.files as
       | { images?: Express.Multer.File[]; video?: Express.Multer.File[] }
@@ -363,7 +352,7 @@ communityRouter.post(
       if (file.size > COMMUNITY_IMAGE_MAX_BYTES) {
         return res.status(400).json({ message: "Each photo must be 2 MB or smaller" });
       }
-      const saved = await finalizeCommunityImage(uploadBytes(file), file.mimetype);
+      const saved = await finalizeCommunityImage(uploadBytes(file), file.mimetype, imageName);
       if (!saved.ok) return res.status(400).json({ message: saved.message, code: saved.code });
       const media = await prisma.media.create({
         data: {
@@ -371,7 +360,7 @@ communityRouter.post(
           disk: currentMediaDisk(),
           file_name: saved.fileName,
           original_name: sanitizeOriginalName(file.originalname),
-          file_path: COMMUNITY_MEDIA_RELATIVE,
+          file_path: COMMUNITY_IMAGE_RELATIVE,
           file_size: BigInt(saved.size),
           mime_type: saved.mime,
           dimensions: saved.width && saved.height ? { width: saved.width, height: saved.height } : undefined,

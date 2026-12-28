@@ -23,6 +23,7 @@ Run from `backend-api/` (or `pnpm --filter backend-api <script>` from the root):
 | `db:generate` | `prisma generate` (stop the dev server first on Windows — the query engine DLL is locked) |
 | `db:migrate` / `db:push` / `db:seed` / `db:studio` | Prisma helpers |
 | `images:optimize` | `scripts/optimize-images.ts` — re-encodes stored media, keeps originals, `--prune-orphans` optional |
+| `seed:community-posts` | `scripts/seed-community-posts.ts` — product posts from Niyenin Gadgets, pictures in `seed-images/community-post-image/`; safe to rerun |
 | `backup` | `scripts/run-backup.ts` — writes `backups/<stamp>/uploads-*.zip` + `database-*.sql.zip` (also used from system crontab) |
 | `auth:dev` | `scripts/dev-auth.ts` — local-only: `captcha|2fa|all off|on` + `status` (sets `DEV_BYPASS_*` + DB reCAPTCHA; refuses production) |
 

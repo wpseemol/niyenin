@@ -6,11 +6,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { api } from "@/lib/api";
 import type { CommunityComment, CommunityPost } from "@/lib/types";
-import { displayName, formatTaka, timeAgo } from "@/lib/utils";
+import { formatTaka, timeAgo } from "@/lib/utils";
 import { commentSchema, type CommentValues } from "@/lib/validators/community";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { AuthorAvatar, AuthorName } from "@/components/ui/author";
 import { LookIcon } from "@/components/ui/look-icon";
+import { STOREFRONT_URL } from "@/lib/site";
 import { btnPrimary, card, inputClass } from "@/lib/ui";
 import {
     Form,
@@ -100,6 +102,19 @@ export default function PostPage() {
     return (
         <div className="grid gap-6 pb-20 lg:grid-cols-[minmax(0,1fr)_340px]">
             <article className={`${card} overflow-hidden`}>
+                <div className="flex items-center gap-3 p-4 sm:px-6">
+                    <AuthorAvatar author={post.author} />
+                    <div className="min-w-0">
+                        <AuthorName
+                            author={post.author}
+                            className="text-sm font-semibold"
+                        />
+                        <p className="text-xs text-text-secondary">
+                            {post.author.shop ? "Store" : "Member"} ·{" "}
+                            {timeAgo(post.created_at)}
+                        </p>
+                    </div>
+                </div>
                 {post.media.map((item) =>
                     item.kind === "video" ? (
                         <video
@@ -113,28 +128,33 @@ export default function PostPage() {
                         <img
                             key={item.id}
                             src={item.url}
-                            alt=""
-                            className="w-full"
+                            alt={post.product?.name ?? ""}
+                            width={item.width ?? undefined}
+                            height={item.height ?? undefined}
+                            className="h-auto w-full"
                         />
                     ),
                 )}
                 <div className="space-y-3 p-6">
-                    <p className="text-sm text-text-secondary">
-                        {displayName(post.author)} · {timeAgo(post.created_at)}
-                    </p>
                     {post.body && (
-                        <p className="text-2xl font-semibold leading-snug">
+                        <p className="text-lg leading-relaxed">
                             {post.body}
                         </p>
                     )}
                     {post.product && (
-                        <div className="flex items-center gap-2 rounded border border-border-default bg-bg-subtle px-4 py-3 text-sm">
+                        <a
+                            href={`${STOREFRONT_URL}/shop/${post.product.slug}`}
+                            className="flex items-center gap-2 rounded border border-border-default bg-bg-subtle px-4 py-3 text-sm transition-colors hover:border-brand-primary"
+                        >
                             <LookIcon name="pinned-product" />
                             <span>
-                                Pinned · {post.product.name} ·{" "}
+                                {post.product.name} ·{" "}
                                 {formatTaka(post.product.price)}
                             </span>
-                        </div>
+                            <span className="ml-auto shrink-0 font-semibold text-brand-primary">
+                                See in shop
+                            </span>
+                        </a>
                     )}
                     {user?.id === post.author.id && (
                         <button
@@ -156,9 +176,10 @@ export default function PostPage() {
                     <ul className="mt-4 space-y-3">
                         {comments.map((comment) => (
                             <li key={comment.id}>
-                                <p className="text-sm font-medium">
-                                    {displayName(comment.author)}
-                                </p>
+                                <AuthorName
+                                    author={comment.author}
+                                    className="text-sm font-medium"
+                                />
                                 <p className="text-sm text-text-secondary">
                                     {comment.body}
                                 </p>

@@ -3,6 +3,15 @@
 Every change made to this app is recorded here, newest first.
 Format: date heading, then one bullet per change with the files touched.
 
+## 2026-12-28
+
+### Community: product posts, verified store, separate photo folder
+
+- `src/lib/communityMedia.ts`, `src/routes/community.ts`: post photos are saved in `uploads/community-post-image/` with readable names, `<store>-<product>-post-<id>-<random>.webp`, built from our own slugs and never from the uploaded file name. Videos stay in `uploads/community/`.
+- `src/lib/community.ts`: `author.shop` gains `logo` and `verified` (true when the store belongs to a super admin or admin). Comments use the same author shape as posts.
+- `scripts/seed-community-posts.ts` (new, `seed:community-posts` in `package.json`), `seed-images/community-post-image/` (new): 10 product posts from Niyenin Gadgets, in random order. Running it again adds nothing twice.
+- `API.md`, `AGENTS.md`: updated.
+
 ## 2026-12-26
 
 ### README: Next.js upgrade command

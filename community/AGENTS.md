@@ -50,6 +50,7 @@ Visual system matches the storefront: Geist Sans, brand green `#00B207`, white c
 ## Conventions
 
 - Browser calls go through `/api/backend/...`. Server routes add `API_PUBLIC_KEY` / `API_SECRET_KEY`.
+- Show people with `AuthorAvatar` / `AuthorName` (`components/ui/author.tsx`), so the store logo and verified tick stay the same everywhere.
 - **Login (`lib/session.ts`):** customers share the storefront's Auth.js cookie, so its name, salt and payload must match `frontend/src/auth.ts` and `frontend/src/lib/sessionToken.ts`, and `AUTH_SECRET` must be the same on both. Vendors and staff use community-only cookies (`nyn_community_local_access` / `nyn_community_local_refresh`). All are httpOnly. Sign in and out through `/api/session/*`; call the API as the user with `fetchAsUser` and run its `saveCookies` on the response. The login page keeps its own design, separate from the storefront's.
 - Create / login / comment / live forms use shadcn-style `Form` + react-hook-form + Zod (`lib/validators/community.ts`) and safe-input checks.
 - Image uploads: JPEG/PNG/WebP/GIF, max 2 MB, min 200×200, UI copy says the server always resizes. Video: MP4/WebM, max 20 MB.

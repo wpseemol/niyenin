@@ -6,7 +6,7 @@ export type CommunityAuthor = {
   role: string;
   avatar_preset: string | null;
   avatar: { path?: string } | null;
-  shop: { id: string; shop_name: string; slug: string } | null;
+  shop: { id: string; shop_name: string; slug: string; logo: string | null; verified: boolean } | null;
 };
 
 export type CommunityProduct = {

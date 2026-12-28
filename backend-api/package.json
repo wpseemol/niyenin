@@ -13,6 +13,7 @@
         "db:push": "prisma db push",
         "db:seed": "tsx prisma/seed.ts",
         "db:studio": "prisma studio",
+        "seed:community-posts": "tsx scripts/seed-community-posts.ts",
         "images:optimize": "tsx scripts/optimize-images.ts",
         "backup": "tsx scripts/run-backup.ts",
         "auth:dev": "tsx scripts/dev-auth.ts"
