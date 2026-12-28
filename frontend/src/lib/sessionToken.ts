@@ -11,8 +11,21 @@ export function isSecureSessionCookie(request: NextRequest) {
   return request.nextUrl.protocol === "https:";
 }
 
-/** Cookie name Auth.js sets, which is also the JWT salt. */
+/**
+ * Parent domain (e.g. `.niyenin.com`) that lets the community site read this login too.
+ * Leave unset locally: browsers already share `localhost` cookies across ports.
+ */
+export function sessionCookieDomain() {
+  return process.env.AUTH_COOKIE_DOMAIN?.trim() || undefined;
+}
+
+/**
+ * Cookie name Auth.js sets, which is also the JWT salt. `community/lib/session.ts` must match.
+ * The shared cookie has its own name so an old host-only cookie can never shadow it
+ * (that would make sign-out look broken).
+ */
 export function sessionCookieName(secure: boolean) {
+  if (sessionCookieDomain()) return "__Secure-niyenin.session-token";
   return `${secure ? "__Secure-" : ""}authjs.session-token`;
 }
 

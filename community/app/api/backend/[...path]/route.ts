@@ -1,12 +1,6 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import {
-  ACCESS_COOKIE,
-  REFRESH_COOKIE,
-  backendFetch,
-  cookieOptions,
-} from "@/lib/serverApi";
+import { fetchAsUser } from "@/lib/session";
 
 type RouteContext = { params: Promise<{ path: string[] }> };
 
@@ -27,61 +21,41 @@ function rewriteSetCookie(value: string) {
 
 async function proxy(request: NextRequest, context: RouteContext) {
   const { path } = await context.params;
-  if (!isAllowedPath(path)) {
+  // Login, refresh and logout go through /api/session/*, which keeps the tokens out of the response.
+  if (!isAllowedPath(path) || path.slice(0, 3).join("/").toLowerCase() === "v1/community/auth") {
     return NextResponse.json({ message: "Not found" }, { status: 404 });
   }
 
   const targetPath = `/api/${path.map(encodeURIComponent).join("/")}`;
   const search = new URL(request.url).search;
-  const jar = await cookies();
   const method = request.method;
   const body = method === "GET" || method === "HEAD" ? undefined : await request.arrayBuffer();
-  const contentType = request.headers.get("content-type") ?? undefined;
-  const csrfToken = request.headers.get("x-csrf-token") ?? undefined;
-  const cookieHeader = request.headers.get("cookie") ?? undefined;
+  const contentType = request.headers.get("content-type");
+  const csrfToken = request.headers.get("x-csrf-token");
+  const cookie = request.headers.get("cookie");
 
-  const headers: Record<string, string> = {
-    ...(contentType ? { "Content-Type": contentType } : {}),
-    ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
-    ...(cookieHeader ? { Cookie: cookieHeader } : {}),
-  };
-
-  let access = jar.get(ACCESS_COOKIE)?.value;
-  const refresh = jar.get(REFRESH_COOKIE)?.value;
-  if (access) headers.Authorization = `Bearer ${access}`;
-
-  let upstream = await backendFetch(`${targetPath}${search}`, { method, body, headers });
-
-  if (upstream.status === 401 && refresh && !targetPath.includes("/auth/login")) {
-    const refreshed = await backendFetch("/api/v1/community/auth/refresh", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken: refresh }),
-    });
-    if (refreshed.ok) {
-      const data = (await refreshed.json()) as { accessToken?: string; refreshToken?: string };
-      access = data.accessToken;
-      if (access) headers.Authorization = `Bearer ${access}`;
-      upstream = await backendFetch(`${targetPath}${search}`, { method, body, headers });
-      const payload = await upstream.arrayBuffer();
-      const response = new NextResponse(payload, {
-        status: upstream.status,
-        headers: { "Content-Type": upstream.headers.get("content-type") || "application/json" },
-      });
-      if (access) response.cookies.set(ACCESS_COOKIE, access, cookieOptions(60 * 60));
-      if (data.refreshToken) response.cookies.set(REFRESH_COOKIE, data.refreshToken, cookieOptions(60 * 60 * 24 * 365));
-      return response;
-    }
+  const result = await fetchAsUser(request, `${targetPath}${search}`, {
+    method,
+    body,
+    headers: {
+      ...(contentType ? { "Content-Type": contentType } : {}),
+      ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+      ...(cookie ? { Cookie: cookie } : {}),
+    },
+  }).catch(() => null);
+  if (!result) {
+    return NextResponse.json({ message: "The lookbook is not reachable right now. Try again." }, { status: 503 });
   }
 
-  const payload = await upstream.arrayBuffer();
-  const response = new NextResponse(payload, {
+  const { upstream, saveCookies } = result;
+  const noBody = upstream.status === 204 || upstream.status === 205 || upstream.status === 304;
+  const response = new NextResponse(noBody ? null : await upstream.arrayBuffer(), {
     status: upstream.status,
-    headers: { "Content-Type": upstream.headers.get("content-type") || "application/json" },
+    headers: noBody ? undefined : { "Content-Type": upstream.headers.get("content-type") || "application/json" },
   });
-  const setCookie = upstream.headers.getSetCookie?.() ?? [];
-  for (const cookie of setCookie) {
-    response.headers.append("Set-Cookie", rewriteSetCookie(cookie));
+  await saveCookies(response);
+  for (const value of upstream.headers.getSetCookie?.() ?? []) {
+    response.headers.append("Set-Cookie", rewriteSetCookie(value));
   }
   return response;
 }
