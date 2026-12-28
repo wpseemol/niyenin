@@ -1,200 +1,361 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ImagePlus, Play, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { checkCommunityImage, checkCommunityVideo, COMMUNITY_IMAGE_PRESET, COMMUNITY_VIDEO_PRESET } from "@/lib/imagePresets";
 import { createPostSchema, type CreatePostValues } from "@/lib/validators/community";
-import type { CommunityProduct } from "@/lib/types";
-import { formatTaka } from "@/lib/utils";
+import type { CommunityPost, CommunityProduct } from "@/lib/types";
+import { cn, formatTaka } from "@/lib/utils";
+import { ProductPicker, ProductThumb } from "@/components/create/ProductPicker";
+import { PostCard } from "@/components/lookbook/PostCard";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { AuthorAvatar, AuthorName } from "@/components/ui/author";
 import { LookIcon } from "@/components/ui/look-icon";
-import { btnPrimary, card, inputClass } from "@/lib/ui";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { btnOutline, btnPrimary, card } from "@/lib/ui";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+
+const MAX_PHOTOS = 6;
+const MAX_TEXT = 2000;
+
+type Picked = { id: string; kind: "image" | "video"; file: File; url: string };
 
 export default function CreatePage() {
   const router = useRouter();
   const { user, loading } = useAuth();
-  const [images, setImages] = useState<File[]>([]);
-  const [video, setVideo] = useState<File | null>(null);
-  const [products, setProducts] = useState<CommunityProduct[]>([]);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const urls = useRef<string[]>([]);
+  const [media, setMedia] = useState<Picked[]>([]);
+  const [removed, setRemoved] = useState<{ item: Picked; index: number } | null>(null);
+  const [product, setProduct] = useState<CommunityProduct | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<"idle" | "posting" | "uploading">("idle");
+  const [startedAt] = useState(() => new Date().toISOString());
   const form = useForm<CreatePostValues>({
     resolver: zodResolver(createPostSchema),
     defaultValues: { body: "", product_id: "" },
   });
+  const body = useWatch({ control: form.control, name: "body" });
+  const busy = step !== "idle";
+  const photos = media.filter((item) => item.kind === "image");
+  const video = media.find((item) => item.kind === "video");
+  const empty = !body.trim() && media.length === 0 && !product;
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
   }, [loading, user, router]);
 
   useEffect(() => {
-    api<{ products: CommunityProduct[] }>("v1/community/products?limit=8")
-      .then((data) => setProducts(data.products))
-      .catch(() => setProducts([]));
+    const made = urls.current;
+    return () => made.splice(0).forEach((url) => URL.revokeObjectURL(url));
   }, []);
 
-  async function onImages(files: FileList | null) {
-    if (!files) return;
-    const next: File[] = [];
-    for (const file of Array.from(files).slice(0, 6)) {
-      const problem = await checkCommunityImage(file);
-      if (problem) {
-        setError(problem);
-        return;
-      }
-      next.push(file);
-    }
+  async function addFiles(files: Iterable<File>) {
     setError(null);
-    setImages(next);
+    setRemoved(null);
+    const next = [...media];
+    let problem: string | null = null;
+    for (const file of files) {
+      const kind = file.type.startsWith("video/") ? "video" : "image";
+      const full =
+        kind === "video"
+          ? next.some((item) => item.kind === "video") && "A post can have one video. Remove the current one first."
+          : next.filter((item) => item.kind === "image").length >= MAX_PHOTOS && `A post can have up to ${MAX_PHOTOS} photos.`;
+      const reason = full || (kind === "video" ? checkCommunityVideo(file) : await checkCommunityImage(file));
+      if (reason) {
+        problem ??= full ? reason : `${file.name}: ${reason}`;
+        continue;
+      }
+      const url = URL.createObjectURL(file);
+      urls.current.push(url);
+      next.push({ id: url, kind, file, url });
+    }
+    setMedia(next);
+    setError(problem);
   }
 
-  function onVideo(file: File | undefined) {
-    if (!file) {
-      setVideo(null);
-      return;
-    }
-    const problem = checkCommunityVideo(file);
-    if (problem) {
-      setError(problem);
-      return;
-    }
-    setError(null);
-    setVideo(file);
+  function remove(item: Picked) {
+    setRemoved({ item, index: media.indexOf(item) });
+    setMedia(media.filter((other) => other.id !== item.id));
+  }
+
+  function undoRemove() {
+    if (!removed) return;
+    setMedia(media.toSpliced(removed.index, 0, removed.item));
+    setRemoved(null);
+  }
+
+  function pickProduct(next: CommunityProduct | null) {
+    setProduct(next);
+    form.setValue("product_id", next?.id ?? "");
+    setPicking(false);
   }
 
   async function onSubmit(values: CreatePostValues) {
-    if (!values.body.trim() && images.length === 0 && !video && !values.product_id) {
-      setError("Write a note, add media, or pin a product.");
+    if (empty) {
+      setError("Write something, or add a photo, a video or a product.");
       return;
     }
-    setBusy(true);
+    setStep("posting");
     setError(null);
+    let createdId: string | null = null;
     try {
-      const created = await api<{ post: { id: string; slug: string } }>("v1/community/posts", {
+      const { post } = await api<{ post: { id: string; slug: string } }>("v1/community/posts", {
         method: "POST",
         body: JSON.stringify({
           body: values.body.trim(),
           product_id: values.product_id || null,
+          media_pending: media.length > 0,
         }),
       });
-      if (images.length || video) {
-        const media = new FormData();
-        images.forEach((file) => media.append("images", file));
-        if (video) media.append("video", video);
-        await api(`v1/community/posts/${created.post.id}/media`, { method: "POST", body: media });
+      if (media.length > 0) {
+        createdId = post.id;
+        setStep("uploading");
+        const upload = new FormData();
+        photos.forEach((item) => upload.append("images", item.file));
+        if (video) upload.append("video", video.file);
+        await api(`v1/community/posts/${post.id}/media`, { method: "POST", body: upload });
       }
-      router.push(`/posts/${created.post.slug}`);
+      router.push(`/posts/${post.slug}`);
     } catch (err) {
+      // Do not leave a post online without its pictures. Everything stays here for another try.
+      if (createdId) await api(`v1/community/posts/${createdId}`, { method: "DELETE" }).catch(() => undefined);
       setError(err instanceof Error ? err.message : "Could not publish");
-    } finally {
-      setBusy(false);
+      setStep("idle");
     }
   }
 
+  if (!user) return <p className="text-sm text-text-secondary">Opening…</p>;
+
+  const preview: CommunityPost = {
+    id: "preview",
+    slug: "preview",
+    body: body.trim() || (media.length > 0 ? "" : "Your text shows here"),
+    kind: "text",
+    like_count: 0,
+    comment_count: 0,
+    liked: false,
+    created_at: startedAt,
+    author: user.author,
+    product,
+    media: [...photos, ...(video ? [video] : [])].map((item) => ({
+      id: item.id,
+      kind: item.kind,
+      url: item.url,
+      mime_type: item.file.type,
+      width: null,
+      height: null,
+    })),
+  };
+  const tool =
+    "inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-bg-subtle hover:text-text-primary focus-visible:outline-2 focus-visible:outline-brand-primary disabled:cursor-default disabled:opacity-50";
+
+  function browse(accept: string) {
+    const input = fileRef.current;
+    if (!input) return;
+    input.accept = accept;
+    input.click();
+  }
+
   return (
-    <div className="grid gap-6 pb-20 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="mx-auto grid max-w-5xl items-start gap-8 pb-20 lg:grid-cols-[minmax(0,1fr)_320px] lg:pb-0">
       <section>
-        <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">Studio</p>
-        <h1 className="mt-2 flex items-center gap-3 text-3xl font-semibold">
-          <LookIcon name="fashion" className="size-8" />
-          Make a look
-        </h1>
+        <h1 className="mb-4 text-2xl font-semibold">Create a post</h1>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className={`${card} mt-6 space-y-5 p-6`}>
-            <FormField
-              control={form.control}
-              name="body"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Note</FormLabel>
-                  <FormControl>
-                    <textarea
-                      {...field}
-                      rows={5}
-                      placeholder="What should people notice?"
-                      className={inputClass}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            onDragOver={(event) => {
+              if (!event.dataTransfer.types.includes("Files")) return;
+              event.preventDefault();
+              if (!busy) setDragging(true);
+            }}
+            onDragLeave={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              if (!busy) void addFiles([...event.dataTransfer.files]);
+            }}
+            className={cn(card, "transition-colors", dragging && "border-brand-primary")}
+          >
+            <fieldset disabled={busy} className="min-w-0 space-y-4 p-5">
+              <div className="flex items-center gap-3">
+                <AuthorAvatar author={user.author} className="size-11" />
+                <div className="min-w-0">
+                  <AuthorName author={user.author} className="text-sm font-semibold" />
+                  <p className="text-xs text-text-secondary">Everyone can see this post</p>
+                </div>
+              </div>
+
+              <FormField
+                control={form.control}
+                name="body"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="sr-only">Text</FormLabel>
+                    <FormControl>
+                      <textarea
+                        {...field}
+                        rows={4}
+                        placeholder="What do you want to share?"
+                        className="field-sizing-content max-h-96 min-h-28 w-full resize-none bg-transparent text-lg leading-relaxed text-text-primary outline-none placeholder:text-text-secondary"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {media.length > 0 ? (
+                <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                  {media.map((item, index) => (
+                    <li key={item.id} className="relative aspect-square overflow-hidden rounded-lg border border-border-default bg-bg-subtle">
+                      {item.kind === "video" ? (
+                        <>
+                          <video src={`${item.url}#t=0.1`} muted playsInline preload="metadata" className="size-full object-cover" />
+                          <Play aria-hidden className="absolute inset-0 m-auto size-8 fill-white text-white drop-shadow" />
+                        </>
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={item.url} alt={`Photo ${index + 1}`} className="size-full object-cover" />
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => remove(item)}
+                        aria-label={`Remove ${item.kind === "video" ? "video" : `photo ${index + 1}`}`}
+                        className="absolute right-1.5 top-1.5 grid size-7 cursor-pointer place-items-center rounded-full bg-black/65 text-white hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-white"
+                      >
+                        <X aria-hidden className="size-4" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => browse(`${COMMUNITY_IMAGE_PRESET.accept},${COMMUNITY_VIDEO_PRESET.accept}`)}
+                  className={cn(
+                    "flex w-full cursor-pointer flex-col items-center rounded-xl border border-dashed border-text-secondary/50 px-4 py-8 text-center transition-colors hover:border-brand-primary hover:bg-bg-subtle focus-visible:outline-2 focus-visible:outline-brand-primary",
+                    dragging && "border-brand-primary bg-brand-tint",
+                  )}
+                >
+                  <ImagePlus aria-hidden strokeWidth={1.5} className="size-8 text-brand-primary" />
+                  <span className="mt-2 text-sm font-semibold">Add photos or a video</span>
+                  <span className="mt-0.5 text-sm text-text-secondary">Drop them here or click to choose</span>
+                </button>
               )}
-            />
-            <div>
-              <p className="flex items-center gap-2 text-sm font-medium">
-                <LookIcon name="lookbook" />
-                Photos
+              {removed && (
+                <p role="status" className="text-sm text-text-secondary">
+                  {removed.item.kind === "video" ? "Video" : "Photo"} removed.{" "}
+                  <button type="button" onClick={undoRemove} className="cursor-pointer font-semibold text-brand-primary hover:underline">
+                    Undo
+                  </button>
+                </p>
+              )}
+              <p className="text-xs leading-5 text-text-secondary">
+                Photos, up to {MAX_PHOTOS}: {COMMUNITY_IMAGE_PRESET.hint}
+                <br />
+                Video: {COMMUNITY_VIDEO_PRESET.hint}
               </p>
-              <p className="mt-1 text-xs text-text-secondary">{COMMUNITY_IMAGE_PRESET.hint}</p>
+
+              {product && (
+                <div className="flex items-center gap-3 rounded-xl border border-border-default bg-bg-subtle p-3">
+                  <ProductThumb product={product} />
+                  <div className="min-w-0 flex-1 text-sm">
+                    <p className="line-clamp-2 font-medium leading-snug">{product.name}</p>
+                    <p className="mt-0.5 font-semibold tabular-nums">{formatTaka(product.price)}</p>
+                  </div>
+                  <button type="button" onClick={() => setPicking(true)} className={btnOutline}>
+                    Change
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => pickProduct(null)}
+                    aria-label="Take the product off this post"
+                    className="grid size-9 shrink-0 cursor-pointer place-items-center rounded text-text-secondary hover:text-text-primary"
+                  >
+                    <X aria-hidden className="size-4" />
+                  </button>
+                </div>
+              )}
+              {picking && <ProductPicker onPick={pickProduct} />}
+
               <input
+                ref={fileRef}
                 type="file"
-                accept={COMMUNITY_IMAGE_PRESET.accept}
                 multiple
-                className="mt-2 block w-full text-sm"
-                onChange={(event) => void onImages(event.target.files)}
+                aria-label="Photos or a video"
+                className="hidden"
+                onChange={(event) => {
+                  const files = [...(event.target.files ?? [])];
+                  event.target.value = "";
+                  void addFiles(files);
+                }}
               />
-              {images.length > 0 && <p className="mt-2 text-xs text-text-secondary">{images.length} photo(s) ready</p>}
-            </div>
-            <div>
-              <p className="flex items-center gap-2 text-sm font-medium">
-                <LookIcon name="video" />
-                Film
+            </fieldset>
+
+            {error && (
+              <p role="alert" className="mx-5 mb-4 rounded-lg border border-error/20 bg-error/5 px-3 py-2 text-sm text-error">
+                {error}
               </p>
-              <p className="mt-1 text-xs text-text-secondary">{COMMUNITY_VIDEO_PRESET.hint}</p>
-              <input
-                type="file"
-                accept={COMMUNITY_VIDEO_PRESET.accept}
-                className="mt-2 block w-full text-sm"
-                onChange={(event) => onVideo(event.target.files?.[0])}
-              />
+            )}
+
+            <div className="flex flex-wrap items-center gap-1 border-t border-border-default px-3 py-3">
+              <button
+                type="button"
+                disabled={busy || photos.length >= MAX_PHOTOS}
+                onClick={() => browse(COMMUNITY_IMAGE_PRESET.accept)}
+                className={tool}
+              >
+                <LookIcon name="lookbook" />
+                Photo
+              </button>
+              <button
+                type="button"
+                disabled={busy || Boolean(video)}
+                onClick={() => browse(COMMUNITY_VIDEO_PRESET.accept)}
+                className={tool}
+              >
+                <LookIcon name="video" />
+                Video
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                aria-expanded={picking}
+                onClick={() => setPicking((open) => !open)}
+                className={cn(tool, picking && "bg-bg-subtle text-text-primary")}
+              >
+                <LookIcon name="pinned-product" />
+                Product
+              </button>
+              <div className="ml-auto flex items-center gap-3 pl-2">
+                <span
+                  className={cn("text-xs tabular-nums", body.length > MAX_TEXT ? "font-semibold text-error" : "text-text-secondary")}
+                >
+                  {body.length}/{MAX_TEXT}
+                </span>
+                <button disabled={busy || empty} className={cn(btnPrimary, "rounded-full px-6")}>
+                  {step === "posting" ? "Posting…" : step === "uploading" ? "Uploading…" : "Post"}
+                </button>
+              </div>
             </div>
-            <FormField
-              control={form.control}
-              name="product_id"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="flex items-center gap-2">
-                    <LookIcon name="pinned-product" />
-                    Pin a product
-                  </FormLabel>
-                  <FormControl>
-                    <select {...field} className={inputClass}>
-                      <option value="">No product</option>
-                      {products.map((product) => (
-                        <option key={product.id} value={product.id}>
-                          {product.name} · {formatTaka(product.price)}
-                        </option>
-                      ))}
-                    </select>
-                  </FormControl>
-                  <FormDescription>Optional. Shoppers can jump from the look to the product.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {error && <p className="text-sm text-error">{error}</p>}
-            <button disabled={busy} className={btnPrimary}>
-              {busy ? "Publishing…" : "Pin to lookbook"}
-            </button>
           </form>
         </Form>
       </section>
-      <aside className="rounded-xl border border-brand-primary bg-brand-tint p-6">
-        <p className="text-xl font-semibold">Preview sits on the wall</p>
-        <p className="mt-2 text-sm leading-6 text-text-secondary">
-          Tall photos stay tall. Notes without media become large type cards. Films play in place.
-        </p>
+
+      <aside aria-label="Preview" className="lg:sticky lg:top-24">
+        <h2 className="mb-4 text-sm font-semibold leading-8 text-text-secondary">Preview</h2>
+        {/* Looks like the real card, but nothing in it can be clicked. */}
+        <div inert>
+          <PostCard post={preview} onChange={() => {}} />
+        </div>
       </aside>
     </div>
   );

@@ -50,6 +50,7 @@ import { dashboardSupportRouter } from "./routes/dashboardSupport.js";
 import { storeChatRouter } from "./routes/storeChat.js";
 import { communityRouter } from "./routes/community.js";
 import { attachChatSocket } from "./lib/chatSocket.js";
+import { attachCommunitySocket } from "./lib/communitySocket.js";
 import { requireAppKeys } from "./middleware/appKeys.js";
 import { closeKvStore, initKvStore } from "./lib/kvStore.js";
 import {
@@ -210,11 +211,13 @@ async function start() {
       console.log(`Server running on Passenger (storage: ${storage})`);
     });
     attachChatSocket(server);
+    attachCommunitySocket(server);
   } else {
     const server = app.listen(env.port, "0.0.0.0", () => {
       console.log(`Server running on port ${env.port} (storage: ${storage})`);
     });
     attachChatSocket(server);
+    attachCommunitySocket(server);
   }
 }
 

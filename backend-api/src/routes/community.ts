@@ -34,7 +34,7 @@ import {
   communityPostInclude,
   createCommunityPost,
   findCommunityPerson,
-  isFollowing,
+  followState,
   likedPostIds,
   openLiveWhere,
   refreshPostKind,
@@ -48,6 +48,7 @@ import {
   communityCommentSchema,
   communityCreatePostSchema,
   communityFeedQuerySchema,
+  communityFollowNotifySchema,
   communityLiveChatQuerySchema,
   communityLiveFeatureSchema,
   communityLiveStartSchema,
@@ -57,6 +58,12 @@ import {
   communityProfileSchema,
   communityRefreshSchema,
 } from "../validators/community.js";
+import {
+  listCommunityNotifications,
+  notifyCommunityFollowers,
+  notifyCommunityUser,
+} from "../lib/communityNotifications.js";
+import { COMMUNITY_WS_PATH, signCommunityTicket } from "../lib/communitySocket.js";
 import { verifyRefreshToken } from "../lib/token.js";
 import { mediaPublicUrl } from "../lib/user.js";
 
@@ -79,6 +86,12 @@ const followLimiter = rateLimit({
   max: 100,
   windowMs: 15 * 60 * 1000,
   message: "Too many follows. Please try again later.",
+});
+const ticketLimiter = rateLimit({
+  name: "COMMUNITY_TICKET",
+  max: 60,
+  windowMs: 15 * 60 * 1000,
+  message: "Too many connections. Please try again later.",
 });
 const profileLimiter = rateLimit({
   name: "COMMUNITY_PROFILE",
@@ -272,11 +285,11 @@ communityRouter.get(
 
     const { cursor, limit } = parsed.data;
     const mine = { user_id: person.id, deleted_at: null };
-    const [postCount, followerCount, followingCount, following, live, rows] = await Promise.all([
+    const [postCount, followerCount, followingCount, follow, live, rows] = await Promise.all([
       prisma.communityPost.count({ where: mine }),
       prisma.communityFollow.count({ where: { following_id: person.id, follower: { deleted_at: null, status: "active" } } }),
       prisma.communityFollow.count({ where: { follower_id: person.id, following: { deleted_at: null, status: "active" } } }),
-      isFollowing(req.auth?.userId, person.id),
+      followState(req.auth?.userId, person.id),
       prisma.communityLive.findFirst({
         where: { host_id: person.id, ...openLiveWhere() },
         select: { id: true, title: true },
@@ -300,7 +313,7 @@ communityRouter.get(
         post_count: postCount,
         follower_count: followerCount,
         following_count: followingCount,
-        following,
+        ...follow,
         live: live ? { id: live.id.toString(), title: live.title } : null,
       },
       posts: page.map((row) => toCommunityPost(row, liked.has(row.id.toString()))),
@@ -318,16 +331,64 @@ const setFollow = (follow: boolean) =>
     if (pair.follower_id === pair.following_id) {
       return res.status(400).json({ message: "You cannot follow your own page" });
     }
-    if (follow) await prisma.communityFollow.createMany({ data: [pair], skipDuplicates: true });
-    else await prisma.communityFollow.deleteMany({ where: pair });
+    if (follow) {
+      await prisma.communityFollow.createMany({ data: [pair], skipDuplicates: true });
+      notifyCommunityUser(person.id, { type: "follow", actorId: pair.follower_id });
+    } else await prisma.communityFollow.deleteMany({ where: pair });
     const followerCount = await prisma.communityFollow.count({
       where: { following_id: person.id, follower: { deleted_at: null, status: "active" } },
     });
-    return res.json({ following: follow, follower_count: followerCount });
+    return res.json({ ...(await followState(pair.follower_id, person.id)), follower_count: followerCount });
   });
 
 communityRouter.put("/people/:key/follow", requireAuth, followLimiter, setFollow(true));
 communityRouter.delete("/people/:key/follow", requireAuth, followLimiter, setFollow(false));
+
+/** The bell on a followed page. */
+communityRouter.patch(
+  "/people/:key/follow",
+  requireAuth,
+  followLimiter,
+  validateBody(communityFollowNotifySchema),
+  asyncHandler(async (req, res) => {
+    const person = await findCommunityPerson(String(req.params.key));
+    if (!person) return res.status(404).json({ message: "This page does not exist" });
+    const changed = await prisma.communityFollow.updateMany({
+      where: { follower_id: req.auth!.userId, following_id: person.id },
+      data: { notify: req.body.notify },
+    });
+    if (changed.count === 0) return res.status(409).json({ message: "Follow the page first" });
+    return res.json({ notify: req.body.notify });
+  }),
+);
+
+communityRouter.get(
+  "/notifications",
+  requireAuth,
+  asyncHandler(async (req, res) => res.json(await listCommunityNotifications(req.auth!.userId))),
+);
+
+communityRouter.post(
+  "/notifications/read",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    await prisma.communityNotification.updateMany({
+      where: { user_id: req.auth!.userId, read_at: null },
+      data: { read_at: new Date() },
+    });
+    return res.json({ unread_count: 0 });
+  }),
+);
+
+/** One-time ticket for the real-time channel: the login cookie is httpOnly, so scripts cannot send it. */
+communityRouter.post(
+  "/notifications/ticket",
+  requireAuth,
+  ticketLimiter,
+  asyncHandler(async (req, res) =>
+    res.json({ ticket: signCommunityTicket(req.auth!.userId), path: COMMUNITY_WS_PATH }),
+  ),
+);
 
 communityRouter.get(
   "/feed",
@@ -418,7 +479,7 @@ communityRouter.get(
     });
     return res.json({
       post: toCommunityPost(post, liked.has(post.id.toString())),
-      author_following: await isFollowing(req.auth?.userId, post.user_id),
+      author_following: (await followState(req.auth?.userId, post.user_id)).following,
       author_live: authorLive ? { id: authorLive.id.toString(), title: authorLive.title } : null,
       comments: comments.map((row) => ({
         id: row.id.toString(),
@@ -454,6 +515,9 @@ communityRouter.post(
       product_id: productId,
       kind: "text",
     });
+    if (!req.body.media_pending) {
+      notifyCommunityFollowers({ type: "post", actorId: created.user_id, postId: created.id });
+    }
     return res.status(201).json({ post: toCommunityPost(created, false) });
   }),
 );
@@ -567,6 +631,7 @@ communityRouter.post(
 
     await refreshPostKind(id);
     const fresh = await loadPost(id);
+    if (existing === 0) notifyCommunityFollowers({ type: "post", actorId: post.user_id, postId: id });
     return res.json({ post: toCommunityPost(fresh!, false) });
   }),
 );
@@ -625,6 +690,7 @@ communityRouter.post(
       }),
     ]);
     const fresh = await prisma.communityPost.findUnique({ where: { id }, select: { like_count: true } });
+    notifyCommunityUser(post.user_id, { type: "like", actorId: req.auth!.userId, postId: id });
     return res.json({ liked: true, like_count: fresh?.like_count ?? 1 });
   }),
 );
@@ -647,6 +713,7 @@ communityRouter.post(
       where: { id },
       data: { comment_count: { increment: 1 } },
     });
+    notifyCommunityUser(post.user_id, { type: "comment", actorId: req.auth!.userId, postId: id });
     return res.status(201).json({
       comment: {
         id: comment.id.toString(),
@@ -742,6 +809,7 @@ communityRouter.post(
       },
       include: communityLiveInclude,
     });
+    notifyCommunityFollowers({ type: "live", actorId: live.host_id, liveId: live.id });
     return res.status(201).json({ live: toCommunityLive(live) });
   }),
 );

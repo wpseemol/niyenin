@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
+import { NotificationProvider } from "@/components/providers/NotificationProvider";
 import { CommunityShell } from "@/components/shell/CommunityShell";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
@@ -20,9 +21,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full bg-bg-base font-sans text-text-primary">
         <AuthProvider>
-          <Suspense fallback={<div className="min-h-screen bg-bg-base" />}>
-            <CommunityShell>{children}</CommunityShell>
-          </Suspense>
+          <NotificationProvider>
+            <Suspense fallback={<div className="min-h-screen bg-bg-base" />}>
+              <CommunityShell>{children}</CommunityShell>
+            </Suspense>
+          </NotificationProvider>
         </AuthProvider>
       </body>
     </html>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { NotificationBell } from "@/components/shell/NotificationBell";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { AuthorAvatar } from "@/components/ui/author";
 import { LookIcon, type LookIconName } from "@/components/ui/look-icon";
@@ -60,6 +61,7 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
             Go live
           </Link>
           <ThemeToggle className="ml-auto sm:ml-0" />
+          {user && <NotificationBell />}
           {user ? (
             <Link
               href="/account"

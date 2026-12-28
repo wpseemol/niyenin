@@ -7,7 +7,7 @@ import { CalendarDays, MapPin, Pencil, Store } from "lucide-react";
 import { api } from "@/lib/api";
 import type { CommunityPerson, CommunityPost } from "@/lib/types";
 import type { LikeChange } from "@/components/lookbook/PostActions";
-import { FollowButton } from "@/components/lookbook/FollowButton";
+import { FollowButton, PageBell } from "@/components/lookbook/FollowButton";
 import { PostCard } from "@/components/lookbook/PostCard";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { AuthorAvatar, AuthorName } from "@/components/ui/author";
@@ -124,11 +124,20 @@ export default function PersonPage() {
                 Edit page
               </Link>
             ) : (
-              <FollowButton
-                author={person}
-                following={person.following}
-                onChange={(change) => setData((now) => now && { ...now, person: { ...now.person, ...change } })}
-              />
+              <>
+                <FollowButton
+                  author={person}
+                  following={person.following}
+                  onChange={(change) => setData((now) => now && { ...now, person: { ...now.person, ...change } })}
+                />
+                {person.following && (
+                  <PageBell
+                    author={person}
+                    notify={person.notify}
+                    onChange={(notify) => setData((now) => now && { ...now, person: { ...now.person, notify } })}
+                  />
+                )}
+              </>
             )}
           </div>
         </div>

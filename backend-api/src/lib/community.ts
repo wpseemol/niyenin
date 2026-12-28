@@ -109,13 +109,14 @@ export async function findCommunityPerson(key: string) {
   });
 }
 
-export async function isFollowing(followerId: bigint | undefined, followingId: bigint) {
-  if (!followerId || followerId === followingId) return false;
+/** The signed-in user's follow of a page, and whether its bell is on. */
+export async function followState(followerId: bigint | undefined, followingId: bigint) {
+  if (!followerId || followerId === followingId) return { following: false, notify: false };
   const row = await prisma.communityFollow.findUnique({
     where: { follower_id_following_id: { follower_id: followerId, following_id: followingId } },
-    select: { follower_id: true },
+    select: { notify: true },
   });
-  return Boolean(row);
+  return { following: Boolean(row), notify: row?.notify ?? false };
 }
 
 function toPinnedProduct(

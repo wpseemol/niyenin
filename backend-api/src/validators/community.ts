@@ -46,7 +46,11 @@ export const communityCreatePostSchema = z.object({
   product_id: z
     .union([z.string().trim().regex(/^\d{1,19}$/), z.literal(""), z.null()])
     .optional(),
+  /** Photos or a video follow, so followers are told after the upload. */
+  media_pending: z.boolean().optional(),
 });
+
+export const communityFollowNotifySchema = z.object({ notify: z.boolean() });
 
 export const communityCommentSchema = z.object({
   body: safe(1, 500),

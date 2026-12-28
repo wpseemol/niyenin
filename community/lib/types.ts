@@ -77,7 +77,20 @@ export type CommunityPerson = CommunityAuthor & {
   follower_count: number;
   following_count: number;
   following: boolean;
+  /** The page's bell is on for the signed-in user. */
+  notify: boolean;
   live: { id: string; title: string } | null;
+};
+
+export type CommunityNotification = {
+  /** `null` in a real-time message, which is the same for every receiver. */
+  id: string | null;
+  type: "post" | "live" | "follow" | "like" | "comment";
+  actor: CommunityAuthor;
+  post: { slug: string; text: string } | null;
+  live: { id: string; title: string; open: boolean } | null;
+  read: boolean;
+  created_at: string;
 };
 
 export type SessionUser = {
