@@ -5,6 +5,11 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Video skip, subtitles, and quality
+
+- `components/lookbook/VideoPlayer.tsx`: play stays first. A wide screen adds back and forward 10 seconds. The bar checks the video for subtitles and its pixel size, then offers quality choices. Space still pauses or plays.
+- `AGENTS.md`: documents the extra player controls.
+
 ### Video player controls
 
 - `components/lookbook/VideoPlayer.tsx`: lookbook player with play, pause, seek, time, volume, mute, and full screen.
