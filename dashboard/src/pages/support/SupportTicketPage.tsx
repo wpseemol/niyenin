@@ -70,7 +70,7 @@ export default function SupportTicketPage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <Link
         to="/support/tickets"
-        className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground max-md:hidden"
       >
         <ArrowLeft className="size-4" /> Help & support
       </Link>

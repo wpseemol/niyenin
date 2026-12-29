@@ -3,6 +3,14 @@
 Every change made to this app is recorded here, newest first.
 Format: date heading, then one bullet per change with the files touched.
 
+## 2026-12-29
+
+### Scroll only the content area
+
+- `components/shell/CommunityShell.tsx`: the header stays put and only the area below it scrolls, so the scrollbar no longer covers or shifts the navbar. New pages start at the top and scroll keys work from the page or header.
+- `app/globals.css`: `community-scroller` reserves the scrollbar space on both sides, so content stays aligned with the header.
+- `app/create/page.tsx`, `app/posts/[slug]/page.tsx`: smaller sticky offset and comment anchor margin, since the header is outside the scroll area.
+
 ## 2026-12-28
 
 ### New create page and real-time notifications

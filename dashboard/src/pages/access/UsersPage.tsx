@@ -166,7 +166,7 @@ export function UsersPage() {
                 }}
             />
 
-            <Stagger className="grid gap-3 sm:grid-cols-3">
+            <Stagger className="mobile-stat-strip grid gap-3 sm:grid-cols-3">
                 <StaggerItem className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card px-4 py-4 shadow-sm">
                     <span className="flex size-10 items-center justify-center rounded-xl bg-brand-tint text-brand-deep">
                         <Users className="size-4" />

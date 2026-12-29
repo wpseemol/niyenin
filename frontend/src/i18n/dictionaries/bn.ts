@@ -136,6 +136,7 @@ const bn: Dictionary = {
         goToDashboard: "ড্যাশবোর্ডে যান",
         goToCommunity: "কমিউনিটিতে যান",
         paymentMethods: "গৃহীত পেমেন্ট পদ্ধতি",
+        company: "কোম্পানি",
         links: {
             laptops: "ল্যাপটপ ও কম্পিউটার",
             cameras: "ক্যামেরা ও ফটোগ্রাফি",
@@ -158,6 +159,8 @@ const bn: Dictionary = {
             becomeSeller: "বিক্রেতা হোন",
             supportChat: "সাপোর্ট চ্যাট",
             community: "কমিউনিটি",
+            about: "আমাদের সম্পর্কে",
+            contact: "যোগাযোগ করুন",
         },
     },
     reviews: {

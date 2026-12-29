@@ -202,7 +202,7 @@ export function HomePage() {
         : [];
 
     return (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-5 max-md:gap-3">
             <PageHeader
                 title="Overview"
                 description={`Sales, traffic and catalog health for the last ${range} days${
@@ -227,7 +227,7 @@ export function HomePage() {
                             type="button"
                             variant="outline"
                             size="icon"
-                            className="size-8"
+                            className="size-8 max-md:size-10 max-md:rounded-xl"
                             onClick={() => setRefreshKey((n) => n + 1)}
                             disabled={loading}
                             aria-label="Refresh"
@@ -262,12 +262,12 @@ export function HomePage() {
             ) : null}
 
             {alerts.length > 0 ? (
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="mobile-carousel grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {alerts.map((a) => (
                         <Link
                             key={a.label}
                             to={a.to}
-                            className="group flex items-center gap-3 rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3 transition-colors hover:bg-amber-500/10"
+                            className="group flex items-center gap-3 rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3 transition-colors max-md:rounded-2xl hover:bg-amber-500/10"
                         >
                             <span className="flex size-9 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300">
                                 <a.icon className="size-4" />
@@ -288,7 +288,7 @@ export function HomePage() {
 
             <Stagger
                 className={cn(
-                    "grid gap-3 sm:grid-cols-2 xl:grid-cols-4",
+                    "mobile-carousel grid gap-3 [--carousel-item:15rem] sm:grid-cols-2 xl:grid-cols-4",
                     loading && overview && "opacity-70 transition-opacity",
                 )}
             >
@@ -303,7 +303,7 @@ export function HomePage() {
                 ))}
             </Stagger>
 
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-3 max-sm:grid-cols-2 max-sm:gap-2 sm:grid-cols-2 xl:grid-cols-4">
                 {[
                     {
                         label: "Avg. order value",
@@ -338,19 +338,19 @@ export function HomePage() {
                 ].map((s) => (
                     <div
                         key={s.label}
-                        className="flex items-center gap-3 rounded-xl border border-border/80 bg-card px-4 py-3"
+                        className="flex items-center gap-3 rounded-xl border border-border/80 bg-card px-4 py-3 max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:content-start max-sm:gap-2 max-sm:rounded-2xl max-sm:p-3"
                     >
                         <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                             <s.icon className="size-4" />
                         </span>
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-1 max-sm:order-last max-sm:col-span-2">
                             <p
                                 className="truncate text-xs text-muted-foreground"
                                 title={s.hint}
                             >
                                 {s.label}
                             </p>
-                            <p className="text-base font-semibold tabular-nums">
+                            <p className="text-base font-semibold tabular-nums max-sm:truncate">
                                 {busy ? "…" : s.value}
                             </p>
                         </div>
@@ -562,7 +562,7 @@ export function HomePage() {
 
             {overview ? (
                 <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-                    <Card className="border-border/80">
+                    <Card className="border-border/80 max-md:overflow-hidden max-md:pb-0">
                         <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
                             <div>
                                 <CardTitle className="text-base">
@@ -584,7 +584,38 @@ export function HomePage() {
                                     No orders yet.
                                 </p>
                             ) : (
-                                <div className="overflow-x-auto">
+                                <ul className="divide-y divide-border/60 border-t border-border/60 md:hidden">
+                                    {overview.recent_orders.map((o) => {
+                                        const placed = formatPlacedAt(o.placed_at);
+                                        return (
+                                            <li key={o.id}>
+                                                <Link
+                                                    to={`/orders/${o.id}`}
+                                                    className="block space-y-1.5 px-4 py-3 active:bg-muted/60"
+                                                >
+                                                    <span className="flex items-center justify-between gap-3 text-sm">
+                                                        <span className="truncate font-semibold">
+                                                            {o.order_number}
+                                                        </span>
+                                                        <span className="shrink-0 font-semibold tabular-nums">
+                                                            {formatBdt(o.total, o.currency)}
+                                                        </span>
+                                                    </span>
+                                                    <span className="block truncate text-xs text-muted-foreground">
+                                                        {o.customer} · {placed.date}
+                                                    </span>
+                                                    <span className="flex flex-wrap items-center gap-1.5">
+                                                        <OrderStatusPill status={o.status} />
+                                                        <PaymentStatusBadge status={o.payment_status} />
+                                                    </span>
+                                                </Link>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
+                            {overview.recent_orders.length > 0 ? (
+                                <div className="hidden overflow-x-auto md:block">
                                     <table className="w-full text-sm">
                                         <thead>
                                             <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
@@ -657,7 +688,7 @@ export function HomePage() {
                                         </tbody>
                                     </table>
                                 </div>
-                            )}
+                            ) : null}
                         </CardContent>
                     </Card>
 
@@ -778,7 +809,7 @@ export function HomePage() {
                 </div>
             ) : null}
 
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-3 max-sm:grid-cols-2 max-sm:gap-2 sm:grid-cols-2 xl:grid-cols-4">
                 {(
                     [
                         {
@@ -820,12 +851,12 @@ export function HomePage() {
                         <Link
                             key={l.to}
                             to={l.to}
-                            className="group flex items-center gap-3 rounded-xl border border-border/80 bg-linear-to-br from-background to-muted/30 px-4 py-3 transition-shadow hover:shadow-md"
+                            className="group flex items-center gap-3 rounded-xl border border-border/80 bg-linear-to-br from-background to-muted/30 px-4 py-3 transition-shadow hover:shadow-md max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:content-start max-sm:gap-2 max-sm:rounded-2xl max-sm:p-3"
                         >
-                            <span className="flex size-9 items-center justify-center rounded-lg bg-brand-tint text-brand-deep">
+                            <span className="flex size-9 items-center justify-center rounded-lg bg-brand-tint text-brand-deep max-sm:size-8">
                                 <l.icon className="size-4" />
                             </span>
-                            <span className="min-w-0 flex-1">
+                            <span className="min-w-0 flex-1 max-sm:order-last max-sm:col-span-2">
                                 <span className="block text-sm font-semibold">
                                     {l.title}
                                 </span>

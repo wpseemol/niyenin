@@ -136,6 +136,7 @@ const en = {
         /** Bottom-bar CTA — opens the community lookbook. */
         goToCommunity: "Go to Community",
         paymentMethods: "Accepted payment methods",
+        company: "Company",
         links: {
             laptops: "Laptops & Computers",
             cameras: "Cameras & Photography",
@@ -158,6 +159,8 @@ const en = {
             becomeSeller: "Become a seller",
             supportChat: "Support chat",
             community: "Community",
+            about: "About Us",
+            contact: "Contact Us",
         },
     } satisfies {
         logoAlt: string;
@@ -173,6 +176,7 @@ const en = {
         goToDashboard: string;
         goToCommunity: string;
         paymentMethods: string;
+        company: string;
         links: Record<string, string>;
     },
     reviews: {

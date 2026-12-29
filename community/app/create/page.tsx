@@ -350,7 +350,7 @@ export default function CreatePage() {
         </Form>
       </section>
 
-      <aside aria-label="Preview" className="lg:sticky lg:top-24">
+      <aside aria-label="Preview" className="lg:sticky lg:top-6">
         <h2 className="mb-4 text-sm font-semibold leading-8 text-text-secondary">Preview</h2>
         {/* Looks like the real card, but nothing in it can be clicked. */}
         <div inert>

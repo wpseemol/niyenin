@@ -28,7 +28,7 @@ export function BrandFormSection({
 }) {
   return (
     <section className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
-      <div className="flex items-start gap-3 border-b border-border/70 bg-linear-to-r from-brand-tint/50 via-background to-background px-5 py-4">
+      <div className="flex items-start gap-3 border-b border-border/70 bg-linear-to-r from-brand-tint/50 via-background to-background px-5 py-4 max-md:px-4 max-md:py-3">
         <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-[11px] font-bold text-white">
           {step}
         </span>
@@ -37,7 +37,7 @@ export function BrandFormSection({
           <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
         </div>
       </div>
-      <div className="space-y-4 p-5">{children}</div>
+      <div className="space-y-4 p-5 max-md:p-4">{children}</div>
     </section>
   );
 }
@@ -54,13 +54,13 @@ export function BrandFormHeader({
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <Button asChild variant="ghost" size="sm" className="-ml-2 mb-2">
+        <Button asChild variant="ghost" size="sm" className="-ml-2 mb-2 max-md:hidden">
           <Link to="/brands">
             <ArrowLeft />
             Brands
           </Link>
         </Button>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight max-md:text-xl">{title}</h1>
         <p className="mt-1 max-w-xl text-sm text-muted-foreground">{subtitle}</p>
       </div>
       {badge}

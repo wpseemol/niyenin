@@ -68,7 +68,7 @@ function FilterSelect({
 
 function Stat({ icon, label, value, hint }: { icon: React.ReactNode; label: string; value: string | number; hint?: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
+    <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-sm max-sm:flex-col max-sm:items-start max-sm:gap-2 max-sm:p-3">
       <span className="flex size-9 items-center justify-center rounded-xl bg-brand-primary/10 text-brand-primary">{icon}</span>
       <div className="min-w-0">
         <p className="m-0 text-xs text-muted-foreground">{label}</p>
@@ -160,7 +160,7 @@ export default function SupportInboxPage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 max-sm:grid-cols-2 max-sm:gap-2 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
           icon={<Inbox className="size-4" />}
           label="Needs attention"

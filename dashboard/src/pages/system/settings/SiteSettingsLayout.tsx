@@ -48,6 +48,7 @@ export function SiteSettingsLayout() {
     const { pathname } = useLocation();
     const { fadeIn, reduce } = useMotionSafe();
     const panelRef = useRef<HTMLDivElement>(null);
+    const chipRowRef = useRef<HTMLElement>(null);
 
     const [settings, setSettings] = useState<SiteSettingsSnapshot | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
@@ -84,6 +85,14 @@ export function SiteSettingsLayout() {
             cancelled = true;
         };
     }, [token, form]);
+
+    useEffect(() => {
+        const row = chipRowRef.current;
+        const chip = row?.querySelector<HTMLElement>('[aria-current="page"]');
+        if (row && chip) {
+            row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+        }
+    }, [pathname]);
 
     useEffect(() => {
         setError(null);
@@ -152,8 +161,8 @@ export function SiteSettingsLayout() {
     }
 
     return (
-        <div className="flex w-full flex-col gap-6 pb-4">
-            <FadeIn>
+        <div className="flex w-full flex-col gap-6 pb-4 max-md:gap-3">
+            <FadeIn className="max-md:sr-only">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/60 pb-4">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight">Site settings</h1>
@@ -171,10 +180,35 @@ export function SiteSettingsLayout() {
                 </div>
             </FadeIn>
 
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+            <div className="flex flex-col gap-6 max-md:gap-3 lg:flex-row lg:items-start lg:gap-8">
                 <aside className="w-full shrink-0 lg:sticky lg:top-20 lg:w-56 xl:w-64">
-                    {/* Mobile: horizontal group chips */}
-                    <nav aria-label="Settings sections" className="space-y-3 lg:hidden">
+                    {/* Phone: one swipeable row of sections */}
+                    <nav
+                        ref={chipRowRef}
+                        aria-label="Settings sections"
+                        className="relative scrollbar-none -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 md:hidden"
+                    >
+                        {SETTINGS_TAB_GROUPS.flatMap((group) => group.tabs).map((tab) => (
+                            <NavLink
+                                key={tab.path}
+                                to={`/settings/${tab.path}`}
+                                className={({ isActive }) =>
+                                    cn(
+                                        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                                        isActive
+                                            ? "border-brand-primary bg-brand-primary text-white shadow-sm"
+                                            : "border-border/80 bg-card text-muted-foreground",
+                                    )
+                                }
+                            >
+                                <tab.icon className="size-3.5 shrink-0" />
+                                {tab.label}
+                            </NavLink>
+                        ))}
+                    </nav>
+
+                    {/* Tablet: horizontal group chips */}
+                    <nav aria-label="Settings sections" className="hidden space-y-3 md:block lg:hidden">
                         {SETTINGS_TAB_GROUPS.map((group) => (
                             <div
                                 key={group.id}

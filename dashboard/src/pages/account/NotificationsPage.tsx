@@ -136,10 +136,10 @@ export function NotificationsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border/60 pb-4">
+    <div className="flex flex-col gap-6 max-md:gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border/60 pb-4 max-md:border-0 max-md:pb-0">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-semibold tracking-tight max-md:sr-only">
             Notifications
           </h1>
           <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">

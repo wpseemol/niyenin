@@ -301,7 +301,7 @@ export function RolePage({ role }: { role: RolePageKey }) {
     }[role] as string);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 max-md:gap-4">
       {/* Hero */}
       <section
         className={cn(
@@ -366,7 +366,7 @@ export function RolePage({ role }: { role: RolePageKey }) {
       </section>
 
       {/* Capabilities + quick links */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 max-md:[&>*:last-child]:order-first lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <section className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
           <div className="flex items-start gap-3 border-b border-border/70 bg-linear-to-r from-brand-tint/40 via-background to-background px-5 py-4">
             <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-white shadow-sm">
@@ -386,7 +386,7 @@ export function RolePage({ role }: { role: RolePageKey }) {
               <li
                 key={item.title}
                 className={cn(
-                  "border-border/60 p-5",
+                  "border-border/60 p-5 max-md:p-4",
                   "border-b last:border-b-0",
                   "sm:odd:border-r",
                   index >= config.capabilities.length - 2 && "sm:border-b-0",
@@ -435,7 +435,7 @@ export function RolePage({ role }: { role: RolePageKey }) {
                     {link.description}
                   </span>
                 </span>
-                <ArrowRight className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                <ArrowRight className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 max-md:opacity-100" />
               </Link>
             ))}
           </div>
@@ -443,7 +443,7 @@ export function RolePage({ role }: { role: RolePageKey }) {
       </div>
 
       {/* Footer note */}
-      <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-5 py-4 text-sm text-muted-foreground">
+      <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-5 py-4 text-sm text-muted-foreground max-md:hidden">
         This {role} module stays separate from the customer storefront. Use the
         sidebar Catalog and Workspace links for day-to-day work, or the quick
         actions above to jump in.

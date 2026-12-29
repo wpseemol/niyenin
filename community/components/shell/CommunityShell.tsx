@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { NotificationBell } from "@/components/shell/NotificationBell";
@@ -21,12 +22,48 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user, loading } = useAuth();
   const liveRoom = /^\/live\/\d+/.test(pathname);
+  const scroller = useRef<HTMLDivElement>(null);
+
+  // The content area scrolls instead of the window, so start each new page at the top.
+  useLayoutEffect(() => {
+    if (!window.location.hash) scroller.current?.scrollTo({ top: 0 });
+  }, [pathname]);
+
+  // Scroll keys do nothing while focus is on <body> or in the header, so pass them to the content area.
+  useEffect(() => {
+    if (liveRoom) return;
+    const onKey = (event: KeyboardEvent) => {
+      const box = scroller.current;
+      const target = event.target as HTMLElement;
+      if (!box || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const inHeader = box.parentElement?.querySelector("header")?.contains(target);
+      if (target !== document.body && !inHeader) return;
+      if (target.closest("input, textarea, select, [contenteditable='true']")) return;
+      if (event.key === " " && target.closest("button, a, [role='switch'], [role='button']")) return;
+
+      const page = box.clientHeight * 0.85;
+      const next: Record<string, number> = {
+        ArrowDown: box.scrollTop + 48,
+        ArrowUp: box.scrollTop - 48,
+        PageDown: box.scrollTop + page,
+        PageUp: box.scrollTop - page,
+        " ": box.scrollTop + (event.shiftKey ? -page : page),
+        Home: 0,
+        End: box.scrollHeight,
+      };
+      if (!(event.key in next)) return;
+      event.preventDefault();
+      box.scrollTo({ top: next[event.key] });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [liveRoom]);
 
   if (liveRoom) return <>{children}</>;
 
   return (
-    <div className="min-h-screen bg-bg-base text-text-primary">
-      <header className="sticky top-0 z-40 border-b border-border-default bg-bg-surface">
+    <div className="flex h-dvh flex-col overflow-hidden bg-bg-base text-text-primary">
+      <header className="relative z-40 shrink-0 border-b border-border-default bg-bg-surface">
         <div className="container mx-auto flex items-center gap-4 px-4 py-3 sm:px-6">
           <Link href="/" className="flex shrink-0 items-center gap-3">
             {/* File names are the logo colour's target: `white` = for light backgrounds, `dark` = for dark ones. */}
@@ -98,27 +135,29 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
         </form>
       </header>
 
-      <div className="container mx-auto grid grid-cols-1 gap-6 px-4 py-6 pb-24 sm:px-6 lg:grid-cols-[88px_minmax(0,1fr)] lg:pb-6">
-        <nav className="hidden lg:flex lg:flex-col lg:gap-2">
-          {NAV.map((item) => {
-            const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex flex-col items-center gap-1 rounded-xl border px-2 py-3 text-[11px] font-medium ${
-                  active
-                    ? "border-brand-primary bg-brand-primary text-white"
-                    : "border-border-default bg-bg-surface text-text-secondary hover:border-brand-primary hover:text-brand-primary"
-                }`}
-              >
-                <LookIcon name={item.icon} tone={active ? "white" : "theme"} className="size-6" />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <main>{children}</main>
+      <div ref={scroller} className="community-scroller relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
+        <div className="container mx-auto grid grid-cols-1 gap-6 px-4 py-6 pb-24 sm:px-6 lg:grid-cols-[88px_minmax(0,1fr)] lg:pb-6">
+          <nav className="hidden lg:flex lg:flex-col lg:gap-2">
+            {NAV.map((item) => {
+              const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex flex-col items-center gap-1 rounded-xl border px-2 py-3 text-[11px] font-medium ${
+                    active
+                      ? "border-brand-primary bg-brand-primary text-white"
+                      : "border-border-default bg-bg-surface text-text-secondary hover:border-brand-primary hover:text-brand-primary"
+                  }`}
+                >
+                  <LookIcon name={item.icon} tone={active ? "white" : "theme"} className="size-6" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <main>{children}</main>
+        </div>
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border-default bg-bg-surface px-2 py-2 lg:hidden">

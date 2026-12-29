@@ -152,14 +152,14 @@ export function NotificationsMenu() {
         <Button
           variant="ghost"
           size="icon"
-          className="relative size-9"
+          className="relative size-9 max-md:size-10 max-md:rounded-full max-md:bg-muted/70"
           aria-label={
             unreadCount > 0
               ? `${unreadCount} unread notification${unreadCount === 1 ? "" : "s"}`
               : "Notifications"
           }
         >
-          <Bell className="size-4" />
+          <Bell className="size-4 max-md:size-5" />
           {unreadCount > 0 ? (
             <Badge
               className="absolute -right-1 -top-1 h-4 min-w-4 justify-center rounded-full bg-brand-primary px-1 text-[10px] font-bold text-white hover:bg-brand-primary"
@@ -172,7 +172,8 @@ export function NotificationsMenu() {
       <DropdownMenuContent
         align="end"
         sideOffset={6}
-        className="w-[min(100vw-1.5rem,22rem)] p-0"
+        collisionPadding={12}
+        className="w-[min(100vw-1.5rem,22rem)] p-0 max-md:w-[calc(100vw-1.5rem)] max-md:rounded-2xl"
       >
         <div className="flex items-center justify-between gap-2 px-3 py-2.5">
           <DropdownMenuLabel className="p-0 text-sm font-semibold">

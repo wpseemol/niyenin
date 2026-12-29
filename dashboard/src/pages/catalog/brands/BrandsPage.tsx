@@ -110,13 +110,13 @@ export function BrandsPage() {
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="flex flex-col gap-6 max-md:gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 max-md:flex-col max-md:items-stretch">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-semibold tracking-tight max-md:sr-only">
             {mine ? "My brands" : "Brands"}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground max-md:mt-0 max-md:px-1">
             {mine
               ? "Brands an admin linked to your store. You can customize their public pages."
               : "Shared product brands. Create them first, then assign on products."}
@@ -159,7 +159,7 @@ export function BrandsPage() {
         ) : null}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="mobile-stat-strip grid gap-3 sm:grid-cols-3">
         <Card className="border-border/80">
           <CardContent className="flex items-center gap-3 pt-5">
             <div className="flex size-10 items-center justify-center rounded-xl bg-brand-tint text-brand-deep">

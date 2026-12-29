@@ -146,19 +146,19 @@ function KpiCard({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "group flex w-full flex-col items-start gap-2.5 rounded-2xl border bg-card p-4 sm:flex-row sm:items-center sm:gap-3 text-left shadow-sm transition-[border-color,box-shadow] hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+        "group flex w-full flex-col items-start gap-2.5 rounded-2xl border bg-card p-4 max-md:h-full max-md:gap-2 max-md:p-3 sm:flex-row sm:items-center sm:gap-3 text-left shadow-sm transition-[border-color,box-shadow] hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
         active ? "border-brand-primary ring-1 ring-brand-primary/30" : "border-border/80",
       )}
     >
-      <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl", tone)}>
-        <Icon className="size-5" />
+      <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl max-md:size-8 max-md:rounded-lg", tone)}>
+        <Icon className="size-5 max-md:size-4" />
       </span>
       <span className="min-w-0">
         <span className="block text-xs leading-tight font-medium text-muted-foreground sm:truncate">{label}</span>
-        <span className="block text-2xl font-semibold tracking-tight tabular-nums">
+        <span className="block text-2xl font-semibold tracking-tight tabular-nums max-md:text-xl">
           {value === null ? <Skeleton className="mt-1 h-7 w-12" /> : value.toLocaleString("en-BD")}
         </span>
-        <span className="block text-[11px] leading-snug text-muted-foreground sm:truncate">{hint}</span>
+        <span className="block text-[11px] leading-snug text-muted-foreground max-md:hidden sm:truncate">{hint}</span>
       </span>
     </button>
   );
@@ -740,7 +740,7 @@ export function OrdersPage() {
   });
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5 max-md:gap-3">
       <PageHeader
         title="Orders"
         description="Track every storefront order — approve, pack, hand over to the courier and close it out."
@@ -756,7 +756,7 @@ export function OrdersPage() {
         }
       />
 
-      <Stagger className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <Stagger className="mobile-carousel grid grid-cols-2 gap-3 [--carousel-item:9.5rem] md:grid-cols-3 xl:grid-cols-5">
         {kpis.map((k, i) => (
           <StaggerItem key={k.key} className={cn(i === 0 && "col-span-2 md:col-span-1")}>
             <KpiCard
@@ -774,8 +774,8 @@ export function OrdersPage() {
 
       <FadeUp>
         <section className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
-          <div className="space-y-3 border-b border-border/70 bg-linear-to-r from-brand-tint/40 via-background to-background p-4">
-            <div className="-mx-1 overflow-x-auto px-1 pb-0.5">
+          <div className="space-y-3 border-b border-border/70 bg-linear-to-r from-brand-tint/40 via-background to-background p-4 max-md:p-3">
+            <div className="-mx-1 overflow-x-auto px-1 pb-0.5 max-md:scrollbar-none">
               <div role="tablist" aria-label="Filter by order status" className="inline-flex gap-1 rounded-xl border border-border bg-muted/40 p-1">
                 {STATUS_TABS.map((t) => {
                   const count = tabCount(data?.status_counts, t.key);
@@ -1026,8 +1026,8 @@ export function OrdersPage() {
               </div>
 
               {/* Mobile cards */}
-              <div className="md:hidden">
-                <div className="flex items-center gap-2 border-b border-border/70 px-4 py-2 text-xs text-muted-foreground">
+              <div className="bg-muted/40 md:hidden">
+                <div className="flex items-center gap-2 border-b border-border/70 bg-card px-4 py-2.5 text-xs text-muted-foreground">
                   <SelectCheckbox
                     checked={allSelected}
                     indeterminate={selectedOnPage.length > 0}
@@ -1036,12 +1036,12 @@ export function OrdersPage() {
                   />
                   Select all on this page
                 </div>
-                <ul className="divide-y divide-border/60">
+                <ul className="space-y-2.5 p-2.5">
                   {orders.map((order) => {
                     const placed = formatPlacedAt(order.placed_at);
                     const h = rowHandlers(order);
                     return (
-                      <li key={order.id} className={cn("space-y-3 px-4 py-3.5", selected.has(order.id) && "bg-brand-tint/40")}>
+                      <li key={order.id} className={cn("space-y-3 rounded-2xl border border-border/80 bg-card p-3.5 shadow-xs", selected.has(order.id) && "border-brand-primary/40 bg-brand-tint/40")}>
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex min-w-0 items-start gap-2.5">
                             <span className="pt-0.5">
@@ -1198,7 +1198,7 @@ export function OrderDetailPage() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
       <div>
-        <Button variant="ghost" size="sm" className="-ml-2 mb-2" onClick={() => navigate("/orders")}>
+        <Button variant="ghost" size="sm" className="-ml-2 mb-2 max-md:hidden" onClick={() => navigate("/orders")}>
           <ArrowLeft />
           Order Management
         </Button>

@@ -93,6 +93,14 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* The content under the header scrolls. Keeping the gutter on both sides
+   holds the page centred under the header and stops sideways shifts. */
+@media (width >= 40rem) {
+  .community-scroller {
+    scrollbar-gutter: stable both-edges;
+  }
+}
+
 .font-serif {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   font-weight: 600;

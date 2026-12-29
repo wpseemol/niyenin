@@ -1,6 +1,11 @@
 import { Fragment } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { ChevronLeft } from "lucide-react";
+import { UserAvatar } from "@/components/dashboard/nav-user";
 import { NotificationsMenu } from "@/components/dashboard/notifications-menu";
+import { mobileScreen, ROLE_HOME } from "@/lib/mobileNav";
+import { useChromeStore } from "@/store/chrome";
+import { useAuthStore } from "@/store/auth";
 import { ThemeToggle } from "@/components/dashboard/theme-toggle";
 import {
   Breadcrumb,
@@ -85,13 +90,53 @@ function crumbsFromPath(pathname: string): Crumb[] {
   return crumbs;
 }
 
+/** Phone app bar: back arrow on inner screens, brand mark on the main ones. */
+function MobileAppBarTitle() {
+  const { pathname, search } = useLocation();
+  const role = useAuthStore((state) => state.user?.role);
+  const pageBack = useChromeStore((state) => state.backTo);
+  const home = role ? ROLE_HOME[role] : "/";
+  const screen = mobileScreen(pathname, search, home);
+  const back = pageBack ?? screen.back;
+
+  return (
+    <div className="flex min-w-0 flex-1 items-center gap-2 md:hidden">
+      {back ? (
+        <Link
+          to={back}
+          aria-label="Back"
+          className="-ml-1.5 flex size-10 shrink-0 items-center justify-center rounded-full text-foreground active:bg-muted"
+        >
+          <ChevronLeft className="size-6" />
+        </Link>
+      ) : (
+        <Link
+          to={home}
+          aria-label="Niyenin home"
+          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-primary shadow-sm"
+        >
+          <img src="/logo/niyenin-white.png" alt="" className="size-5 object-contain" />
+        </Link>
+      )}
+      <div className="min-w-0 flex-1">
+        {pathname === home ? (
+          <p className="text-[11px] leading-tight font-medium text-muted-foreground">Niyenin dashboard</p>
+        ) : null}
+        <p className="truncate text-[17px] leading-tight font-semibold tracking-tight">{screen.title}</p>
+      </div>
+    </div>
+  );
+}
+
 export function SiteHeader() {
   const { pathname } = useLocation();
+  const user = useAuthStore((state) => state.user);
   const crumbs = crumbsFromPath(pathname);
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-border/80 bg-background/95 px-4 backdrop-blur supports-backdrop-filter:bg-background/80 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-      <div className="flex min-w-0 flex-1 items-center gap-2">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border/80 bg-background/95 px-4 backdrop-blur supports-backdrop-filter:bg-background/80 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 max-md:h-[calc(3.75rem+env(safe-area-inset-top))] max-md:border-border/50 max-md:px-3 max-md:pt-[env(safe-area-inset-top)]">
+      <MobileAppBarTitle />
+      <div className="flex min-w-0 flex-1 items-center gap-2 max-md:hidden">
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mr-1 hidden h-4 sm:block" />
         <Breadcrumb className="min-w-0">
@@ -127,8 +172,15 @@ export function SiteHeader() {
         </Breadcrumb>
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <ThemeToggle />
+        <div className="max-md:hidden">
+          <ThemeToggle />
+        </div>
         <NotificationsMenu />
+        {user && pathname !== "/profile" ? (
+          <Link to="/profile" aria-label="Profile" className="ml-1 rounded-full md:hidden">
+            <UserAvatar user={user} className="size-9 rounded-full" />
+          </Link>
+        ) : null}
       </div>
     </header>
   );

@@ -246,7 +246,7 @@ export function SellerApplicationsPage() {
                         />
                     </div>
                     <Select value={status} onValueChange={setStatus}>
-                        <SelectTrigger className="w-45">
+                        <SelectTrigger className="w-45 max-md:w-full">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -261,7 +261,7 @@ export function SellerApplicationsPage() {
             </FadeUp>
 
             <FadeUp>
-                <div className="overflow-hidden rounded-2xl border border-border/80">
+                <div className="mobile-stacked-table overflow-hidden rounded-2xl border border-border/80 max-md:bg-card">
                     <table className="w-full text-sm">
                         <thead className="bg-muted/40 text-left text-muted-foreground">
                             <tr>
@@ -314,7 +314,7 @@ export function SellerApplicationsPage() {
                                                 {row.user?.email}
                                             </div>
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td className="px-4 py-3" data-label="Docs">
                                             {row.docs_checklist
                                                 .identity_complete ? (
                                                 <span className="text-brand-primary">

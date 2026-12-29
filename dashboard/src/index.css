@@ -296,3 +296,264 @@
   height: 0;
   pointer-events: none;
 }
+
+/* Phone app shell (below md). Desktop layout is unchanged. */
+@media (width < 48rem) {
+  :root {
+    --mobile-nav-h: calc(4rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+    overflow-x: clip;
+  }
+
+  button,
+  a,
+  [role="button"],
+  [role="tab"] {
+    touch-action: manipulation;
+  }
+
+  /* 16px fields stop iOS Safari from zooming the page on focus. */
+  input[data-slot="input"],
+  textarea[data-slot="textarea"],
+  select,
+  .rich-text-editor {
+    font-size: 16px;
+  }
+
+  [data-slot="page-content"] .sticky.bottom-3 {
+    bottom: calc(var(--mobile-nav-h) + 0.5rem);
+  }
+
+  [data-slot="page-content"] .sticky.bottom-3 > .flex-wrap {
+    gap: 0.5rem;
+  }
+
+  [data-slot="page-content"] .sticky.bottom-3 > .flex-wrap > :first-child {
+    font-size: 0.75rem;
+  }
+
+  [data-slot="page-content"] .sticky.bottom-3 > .flex-wrap > :first-child:empty {
+    display: none;
+  }
+
+  [data-slot="page-content"] .sticky.bottom-3 > .flex-wrap > div:last-child {
+    flex: 1 1 100%;
+  }
+
+  [data-slot="page-content"] .sticky.bottom-3 [data-slot="button"] {
+    flex: 1 1 auto;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+  }
+
+  [data-slot="page-content"] [data-slot="card"].rounded-xl {
+    border-radius: 1rem;
+  }
+
+  /* Only cards that keep the default spacing get tightened. */
+  [data-slot="page-content"] [data-slot="card"].py-6 {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  [data-slot="page-content"] [data-slot="card"].gap-6 {
+    gap: 0.75rem;
+  }
+
+  [data-slot="page-content"] :is([data-slot="card-header"], [data-slot="card-content"], [data-slot="card-footer"]).px-6 {
+    padding-inline: 1rem;
+  }
+
+  /* Header actions: one row of buttons under the description. */
+  .mobile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .mobile-actions:empty {
+    display: none;
+  }
+
+  .mobile-actions > * {
+    flex-shrink: 0;
+  }
+
+  .mobile-actions > [data-slot="button"]:not([data-size^="icon"]) {
+    flex: 1 1 auto;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+  }
+
+  .mobile-actions > [data-slot="button"]:only-child {
+    flex: 0 1 auto;
+  }
+
+  /* Three small counters side by side instead of stacked cards. */
+  .mobile-stat-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .mobile-stat-strip > [data-slot="card"] {
+    padding-block: 0.75rem;
+    border-radius: 1rem;
+  }
+
+  .mobile-stat-strip > :not([data-slot="card"]),
+  .mobile-stat-strip [data-slot="card-content"] {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .mobile-stat-strip [data-slot="card-content"] {
+    padding-block: 0;
+  }
+
+  .mobile-stat-strip > :not([data-slot="card"]) > :first-child,
+  .mobile-stat-strip [data-slot="card-content"] > :first-child {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.5rem;
+  }
+
+  .mobile-stat-strip .text-xl {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+
+  /* Swipeable KPI row. */
+  .mobile-carousel {
+    display: flex;
+    gap: 0.625rem;
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.125rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0.75rem;
+    scrollbar-width: none;
+  }
+
+  .mobile-carousel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-carousel > * {
+    flex: 0 0 var(--carousel-item, 17rem);
+    max-width: 85vw;
+    scroll-snap-align: start;
+  }
+
+  .mobile-carousel > :only-child {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  /* Tables shown as stacked rows. */
+  .mobile-stacked-table table,
+  .mobile-stacked-table tbody {
+    display: block;
+  }
+
+  .mobile-stacked-table thead {
+    display: none;
+  }
+
+  .mobile-stacked-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.875rem;
+  }
+
+  .mobile-stacked-table tr:first-child {
+    border-top: 0;
+  }
+
+  .mobile-stacked-table td {
+    display: block;
+    padding: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-stacked-table td:nth-child(-n + 2),
+  .mobile-stacked-table td[colspan] {
+    flex-basis: 100%;
+  }
+
+  .mobile-stacked-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--muted-foreground);
+  }
+
+  /* Dialogs open as bottom sheets. */
+  [data-slot="dialog-content"] {
+    inset: auto 0 0 0;
+    translate: none;
+    width: 100%;
+    max-width: none;
+    max-height: 90dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-width: 1px 0 0;
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding: 1.75rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    --tw-enter-scale: 1;
+    --tw-exit-scale: 1;
+    --tw-enter-translate-y: 100%;
+    --tw-exit-translate-y: 100%;
+    --tw-duration: 260ms;
+  }
+
+  [data-slot="dialog-content"]::before {
+    content: "";
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    width: 2.5rem;
+    height: 0.25rem;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
+  }
+
+  [data-slot="dialog-header"] {
+    padding-right: 2.5rem;
+    text-align: left;
+  }
+
+  [data-slot="dialog-close"] {
+    display: flex;
+    top: 1rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--muted);
+  }
+
+  [data-slot="dialog-footer"] {
+    flex-direction: column-reverse;
+  }
+
+  [data-slot="dialog-footer"] > [data-slot="button"] {
+    height: 2.75rem;
+    border-radius: 0.75rem;
+  }
+
+  [data-slot="sheet-content"] {
+    overscroll-behavior: contain;
+  }
+}

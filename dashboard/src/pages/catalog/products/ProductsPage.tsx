@@ -302,7 +302,7 @@ export function ProductsPage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="mobile-stat-strip grid gap-3 sm:grid-cols-3">
         <Card className="border-border/80">
           <CardContent className="flex items-center gap-3 pt-5">
             <div className="flex size-10 items-center justify-center rounded-xl bg-brand-tint text-brand-deep">
@@ -411,7 +411,7 @@ export function ProductsPage() {
           {canSelect && products.length > 0 ? (
             <div
               className={cn(
-                "sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2",
+                "sticky top-0 z-10 max-md:top-[calc(4.25rem+env(safe-area-inset-top))] max-md:backdrop-blur-xl flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2",
                 selected.size > 0
                   ? "border-brand-primary/30 bg-brand-tint/80 backdrop-blur"
                   : "border-border/70 bg-muted/30",

@@ -272,7 +272,7 @@ export default function PostPage() {
             )}
           </article>
 
-          <section id="comments" aria-labelledby="comments-title" className={`${card} scroll-mt-24 p-5`}>
+          <section id="comments" aria-labelledby="comments-title" className={`${card} scroll-mt-6 p-5`}>
             <h2 id="comments-title" className="text-base font-semibold">
               Comments <span className="font-normal text-text-secondary">{post.comment_count}</span>
             </h2>

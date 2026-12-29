@@ -21,6 +21,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { signOutStaff, type StaffUser } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { AvatarPresetSvg, isAvatarPresetId } from "@/lib/avatarPresets";
 
 function initials(user: StaffUser) {
@@ -29,7 +30,7 @@ function initials(user: StaffUser) {
   return (first + last).toUpperCase() || user.role.slice(0, 2).toUpperCase();
 }
 
-function UserAvatar({ user, className }: { user: StaffUser; className?: string }) {
+export function UserAvatar({ user, className }: { user: StaffUser; className?: string }) {
   const sizeClass = className ?? "size-8";
 
   if (user.avatar?.path) {
@@ -37,7 +38,7 @@ function UserAvatar({ user, className }: { user: StaffUser; className?: string }
       <img
         src={user.avatar.path}
         alt={`${user.first_name} ${user.last_name}`.trim() || "Avatar"}
-        className={`shrink-0 rounded-lg object-cover ring-1 ring-border/60 ${sizeClass}`}
+        className={cn("shrink-0 rounded-lg object-cover ring-1 ring-border/60", sizeClass)}
       />
     );
   }
@@ -45,7 +46,7 @@ function UserAvatar({ user, className }: { user: StaffUser; className?: string }
   if (user.avatar_preset && isAvatarPresetId(user.avatar_preset)) {
     return (
       <span
-        className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-border/60 ${sizeClass}`}
+        className={cn("flex shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-border/60", sizeClass)}
       >
         <AvatarPresetSvg id={user.avatar_preset} className="size-full" />
       </span>
@@ -53,8 +54,8 @@ function UserAvatar({ user, className }: { user: StaffUser; className?: string }
   }
 
   return (
-    <Avatar className={`shrink-0 rounded-lg ring-1 ring-border/60 ${sizeClass}`}>
-      <AvatarFallback className="rounded-lg bg-brand-tint text-xs font-semibold text-brand-deep">
+    <Avatar className={cn("shrink-0 rounded-lg ring-1 ring-border/60", sizeClass)}>
+      <AvatarFallback className="rounded-[inherit] bg-brand-tint text-xs font-semibold text-brand-deep">
         {initials(user)}
       </AvatarFallback>
     </Avatar>

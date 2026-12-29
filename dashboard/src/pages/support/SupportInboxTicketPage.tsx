@@ -224,7 +224,7 @@ export default function SupportInboxTicketPage() {
     <div className="flex flex-col gap-4">
       <Link
         to="/support/inbox"
-        className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground max-md:hidden"
       >
         <ArrowLeft className="size-4" /> Support inbox
       </Link>

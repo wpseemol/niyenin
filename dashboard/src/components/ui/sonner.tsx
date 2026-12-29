@@ -16,6 +16,7 @@ export function Toaster(props: ToasterProps) {
       theme={resolvedTheme === "light" ? "light" : "dark"}
       position="top-right"
       offset={{ top: 72, right: 16 }}
+      mobileOffset={{ top: "calc(4.5rem + env(safe-area-inset-top))", left: 12, right: 12 }}
       duration={4000}
       closeButton
       icons={{

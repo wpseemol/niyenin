@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { orderSocialLinks } from "@/lib/socialLinks";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { LayoutDashboard, Users } from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
 import { selectAuthHydrated, selectAuthUser } from "@/store/authSlice";
@@ -63,6 +64,53 @@ const customerCareLinks: FallbackLink[] = [
     { key: "supportChat", href: SUPPORT_CHAT_HREF },
     { key: "community", href: siteConfig.communityUrl, external: true },
 ];
+
+/** Account, sign-in and buying pages get the short footer; public pages get the full one. */
+const COMPACT_FOOTER_PREFIXES = ["/account", "/wishlist", "/cart", "/checkout", "/login", "/register", "/auth", "/offline"];
+
+function isCompactFooterPath(pathname: string): boolean {
+    return COMPACT_FOOTER_PREFIXES.some(
+        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    );
+}
+
+/** Company and policy pages: always linked from public pages so search engines find them. */
+const companyLinks: FallbackLink[] = [
+    { key: "about", href: "/about" },
+    { key: "contact", href: "/contact" },
+    { key: "faq", href: "/faq" },
+    { key: "terms", href: "/terms" },
+    { key: "privacy", href: "/privacy-policy" },
+];
+
+const compactLinks: FallbackLink[] = [
+    { key: "terms", href: "/terms" },
+    { key: "privacy", href: "/privacy-policy" },
+    { key: "contact", href: "/contact" },
+];
+
+/** Room under the footer for the scroll-to-top button and, below `lg`, the mobile tab bar. */
+const FOOTER_BOTTOM_SPACE =
+    "pb-[calc(8.5rem+env(safe-area-inset-bottom))] lg:pb-20 2xl:pb-14";
+
+function CompanyNav({ links, label }: { links: FooterLink[]; label: string }) {
+    return (
+        <nav aria-label={label}>
+            <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-x-5 gap-y-2 p-0 lg:justify-start">
+                {links.map((link) => (
+                    <li key={link.href}>
+                        <Link
+                            href={link.href}
+                            className="text-sm text-text-secondary transition-colors hover:text-brand-primary"
+                        >
+                            {link.label}
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    );
+}
 
 function isFaqHref(href: string): boolean {
     const path = resolveStorefrontHref(href).href.split(/[?#]/)[0];
@@ -202,6 +250,7 @@ const weeklySelectedProducts = [
 
 export default function Footer() {
     const currentYear = 2026;
+    const compact = isCompactFooterPath(usePathname());
     const chrome = useAppSelector(selectSiteChrome);
     const authUser = useAppSelector(selectAuthUser);
     const authHydrated = useAppSelector(selectAuthHydrated);
@@ -236,8 +285,29 @@ export default function Footer() {
     );
     const dashboardHref = resolveStorefrontHref("dashboard").href;
 
+    const copyright = (
+        <p className="m-0 text-center text-xs leading-relaxed text-text-secondary sm:text-[13px] lg:text-left">
+            {format(footer.copyright, { year: currentYear })}{" "}
+            <strong className="font-semibold text-[#00B207]">{chrome.siteName}</strong>
+            . {footer.rights}
+        </p>
+    );
+
+    if (compact) {
+        return (
+            <footer
+                className={`w-full overflow-x-hidden border-t border-border-default bg-bg-surface pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 transition-colors duration-200 lg:pb-6`}
+            >
+                <div className="container mx-auto flex flex-col items-center gap-3 px-4 sm:px-6 lg:flex-row lg:justify-between lg:pr-20 2xl:pr-6">
+                    {copyright}
+                    <CompanyNav links={localizeLinks(compactLinks, footer.links)} label={footer.company} />
+                </div>
+            </footer>
+        );
+    }
+
     return (
-        <footer className="w-full overflow-x-hidden bg-bg-surface border-t border-border-default pt-12 pb-6 transition-colors duration-200">
+        <footer className={`w-full overflow-x-hidden bg-bg-surface border-t border-border-default pt-12 ${FOOTER_BOTTOM_SPACE} transition-colors duration-200`}>
             <div className="container mx-auto px-4 sm:px-6">
                 {/* ================= Top Section: Brand + Find + Care + Weekly ================= */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12">
@@ -392,35 +462,17 @@ export default function Footer() {
                     </div>
                 </div>
 
+                {/* ================= Company & policy pages ================= */}
+                <div className="flex flex-col items-center gap-3 border-t border-border-default/60 py-5 lg:flex-row lg:gap-6">
+                    <h3 className="text-[13px] font-bold uppercase tracking-wider text-[#00B207]">
+                        {footer.company}
+                    </h3>
+                    <CompanyNav links={localizeLinks(companyLinks, footer.links)} label={footer.company} />
+                </div>
+
                 {/* ================= Bottom Copyright & Icons Bar ================= */}
-                <div className="flex w-full min-w-0 flex-col items-stretch gap-4 border-t border-border-default/60 py-5 sm:gap-5 sm:py-6 lg:flex-row lg:items-center lg:justify-between">
-                    {/* Copyright */}
-                    <div className="flex min-w-0 flex-col items-center gap-1 text-center text-xs leading-relaxed text-text-secondary sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-2 sm:text-[13px] lg:items-start lg:justify-start lg:text-left">
-                        <span>
-                            {format(footer.copyright, { year: currentYear })}{" "}
-                            <strong className="font-semibold text-[#00B207]">
-                                {chrome.siteName}
-                            </strong>
-                            . {footer.rights}
-                        </span>
-                        <span className="inline-flex items-center gap-2">
-                            <Link href="/privacy-policy" className="hover:text-brand-primary">
-                                {footer.links.privacy}
-                            </Link>
-                            <span className="text-border-default" aria-hidden="true">
-                                |
-                            </span>
-                            <Link href="/terms" className="hover:text-brand-primary">
-                                {footer.links.terms}
-                            </Link>
-                            <span className="text-border-default" aria-hidden="true">
-                                |
-                            </span>
-                            <Link href="/faq" className="hover:text-brand-primary">
-                                {footer.links.faq}
-                            </Link>
-                        </span>
-                    </div>
+                <div className="flex w-full min-w-0 flex-col items-stretch gap-4 border-t border-border-default/60 pt-5 sm:gap-5 sm:pt-6 lg:flex-row lg:items-center lg:justify-between">
+                    {copyright}
 
                     {/* Social + dashboard CTA + payments — single rows on mobile */}
                     <div className="flex w-full min-w-0 flex-col items-center gap-3 sm:gap-3.5 lg:w-auto lg:flex-row lg:gap-5">

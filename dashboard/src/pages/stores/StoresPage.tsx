@@ -161,7 +161,7 @@ export function StoresPage() {
             />
 
             {/* Stats */}
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="mobile-stat-strip grid gap-3 sm:grid-cols-3">
                 <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card px-4 py-4 shadow-sm">
                     <span className="flex size-10 items-center justify-center rounded-xl bg-brand-tint text-brand-deep">
                         <Store className="size-4" />

@@ -332,7 +332,12 @@ export default function StoreChatsPage() {
     const active = chats?.find((c) => c.id === activeId) ?? null;
 
     return (
-        <div className="flex flex-col gap-5">
+        <div
+            className={cn(
+                "flex flex-col gap-5",
+                activeId && "max-md:[&>[data-slot=page-header]]:hidden",
+            )}
+        >
             <PageHeader
                 title="Customer chats"
                 description={
@@ -420,7 +425,7 @@ export default function StoreChatsPage() {
                             {error}
                         </p>
                     ) : chats && chats.length > 0 ? (
-                        <ul className="m-0 flex max-h-[70vh] list-none flex-col overflow-y-auto p-0">
+                        <ul className="m-0 flex max-h-[70vh] list-none flex-col overflow-y-auto p-0 max-md:max-h-none">
                             {chats.map((chat) => (
                                 <li key={chat.id}>
                                     <button

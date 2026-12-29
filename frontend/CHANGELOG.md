@@ -3,6 +3,13 @@
 Every change made to this app is recorded here, newest first.
 Format: date heading, then one bullet per change with the files touched.
 
+## 2026-12-29
+
+### Footer: compact on private pages, company links on public ones
+
+- `src/components/home/Footer.tsx`: account, wishlist, cart, checkout, login, register and offline pages show a compact footer (copyright, Terms, Privacy, Contact). Public pages keep the full footer and gain a Company row linking About, Contact, FAQ, Terms and Privacy for search engines. Extra space at the bottom keeps the footer clear of the mobile tab bar and the scroll-to-top button.
+- `src/i18n/dictionaries/en.ts`, `bn.ts`: `footer.company`, `footer.links.about`, `footer.links.contact`.
+
 ## 2026-12-28
 
 ### Product page: community photos, videos and live badge

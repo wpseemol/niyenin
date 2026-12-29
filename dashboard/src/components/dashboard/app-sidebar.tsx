@@ -43,6 +43,8 @@ import {
   SidebarMenuSubItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { ROLE_HOME } from "@/lib/mobileNav";
+import { useChromeStore } from "@/store/chrome";
 import { useStoreChatSocket } from "@/hooks/use-store-chat-socket";
 import { apiFetch, type StaffRole } from "@/lib/api";
 import type { ChatEvent } from "@/lib/storeChat";
@@ -61,13 +63,6 @@ import {
 } from "@/lib/rbac";
 import { useAuthStore } from "@/store/auth";
 import { cn } from "@/lib/utils";
-
-const ROLE_HOME: Record<StaffRole, string> = {
-  super_admin: "/",
-  admin: "/",
-  moderator: "/moderator",
-  vendor: "/vendor",
-};
 
 type NavItem = {
   to: string;
@@ -282,6 +277,23 @@ function isActivePath(pathname: string, search: string, to: string, end?: boolea
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 
+/** Same role-filtered links, flattened for the phone "More" sheet. */
+export function mobileNavGroups(role: StaffRole) {
+  return [
+    { label: "Workspace", links: filterLinks(workspaceLinks, role) },
+    { label: "Catalog", links: filterLinks(catalogLinks, role) },
+    { label: "Marketing", links: [...filterLinks(marketingLinks, role), ...filterLinks(vendorShortcuts, role)] },
+    { label: "Content", links: filterLinks(contentLinks, role) },
+    { label: "Support", links: filterLinks(supportLinks, role) },
+    { label: "System", links: filterLinks(systemLinks, role) },
+    { label: "Roles", links: filterLinks(roleLinks, role) },
+  ].filter((group) => group.links.length > 0);
+}
+
+export function isMobileNavActive(pathname: string, search: string, to: string) {
+  return isActivePath(pathname, search, to, to === "/");
+}
+
 function NavGroup({
   label,
   children,
@@ -397,6 +409,10 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const role = user?.role;
   const supportUnread = useSupportUnread(role);
   const chatUnread = useStoreChatPresence(role);
+  const setUnread = useChromeStore((state) => state.setUnread);
+  useEffect(() => {
+    setUnread({ supportUnread, chatUnread });
+  }, [setUnread, supportUnread, chatUnread]);
 
   const workspace = filterLinks(workspaceLinks, role);
   const catalog = filterLinks(catalogLinks, role);

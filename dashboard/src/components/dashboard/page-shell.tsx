@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { FadeIn } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useChromeStore } from "@/store/chrome";
 
 /**
  * Flat list/analytics header — title + muted subtitle + right actions.
@@ -21,25 +22,26 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <FadeIn>
+    <FadeIn data-slot="page-header">
       <div
         className={cn(
-          "flex flex-wrap items-end justify-between gap-4 border-b border-border/60 pb-4",
+          "flex flex-wrap items-end justify-between gap-4 border-b border-border/60 pb-4 max-md:flex-col max-md:flex-nowrap max-md:items-stretch max-md:gap-3 max-md:border-0 max-md:pb-0",
           className,
         )}
       >
         <div className="min-w-0 max-w-2xl">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+          {/* Phones show the title in the app bar. */}
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground max-md:sr-only">
             {title}
           </h1>
           {description ? (
-            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground max-md:mt-0 max-md:px-1 max-md:text-[13px] max-md:leading-snug">
               {description}
             </p>
           ) : null}
         </div>
         {actions ? (
-          <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+          <div className="mobile-actions flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
         ) : null}
       </div>
     </FadeIn>
@@ -105,7 +107,7 @@ export function SegmentedControl({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex rounded-lg border border-border bg-muted/40 p-0.5",
+        "inline-flex rounded-lg border border-border bg-muted/40 p-0.5 max-md:flex-1 max-md:rounded-xl",
         className,
       )}
     >
@@ -133,7 +135,7 @@ export function SegmentedControlItem({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+        "rounded-md px-3 py-1.5 text-xs font-medium transition-colors max-md:flex-1 max-md:rounded-lg max-md:py-2",
         active
           ? "bg-background text-foreground shadow-sm"
           : "text-muted-foreground hover:text-foreground",
@@ -163,18 +165,18 @@ export function PageHero({
     <FadeIn>
       <section
         className={cn(
-          "overflow-hidden rounded-2xl border border-black/5 bg-[#14361c] px-5 py-6 text-white shadow-sm sm:px-7 sm:py-8",
+          "overflow-hidden rounded-2xl border border-black/5 bg-[#14361c] px-5 py-6 text-white shadow-sm max-md:rounded-3xl sm:px-7 sm:py-8",
           className,
         )}
       >
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-5 max-md:gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 max-w-xl">
             {eyebrow ? (
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
                 {eyebrow}
               </p>
             ) : null}
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight max-md:mt-1 max-md:text-xl sm:text-3xl">
               {title}
             </h1>
             {description ? (
@@ -215,7 +217,7 @@ export function FormSection({
       >
         <div
           className={cn(
-            "flex items-start gap-3 border-b px-5 py-4",
+            "flex items-start gap-3 border-b px-5 py-4 max-md:px-4 max-md:py-3",
             tone === "danger"
               ? "border-destructive/20 bg-linear-to-r from-destructive/10 via-background to-background"
               : "border-border/70 bg-linear-to-r from-brand-tint/50 via-background to-background",
@@ -234,7 +236,7 @@ export function FormSection({
             <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
           </div>
         </div>
-        <div className="space-y-4 p-5">{children}</div>
+        <div className="space-y-4 p-5 max-md:p-4">{children}</div>
       </section>
     </FadeIn>
   );
@@ -253,17 +255,23 @@ export function FormPageHeader({
   subtitle?: string;
   badge?: ReactNode;
 }) {
+  const setBackTo = useChromeStore((state) => state.setBackTo);
+  useEffect(() => {
+    setBackTo(backTo);
+    return () => setBackTo(null);
+  }, [backTo, setBackTo]);
+
   return (
     <FadeIn>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Button asChild variant="ghost" size="sm" className="-ml-2 mb-2">
+          <Button asChild variant="ghost" size="sm" className="-ml-2 mb-2 max-md:hidden">
             <Link to={backTo}>
               <ArrowLeft />
               {backLabel}
             </Link>
           </Button>
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight max-md:text-xl">{title}</h1>
           {subtitle ? (
             <p className="mt-1 max-w-xl text-sm text-muted-foreground">
               {subtitle}

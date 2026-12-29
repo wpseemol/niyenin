@@ -3,6 +3,16 @@
 Every change made to this app is recorded here, newest first.
 Format: date heading, then one bullet per change with the files touched.
 
+## 2026-12-29
+
+### App-style mobile dashboard
+
+- `src/components/dashboard/mobile-nav.tsx`, `src/layouts/DashboardLayout.tsx`: below `md`, a fixed bottom tab bar (Home, Orders, Products, Chats, More) with unread badges. **More** opens a bottom sheet with every role-allowed section as icon tiles, the account card, dark mode and log out. Screens open scrolled to the top.
+- `src/components/dashboard/site-header.tsx`, `src/lib/mobileNav.ts`, `src/store/chrome.ts`: phone app bar with the brand mark on main screens, a back arrow on inner screens (`FormPageHeader` publishes its `backTo`), notifications and a profile avatar. `app-sidebar.tsx` shares its filtered links and unread counts; `nav-user.tsx` exports `UserAvatar`; `notifications-menu.tsx` gets a round button and a full-width panel.
+- `src/components/dashboard/page-shell.tsx` and the brand / category / product / store form shells: phones drop the duplicate list title and back buttons (the app bar covers them) and use tighter form sections.
+- `src/index.css`: phone-only styles for counters in one row (`mobile-stat-strip`), swipeable KPI rows (`mobile-carousel`), stacked tables (`mobile-stacked-table`), bottom-sheet dialogs, 16px inputs and save bars that sit above the tab bar.
+- `HomePage`, `OrdersPage`, `RolePage`, `ProductsPage`, `CategoriesPage`, `BrandsPage`, `StoresPage`, `UsersPage`, `NotificationsPage`, `StoreChatsPage`, `SupportInboxPage`, the support ticket pages, `SellerApplicationsPage` and `SiteSettingsLayout`: compact phone layouts (KPI carousels, order cards, recent-order list, swipeable settings chips). `src/components/ui/sonner.tsx` and `index.html` respect phone safe areas.
+
 ## 2026-12-26
 
 ### Tailwind v4 canonical classes
