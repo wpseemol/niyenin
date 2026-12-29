@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +9,8 @@ import { STOREFRONT_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { loginSchema, type LoginValues } from "@/lib/validators/community";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { SocialAuthButtons } from "@/components/auth/SocialAuthButtons";
+import { useSocialLogin } from "@/hooks/useSocialLogin";
 import { LookIcon, type LookIconName } from "@/components/ui/look-icon";
 import { btnPrimary, inputClass } from "@/lib/ui";
 import {
@@ -62,6 +64,11 @@ export default function LoginPage() {
     defaultValues: { email: "", password: "", totp_code: "" },
   });
   const busy = form.formState.isSubmitting;
+  const finishSocial = useCallback(async () => {
+    await refresh();
+  }, [refresh]);
+  const social = useSocialLogin(finishSocial);
+  const locked = busy || social.loadingProvider !== null;
 
   // Covers this form, and someone who signs in on the shop and comes back to this tab.
   useEffect(() => {
@@ -124,8 +131,27 @@ export default function LoginPage() {
           Use your Niyenin account. Shoppers are signed in on the shop at the same time.
         </p>
 
+        {social.hasAny ? (
+          <div className="mt-6">
+            <SocialAuthButtons
+              enabled={social.enabled}
+              onSelect={(provider) => {
+                setError(null);
+                social.start(provider);
+              }}
+              loadingProvider={social.loadingProvider}
+              disabled={locked}
+            />
+            <div className="my-5 flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-border-default" />
+              <span className="text-xs font-medium uppercase tracking-wide text-text-secondary">Or</span>
+              <span className="h-px flex-1 bg-border-default" />
+            </div>
+          </div>
+        ) : null}
+
         <Form {...form}>
-          <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
+          <form method="post" onSubmit={form.handleSubmit(onSubmit)} className={cn("space-y-4", social.hasAny ? "" : "mt-6")} noValidate>
             <FormField
               control={form.control}
               name="email"
@@ -188,12 +214,12 @@ export default function LoginPage() {
                 )}
               />
             )}
-            {error && (
+            {(error || social.error) && (
               <p role="alert" className="rounded border border-error/20 bg-error/5 px-3 py-2 text-sm text-error">
-                {error}
+                {error ?? social.error}
               </p>
             )}
-            <button type="submit" disabled={busy} className={`${btnPrimary} w-full py-3`}>
+            <button type="submit" disabled={locked} className={`${btnPrimary} w-full py-3`}>
               {busy ? "Signing in…" : "Enter the lookbook"}
             </button>
           </form>
@@ -206,13 +232,7 @@ export default function LoginPage() {
               Create an account on the shop
             </a>
           </p>
-          <p>
-            Joined with Google?{" "}
-            <a href={`${STOREFRONT_URL}/login`} className="font-semibold text-brand-primary hover:underline">
-              Sign in on the shop
-            </a>{" "}
-            and you are in here too.
-          </p>
+          <p>Stores and staff use email and password.</p>
         </div>
       </section>
     </div>

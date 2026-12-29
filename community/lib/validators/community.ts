@@ -13,6 +13,39 @@ export const loginSchema = z.object({
   totp_code: safe(z.string().trim().max(16)).optional(),
 });
 
+const optionalName = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  safe(z.string().trim().min(1).max(100)).optional(),
+);
+
+/** Tokens come from the provider SDKs. Length checks only — they are not typed text. */
+export const socialLoginSchema = z.discriminatedUnion("provider", [
+  z.object({
+    provider: z.literal("google"),
+    accessToken: z.string().trim().min(20).max(8192),
+  }),
+  z.object({
+    provider: z.literal("facebook"),
+    accessToken: z
+      .string()
+      .trim()
+      .min(20)
+      .max(4096)
+      .regex(/^[A-Za-z0-9_.|-]+$/, "Invalid Facebook token format"),
+  }),
+  z.object({
+    provider: z.literal("apple"),
+    idToken: z
+      .string()
+      .trim()
+      .min(20)
+      .max(8192)
+      .regex(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/, "Invalid Apple token format"),
+    firstName: optionalName,
+    lastName: optionalName,
+  }),
+]);
+
 export const createPostSchema = z.object({
   body: safe(z.string().trim().max(2000, "Keep it under 2000 characters")),
   product_id: z.string().trim().optional(),

@@ -22,7 +22,16 @@ function rewriteSetCookie(value: string) {
 async function proxy(request: NextRequest, context: RouteContext) {
   const { path } = await context.params;
   // Login, refresh and logout go through /api/session/*, which keeps the tokens out of the response.
-  if (!isAllowedPath(path) || path.slice(0, 3).join("/").toLowerCase() === "v1/community/auth") {
+  const joined = path.join("/").toLowerCase();
+  const issuesTokens =
+    path.slice(0, 3).join("/").toLowerCase() === "v1/community/auth" ||
+    joined === "auth/login" ||
+    joined === "auth/register" ||
+    joined === "auth/refresh" ||
+    joined === "auth/google" ||
+    joined === "auth/facebook" ||
+    joined === "auth/apple";
+  if (!isAllowedPath(path) || issuesTokens) {
     return NextResponse.json({ message: "Not found" }, { status: 404 });
   }
 

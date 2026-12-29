@@ -182,12 +182,14 @@ Shopper Google login uses the GIS token popup (`useGoogleIdToken`). Google check
 
 1. Open [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials).
 2. Open the **OAuth 2.0 Client ID** that matches `NEXT_PUBLIC_GOOGLE_CLIENT_ID` / dashboard Social login.
-3. Under **Authorized JavaScript origins**, add every storefront origin shoppers use (no path, no trailing slash):
+3. Under **Authorized JavaScript origins**, add every storefront origin shoppers use, and the lookbook origin (the lookbook login uses the same Google button). No path, no trailing slash:
 
    ```text
    https://www.niyenin.com
    https://niyenin.com
+   https://community.niyenin.com
    http://localhost:3000
+   http://localhost:3001
    ```
 
    Also add any Vercel preview / alternate host you still use for login tests (e.g. `https://niyenin-frontend.vercel.app`).

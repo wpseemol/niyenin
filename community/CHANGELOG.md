@@ -5,6 +5,16 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Social sign-in on the lookbook login
+
+- `app/login/page.tsx`: Continue with Google, and with Facebook or Apple when those providers are on. Email and password stay below an Or divider. The old note that sent Google users to the shop is gone.
+- `components/auth/SocialAuthButtons.tsx`, `hooks/useSocialLogin.ts`, `hooks/useGoogleIdToken.ts`, `hooks/useFacebookLogin.ts`, `hooks/useAppleLogin.ts`: same provider popups as the storefront. Which buttons show comes from `GET /api/backend/auth/social-providers`.
+- `app/api/session/social/route.ts`: exchanges the provider token with `/api/auth/google`, `/facebook`, or `/apple` and starts the shared shopper session. Tokens are not returned to the browser.
+- `lib/validators/community.ts`: Zod check for the social session body. Apple names go through the safe-input check.
+- `app/api/backend/[...path]/route.ts`: blocks auth routes that return tokens, so a browser call cannot read them.
+- `lib/authErrors.ts`, `lib/loadScript.ts`: sign-in error copy and one-time SDK script loading.
+- `AGENTS.md`: social login goes through `/api/session/social`, and the lookbook origin must be a Google Authorized JavaScript origin.
+
 ### Scroll only the content area
 
 - `components/shell/CommunityShell.tsx`: the header stays put and only the area below it scrolls, so the scrollbar no longer covers or shifts the navbar. New pages start at the top and scroll keys work from the page or header.
