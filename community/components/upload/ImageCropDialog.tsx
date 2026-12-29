@@ -9,7 +9,11 @@ import {
     type CSSProperties,
 } from "react";
 import { createPortal } from "react-dom";
-import { prepareImage, type CropArea } from "@/lib/prepareImage";
+import {
+    estimatePreparedSize,
+    prepareImage,
+    type CropArea,
+} from "@/lib/prepareImage";
 import { btnOutline, btnPrimary } from "@/lib/ui";
 
 type AspectChoice = { id: string; label: string; ratio: number | null };
@@ -37,6 +41,12 @@ const RANGE =
 function fillStyle(value: number, min: number, max: number) {
     const fill = ((value - min) / (max - min)) * 100;
     return { "--fill": `${fill}%` } as CSSProperties;
+}
+
+function formatBytes(bytes: number) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function ShapeMark({ ratio }: { ratio: number | null }) {
@@ -98,6 +108,7 @@ export function ImageCropDialog({
     const [dragging, setDragging] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [stage, setStage] = useState({ width: 0, height: 0 });
+    const [sizes, setSizes] = useState<Record<string, number>>({});
     const mounted = useSyncExternalStore(
         () => () => {},
         () => true,
@@ -206,6 +217,51 @@ export function ImageCropDialog({
     }, [frame.height, frame.width, natural.width]);
 
     const placed = natural.width && frame.width ? clamp(offset) : offset;
+
+    useEffect(() => {
+        if (!natural.width || !frame.width || dragging) return;
+        const crop = {
+            x: Math.max(0, -placed.x / scale),
+            y: Math.max(0, -placed.y / scale),
+            width: Math.min(natural.width, frame.width / scale),
+            height: Math.min(natural.height, frame.height / scale),
+        };
+        let cancelled = false;
+        const timer = window.setTimeout(() => {
+            void Promise.all(
+                QUALITY.map(async (item) => {
+                    try {
+                        const bytes = await estimatePreparedSize(file, crop, {
+                            maxEdge,
+                            quality: item.value,
+                            minEdge,
+                        });
+                        return [item.id, bytes] as const;
+                    } catch {
+                        return [item.id, 0] as const;
+                    }
+                }),
+            ).then((entries) => {
+                if (!cancelled) setSizes(Object.fromEntries(entries));
+            });
+        }, 160);
+        return () => {
+            cancelled = true;
+            window.clearTimeout(timer);
+        };
+    }, [
+        dragging,
+        file,
+        frame.height,
+        frame.width,
+        maxEdge,
+        minEdge,
+        natural.height,
+        natural.width,
+        placed.x,
+        placed.y,
+        scale,
+    ]);
     const cropWidth =
         natural.width && frame.width
             ? Math.round(Math.min(natural.width, frame.width / scale))
@@ -245,6 +301,16 @@ export function ImageCropDialog({
             setBusy(false);
         }
     }
+
+    const selectedQuality = QUALITY.find((item) => item.value === quality);
+    const selectedSize = selectedQuality ? sizes[selectedQuality.id] ?? 0 : 0;
+    const sizeNote = !selectedSize
+        ? "The upload size changes with quality."
+        : selectedSize < file.size - 1024
+          ? `${formatBytes(file.size - selectedSize)} smaller than the original ${formatBytes(file.size)}.`
+          : selectedSize > file.size + 1024
+            ? `${formatBytes(selectedSize - file.size)} larger than the original ${formatBytes(file.size)}.`
+            : `About the same as the original ${formatBytes(file.size)}.`;
 
     if (!mounted) return null;
 
@@ -472,12 +538,20 @@ export function ImageCropDialog({
                                 </button>
                             </div>
 
-                            <p className="mt-3 text-[12px] font-medium text-text-primary">
-                                Quality
-                            </p>
+                            <div className="mt-3 flex items-baseline justify-between gap-2">
+                                <p className="text-[12px] font-medium text-text-primary">
+                                    Quality
+                                </p>
+                                <p className="tabular-nums text-[12px] text-text-secondary">
+                                    {selectedSize
+                                        ? formatBytes(selectedSize)
+                                        : "Checking size…"}
+                                </p>
+                            </div>
                             <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-lg bg-bg-subtle p-1">
                                 {QUALITY.map((item) => {
                                     const selected = quality === item.value;
+                                    const bytes = sizes[item.id];
                                     return (
                                         <button
                                             key={item.id}
@@ -491,11 +565,21 @@ export function ImageCropDialog({
                                                     : "text-text-secondary hover:text-text-primary"
                                             }`}
                                         >
-                                            {item.label}
+                                            <span className="block">
+                                                {item.label}
+                                            </span>
+                                            <span className="mt-0.5 block text-[10px] font-normal tabular-nums text-text-secondary">
+                                                {bytes
+                                                    ? formatBytes(bytes)
+                                                    : "—"}
+                                            </span>
                                         </button>
                                     );
                                 })}
                             </div>
+                            <p className="mt-1.5 text-[11px] leading-4 text-text-secondary">
+                                {sizeNote}
+                            </p>
                         </div>
 
                         {error && (

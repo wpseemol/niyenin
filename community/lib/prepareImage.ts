@@ -30,11 +30,11 @@ function canvasBlob(canvas: HTMLCanvasElement, type: string, quality: number): P
  * Crop, shrink the longest edge, and re-encode before upload.
  * WebP keeps the photo sharp at a smaller size. The server still resizes again.
  */
-export async function prepareImage(
+async function encodeCrop(
   file: File,
   crop: CropArea,
-  options: { maxEdge: number; quality: number; maxBytes: number; minEdge: number },
-): Promise<File> {
+  options: { maxEdge: number; quality: number; minEdge: number },
+): Promise<Blob> {
   const image = await loadImage(file);
   const sourceWidth = Math.max(1, Math.round(crop.width));
   const sourceHeight = Math.max(1, Math.round(crop.height));
@@ -58,6 +58,25 @@ export async function prepareImage(
   const webp = await canvasBlob(canvas, "image/webp", quality);
   const blob = webp && webp.size > 0 ? webp : await canvasBlob(canvas, "image/jpeg", quality);
   if (!blob) throw new Error("Could not prepare the image");
+  return blob;
+}
+
+/** Byte size of the photo that Use photo would upload at this quality. */
+export async function estimatePreparedSize(
+  file: File,
+  crop: CropArea,
+  options: { maxEdge: number; quality: number; minEdge: number },
+): Promise<number> {
+  const blob = await encodeCrop(file, crop, options);
+  return blob.size;
+}
+
+export async function prepareImage(
+  file: File,
+  crop: CropArea,
+  options: { maxEdge: number; quality: number; maxBytes: number; minEdge: number },
+): Promise<File> {
+  const blob = await encodeCrop(file, crop, options);
   if (blob.size > options.maxBytes) {
     throw new Error(`Prepared photo is still over ${options.maxBytes / (1024 * 1024)} MB. Lower the quality and try again.`);
   }
