@@ -5,6 +5,10 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Account page layout
+
+- `app/account/page.tsx`: the profile editor uses a photo header, separate cards for personal details and contact links, taller fields, and a save bar.
+
 ### Same lookbook badge for every account
 
 - `app/account/page.tsx`, `app/people/[slug]/page.tsx`, `app/posts/[slug]/page.tsx`, `components/lookbook/PostCard.tsx`, `components/lookbook/LookbookHome.tsx`, `lib/types.ts`: account, posts, and public pages no longer say Staff, Vendor, Store, or Member. Each person is Verified or Not verified.

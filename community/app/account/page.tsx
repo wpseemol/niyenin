@@ -16,7 +16,7 @@ import { profileSchema, type ProfileValues } from "@/lib/validators/community";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { AuthorAvatar, AuthorName } from "@/components/ui/author";
 import { STOREFRONT_URL } from "@/lib/site";
-import { btnOutline, btnPrimary, card, inputClass } from "@/lib/ui";
+import { btnOutline, btnPrimary, inputClass } from "@/lib/ui";
 import {
   Form,
   FormControl,
@@ -26,6 +26,9 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+
+const panel = "rounded-2xl border border-border-default bg-bg-surface";
+const fieldClass = `${inputClass} h-11 rounded-lg bg-bg-subtle px-3.5`;
 
 function profileValues(user: SessionUser): ProfileValues {
   return {
@@ -68,10 +71,10 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 pb-20 lg:pb-0">
-      <header className="border-b border-border-default pb-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-secondary">Account</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+    <div className="mx-auto max-w-4xl space-y-5 pb-20 lg:pb-0">
+      <header>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-primary">Account</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
           {user.is_new ? "Set up your page" : "Your profile"}
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-6 text-text-secondary">
@@ -83,50 +86,50 @@ export default function AccountPage() {
 
       <Profile key={user.id} user={user} />
 
-      <section className={`${card} p-5 sm:p-6`}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold">Verified badge</h2>
-            <p className="mt-1 max-w-xl text-sm leading-6 text-text-secondary">
-              {user.author.verified ? (
-                "You bought a product from the shop, so you are verified. The green tick shows next to your name."
-              ) : (
-                <>
-                  Buy a product from the shop to get verified. The green tick appears after that paid order is delivered.{" "}
-                  <a href={`${STOREFRONT_URL}/shop`} className="font-semibold text-brand-primary hover:underline">
-                    Go to the shop
-                  </a>
-                </>
-              )}
-            </p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <section className={`${panel} p-5`}>
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="text-sm font-semibold">Verified badge</h2>
+            <span
+              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                user.author.verified ? "bg-brand-tint text-brand-hover" : "bg-bg-subtle text-text-secondary"
+              }`}
+            >
+              {user.author.verified ? "Verified" : "Not verified"}
+            </span>
           </div>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              user.author.verified ? "bg-brand-tint text-brand-hover" : "bg-bg-subtle text-text-secondary"
-            }`}
-          >
-            {user.author.verified ? "Verified" : "Not verified yet"}
-          </span>
-        </div>
-      </section>
-
-      <section className={`${card} flex flex-wrap items-center gap-4 p-5 sm:p-6`}>
-        <div className="min-w-0 flex-1 basis-56">
-          <h2 className="text-base font-semibold">Sign out</h2>
-          <p className="mt-1 break-words text-sm text-text-secondary">
-            Signed in as {user.email}.{user.role === "customer" && " This also signs you out of the shop."}
+          <p className="mt-2 text-sm leading-6 text-text-secondary">
+            {user.author.verified ? (
+              "You bought a product from the shop, so the green tick shows next to your name."
+            ) : (
+              <>
+                Buy a product to get verified. The tick appears after that paid order is delivered.{" "}
+                <a href={`${STOREFRONT_URL}/shop`} className="font-semibold text-brand-primary hover:underline">
+                  Go to the shop
+                </a>
+              </>
+            )}
           </p>
-          {error && (
-            <p role="alert" className="mt-1 text-sm text-error">
-              {error}
+        </section>
+
+        <section className={`${panel} flex flex-col justify-between gap-4 p-5`}>
+          <div>
+            <h2 className="text-sm font-semibold">Sign out</h2>
+            <p className="mt-2 break-words text-sm leading-6 text-text-secondary">
+              Signed in as {user.email}.{user.role === "customer" && " This also signs you out of the shop."}
             </p>
-          )}
-        </div>
-        <button type="button" disabled={leaving} onClick={() => void onSignOut()} className={btnOutline}>
-          <LogOut aria-hidden className="size-4" />
-          {leaving ? "Signing out…" : "Sign out"}
-        </button>
-      </section>
+            {error && (
+              <p role="alert" className="mt-2 text-sm text-error">
+                {error}
+              </p>
+            )}
+          </div>
+          <button type="button" disabled={leaving} onClick={() => void onSignOut()} className={`${btnOutline} self-start rounded-lg`}>
+            <LogOut aria-hidden className="size-4" />
+            {leaving ? "Signing out…" : "Sign out"}
+          </button>
+        </section>
+      </div>
     </div>
   );
 }
@@ -191,229 +194,246 @@ function Profile({ user }: { user: SessionUser }) {
   }
 
   return (
-    <section className={`${card} overflow-hidden`}>
-      <div className="border-b border-border-default bg-bg-subtle px-5 py-5 sm:px-6">
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="relative">
-            <AuthorAvatar author={user.author} className="size-24 text-3xl" />
-            {!shop && (
-              <button
-                type="button"
-                disabled={uploading}
-                onClick={() => fileRef.current?.click()}
-                aria-label={hasPhoto ? "Change profile photo" : "Add profile photo"}
-                className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-full border border-border-default bg-bg-surface text-text-primary shadow-sm hover:border-brand-primary hover:text-brand-primary"
-              >
-                <Camera aria-hidden className="size-4" />
-              </button>
-            )}
-          </div>
-          <div className="min-w-0 flex-1 basis-52">
-            <p className="flex text-xl font-semibold tracking-tight">
-              <AuthorName author={user.author} />
-            </p>
-            <p className="mt-1 text-sm text-text-secondary">
-              {user.author.verified ? "Verified" : "Not verified"}
-              {user.username ? ` · @${user.username}` : ""}
-            </p>
-            {shop && (
-              <p className="mt-2 text-sm leading-6 text-text-secondary">
-                People see your store name and logo. Change them in the store dashboard.
+    <div className="space-y-4">
+      <section className={`${panel} overflow-hidden`}>
+        <div className="bg-brand-tint/70 px-5 py-6 sm:px-7">
+          <div className="flex flex-wrap items-center gap-5">
+            <div className="relative">
+              <AuthorAvatar author={user.author} className="size-24 border-2 border-bg-surface text-3xl shadow-sm" />
+              {!shop && (
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={() => fileRef.current?.click()}
+                  aria-label={hasPhoto ? "Change profile photo" : "Add profile photo"}
+                  className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-full border border-border-default bg-bg-surface text-text-primary shadow-sm hover:border-brand-primary hover:text-brand-primary"
+                >
+                  <Camera aria-hidden className="size-4" />
+                </button>
+              )}
+            </div>
+            <div className="min-w-0 flex-1 basis-52">
+              <p className="flex text-2xl font-semibold tracking-tight">
+                <AuthorName author={user.author} />
               </p>
-            )}
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <span
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                    user.author.verified ? "bg-bg-surface text-brand-hover" : "bg-bg-surface text-text-secondary"
+                  }`}
+                >
+                  {user.author.verified ? "Verified" : "Not verified"}
+                </span>
+                {user.username && (
+                  <span className="text-sm text-text-secondary">@{user.username}</span>
+                )}
+              </div>
+              {shop && (
+                <p className="mt-2 text-sm leading-6 text-text-secondary">
+                  People see your store name and logo. Change them in the store dashboard.
+                </p>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {!shop && (
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={() => fileRef.current?.click()}
+                  className={`${btnPrimary} cursor-pointer rounded-lg`}
+                >
+                  <Camera aria-hidden className="size-4" />
+                  {uploading ? "Uploading…" : hasPhoto ? "Change photo" : "Add photo"}
+                </button>
+              )}
+              {!user.is_new && (
+                <Link href={`/people/${user.author.page}`} className={`${btnOutline} rounded-lg`}>
+                  View page
+                </Link>
+              )}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {!shop && (
-              <button
-                type="button"
-                disabled={uploading}
-                onClick={() => fileRef.current?.click()}
-                className={`${btnOutline} cursor-pointer`}
-              >
-                <Camera aria-hidden className="size-4" />
-                {uploading ? "Uploading…" : hasPhoto ? "Change photo" : "Add photo"}
-              </button>
-            )}
-            {!user.is_new && (
-              <Link href={`/people/${user.author.page}`} className={btnOutline}>
-                View page
-              </Link>
-            )}
-          </div>
+          {!shop && (
+            <input
+              ref={fileRef}
+              type="file"
+              accept={AVATAR_PRESET.accept}
+              aria-label="Profile photo"
+              className="hidden"
+              onChange={(event) => {
+                void onPhoto(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
+          )}
+          {!shop && <p className="mt-4 text-xs leading-5 text-text-secondary">{AVATAR_PRESET.hint}</p>}
+          {uploading && (
+            <div className="mt-4">
+              <UploadProgress value={progress} label="Uploading photo" />
+            </div>
+          )}
+          {photoError && (
+            <p role="alert" className="mt-3 text-sm text-error">
+              {photoError}
+            </p>
+          )}
+          {cropFile && (
+            <ImageCropDialog
+              file={cropFile}
+              title="Crop profile photo"
+              square
+              maxEdge={AVATAR_PRESET.maxEdge}
+              maxBytes={AVATAR_PRESET.maxBytes}
+              minEdge={200}
+              onCancel={() => setCropFile(null)}
+              onConfirm={(file) => void uploadPhoto(file)}
+            />
+          )}
         </div>
-        {!shop && (
-          <input
-            ref={fileRef}
-            type="file"
-            accept={AVATAR_PRESET.accept}
-            aria-label="Profile photo"
-            className="hidden"
-            onChange={(event) => {
-              void onPhoto(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-        )}
-        {!shop && <p className="mt-3 text-xs leading-5 text-text-secondary">{AVATAR_PRESET.hint}</p>}
-        {uploading && (
-          <div className="mt-4">
-            <UploadProgress value={progress} label="Uploading photo" />
-          </div>
-        )}
-        {photoError && (
-          <p role="alert" className="mt-3 text-sm text-error">
-            {photoError}
-          </p>
-        )}
-        {cropFile && (
-          <ImageCropDialog
-            file={cropFile}
-            title="Crop profile photo"
-            square
-            maxEdge={AVATAR_PRESET.maxEdge}
-            maxBytes={AVATAR_PRESET.maxBytes}
-            minEdge={200}
-            onCancel={() => setCropFile(null)}
-            onConfirm={(file) => void uploadPhoto(file)}
-          />
-        )}
-      </div>
+      </section>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 px-5 py-6 sm:px-6" noValidate>
-          <div className="space-y-4">
-            <div>
-              <h2 className="text-base font-semibold">Personal details</h2>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          <section className={`${panel} p-5 sm:p-7`}>
+            <div className="mb-5">
+              <h2 className="text-lg font-semibold tracking-tight">Personal details</h2>
               <p className="mt-1 text-sm text-text-secondary">Your name, a short introduction, and your city.</p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField
-                control={form.control}
-                name="first_name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>First name</FormLabel>
-                    <FormControl>
-                      <input {...field} autoComplete="given-name" className={inputClass} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="last_name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Last name</FormLabel>
-                    <FormControl>
-                      <input {...field} autoComplete="family-name" className={inputClass} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <FormField
-              control={form.control}
-              name="bio"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>About</FormLabel>
-                  <FormControl>
-                    <textarea {...field} rows={4} className={inputClass} />
-                  </FormControl>
-                  <FormDescription>A few words about you or what you sell. Up to 300 characters.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="city"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>City</FormLabel>
-                  <FormControl>
-                    <input {...field} autoComplete="address-level2" className={inputClass} />
-                  </FormControl>
-                  <FormDescription>Shown on your page. Leave it empty to hide it.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-
-          <div className="space-y-4 border-t border-border-default pt-6">
-            <div>
-              <h2 className="text-base font-semibold">Contact and links</h2>
-              <p className="mt-1 text-sm text-text-secondary">
-                WhatsApp and social links appear on your public page. Leave a field empty to hide it.
-              </p>
-            </div>
-            <FormField
-              control={form.control}
-              name="whatsapp"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>WhatsApp number</FormLabel>
-                  <FormControl>
-                    <input
-                      {...field}
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel"
-                      placeholder="01712345678"
-                      className={inputClass}
-                    />
-                  </FormControl>
-                  <FormDescription>Bangladesh mobile, or a number that starts with + and the country code.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="grid gap-4 sm:grid-cols-2">
-              {PROFILE_LINK_FIELDS.map((item) => (
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <FormField
-                  key={item.key}
                   control={form.control}
-                  name={item.key}
+                  name="first_name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{item.label}</FormLabel>
+                      <FormLabel>First name</FormLabel>
                       <FormControl>
-                        <input
-                          {...field}
-                          type="url"
-                          inputMode="url"
-                          autoComplete="url"
-                          placeholder={item.placeholder}
-                          className={inputClass}
-                        />
+                        <input {...field} autoComplete="given-name" className={fieldClass} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-              ))}
+                <FormField
+                  control={form.control}
+                  name="last_name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Last name</FormLabel>
+                      <FormControl>
+                        <input {...field} autoComplete="family-name" className={fieldClass} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="bio"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>About</FormLabel>
+                    <FormControl>
+                      <textarea {...field} rows={4} className={`${fieldClass} h-auto py-3`} />
+                    </FormControl>
+                    <FormDescription>A few words about you or what you sell. Up to 300 characters.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="city"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>City</FormLabel>
+                    <FormControl>
+                      <input {...field} autoComplete="address-level2" className={fieldClass} />
+                    </FormControl>
+                    <FormDescription>Shown on your page. Leave it empty to hide it.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
-          </div>
+          </section>
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-border-default pt-5">
-            <button disabled={saving} className={btnPrimary}>
-              {saving ? "Saving…" : "Save profile"}
-            </button>
-            {result && (
-              <p
-                role={result.ok ? "status" : "alert"}
-                className={result.ok ? "text-sm text-text-secondary" : "text-sm text-error"}
-              >
-                {result.text}
+          <section className={`${panel} p-5 sm:p-7`}>
+            <div className="mb-5">
+              <h2 className="text-lg font-semibold tracking-tight">Contact and links</h2>
+              <p className="mt-1 text-sm text-text-secondary">
+                WhatsApp and social links appear on your public page. Leave a field empty to hide it.
               </p>
-            )}
+            </div>
+            <div className="space-y-4">
+              <FormField
+                control={form.control}
+                name="whatsapp"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>WhatsApp number</FormLabel>
+                    <FormControl>
+                      <input
+                        {...field}
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        placeholder="01712345678"
+                        className={fieldClass}
+                      />
+                    </FormControl>
+                    <FormDescription>Bangladesh mobile, or a number that starts with + and the country code.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                {PROFILE_LINK_FIELDS.map((item) => (
+                  <FormField
+                    key={item.key}
+                    control={form.control}
+                    name={item.key}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{item.label}</FormLabel>
+                        <FormControl>
+                          <input
+                            {...field}
+                            type="url"
+                            inputMode="url"
+                            autoComplete="url"
+                            placeholder={item.placeholder}
+                            className={fieldClass}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <div className={`${panel} flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-7`}>
+            <p className="text-sm text-text-secondary">Changes show on your public page after you save.</p>
+            <div className="flex flex-wrap items-center gap-3">
+              {result && (
+                <p
+                  role={result.ok ? "status" : "alert"}
+                  className={result.ok ? "text-sm text-text-secondary" : "text-sm text-error"}
+                >
+                  {result.text}
+                </p>
+              )}
+              <button disabled={saving} className={`${btnPrimary} rounded-lg px-5`}>
+                {saving ? "Saving…" : "Save profile"}
+              </button>
+            </div>
           </div>
         </form>
       </Form>
-    </section>
+    </div>
   );
 }
