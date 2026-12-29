@@ -1988,7 +1988,7 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 
 Multipart field names: `images`, `video`. Images: JPEG/PNG/WebP/GIF, magic-byte sniff, min 200×200, resized to WebP (`communityPost` preset). Video: MP4/WebM magic bytes, stored as uploaded after sniff. Photos land in `uploads/community-post-image/` as `<store>-<product>-post-<id>-<random>.webp` (`member` / `look` when there is no store or product), videos in `uploads/community/` (`medias.collection_name = community_media`).
 
-Post, comment and live host authors carry `page`, `verified` and `shop: { id, shop_name, slug, logo } | null`. `verified` is true only when the account has at least one `delivered` + `paid` order. Role does not grant the tick.
+Post, comment and live host authors carry `page`, `verified` and `shop: { id, shop_name, slug, logo } | null`. `verified` is true for `super_admin`, `admin`, and `moderator`, and for any other account with at least one `delivered` + `paid` order.
 
 ---
 

@@ -5,6 +5,11 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Staff accounts stay verified
+
+- `app/account/page.tsx`, `lib/types.ts`, `AGENTS.md`: staff accounts show the verified tick. The page still does not print a staff or admin label. Other accounts stay verified only after a delivered and paid product order.
+- `components/ui/author.tsx`: the tick comment matches that verified rule.
+
 ### Account page layout
 
 - `app/account/page.tsx`: the profile editor uses a photo header, separate cards for personal details and contact links, taller fields, and a save bar.

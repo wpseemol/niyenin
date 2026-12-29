@@ -5,6 +5,11 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Staff accounts are verified in the lookbook
+
+- `src/lib/community.ts`: `verified` is true for `super_admin`, `admin`, and `moderator`. Other accounts still need a delivered and paid order.
+- `API.md`, `AGENTS.md`: documents the staff rule.
+
 ### Lookbook verified tick follows purchases
 
 - `src/lib/community.ts`: `verified` is true only when the account has a delivered and paid order. Vendor, store, and staff roles no longer grant the tick.

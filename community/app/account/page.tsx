@@ -110,7 +110,13 @@ export default function AccountPage() {
                     </div>
                     <p className="mt-2 text-sm leading-6 text-text-secondary">
                         {user.author.verified ? (
-                            "You bought a product from the shop, so the green tick shows next to your name."
+                            user.role === "super_admin" ||
+                            user.role === "admin" ||
+                            user.role === "moderator" ? (
+                                "Your account is verified. The green tick shows next to your name."
+                            ) : (
+                                "You bought a product from the shop, so the green tick shows next to your name."
+                            )
                         ) : (
                             <>
                                 Buy a product to get verified. The tick appears

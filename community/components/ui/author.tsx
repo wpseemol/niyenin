@@ -25,7 +25,7 @@ export function AuthorAvatar({ author, className }: { author: CommunityAuthor; c
   );
 }
 
-/** Name with the verified tick. Vendors, staff, and shoppers who bought something. */
+/** Name with the verified tick when `author.verified` is true. */
 export function AuthorName({ author, className }: { author: CommunityAuthor; className?: string }) {
   return (
     <span className={cn("inline-flex min-w-0 max-w-full items-center gap-1", className)}>
