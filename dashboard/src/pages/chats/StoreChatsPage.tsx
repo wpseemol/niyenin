@@ -335,7 +335,7 @@ export default function StoreChatsPage() {
         <div
             className={cn(
                 "flex flex-col gap-5",
-                activeId && "max-md:[&>[data-slot=page-header]]:hidden",
+                activeId && "mmax-md:*:data-[slot=page-header]:hidden",
             )}
         >
             <PageHeader
