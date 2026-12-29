@@ -63,10 +63,11 @@ export default function CreatePage() {
     setError(null);
     setRemoved(null);
     const next = [...media];
+    const queued: File[] = [];
     let problem: string | null = null;
     for (const file of files) {
       const kind = file.type.startsWith("video/") ? "video" : "image";
-      const photoCount = next.filter((item) => item.kind === "image").length + cropQueue.length;
+      const photoCount = next.filter((item) => item.kind === "image").length + cropQueue.length + queued.length;
       const full =
         kind === "video"
           ? next.some((item) => item.kind === "video") && "A post can have one video. Remove the current one first."
@@ -77,7 +78,7 @@ export default function CreatePage() {
         continue;
       }
       if (kind === "image") {
-        setCropQueue((queue) => [...queue, file]);
+        queued.push(file);
         continue;
       }
       const url = URL.createObjectURL(file);
@@ -85,6 +86,7 @@ export default function CreatePage() {
       next.push({ id: url, kind, file, url });
     }
     setMedia(next);
+    if (queued.length > 0) setCropQueue((queue) => [...queue, ...queued]);
     setError(problem);
   }
 
