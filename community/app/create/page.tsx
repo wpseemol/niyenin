@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ImagePlus, Play, X } from "lucide-react";
+import { ImagePlus, X } from "lucide-react";
 import { api, uploadApi } from "@/lib/api";
 import { ImageCropDialog } from "@/components/upload/ImageCropDialog";
 import { UploadProgress } from "@/components/upload/UploadProgress";
@@ -14,6 +14,7 @@ import type { CommunityPost, CommunityProduct } from "@/lib/types";
 import { cn, formatTaka } from "@/lib/utils";
 import { ProductPicker, ProductThumb } from "@/components/create/ProductPicker";
 import { PostCard } from "@/components/lookbook/PostCard";
+import { VideoPlayer } from "@/components/lookbook/VideoPlayer";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { AuthorAvatar, AuthorName } from "@/components/ui/author";
 import { LookIcon } from "@/components/ui/look-icon";
@@ -231,23 +232,16 @@ export default function CreatePage() {
                 )}
               />
 
-              {media.length > 0 ? (
+              {photos.length > 0 && (
                 <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                  {media.map((item, index) => (
+                  {photos.map((item, index) => (
                     <li key={item.id} className="relative aspect-square overflow-hidden rounded-lg border border-border-default bg-bg-subtle">
-                      {item.kind === "video" ? (
-                        <>
-                          <video src={`${item.url}#t=0.1`} muted playsInline preload="metadata" className="size-full object-cover" />
-                          <Play aria-hidden className="absolute inset-0 m-auto size-8 fill-white text-white drop-shadow" />
-                        </>
-                      ) : (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={item.url} alt={`Photo ${index + 1}`} className="size-full object-cover" />
-                      )}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.url} alt={`Photo ${index + 1}`} className="size-full object-cover" />
                       <button
                         type="button"
                         onClick={() => remove(item)}
-                        aria-label={`Remove ${item.kind === "video" ? "video" : `photo ${index + 1}`}`}
+                        aria-label={`Remove photo ${index + 1}`}
                         className="absolute right-1.5 top-1.5 grid size-7 cursor-pointer place-items-center rounded-full bg-black/65 text-white hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-white"
                       >
                         <X aria-hidden className="size-4" />
@@ -255,7 +249,21 @@ export default function CreatePage() {
                     </li>
                   ))}
                 </ul>
-              ) : (
+              )}
+              {video && (
+                <div className="relative overflow-hidden rounded-xl border border-border-default bg-black">
+                  <VideoPlayer src={video.url} className="max-h-80 w-full" />
+                  <button
+                    type="button"
+                    onClick={() => remove(video)}
+                    aria-label="Remove video"
+                    className="absolute right-2 top-2 z-10 grid size-8 cursor-pointer place-items-center rounded-full bg-black/65 text-white hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-white"
+                  >
+                    <X aria-hidden className="size-4" />
+                  </button>
+                </div>
+              )}
+              {media.length === 0 && (
                 <button
                   type="button"
                   onClick={() => browse(`${COMMUNITY_IMAGE_PRESET.accept},${COMMUNITY_VIDEO_PRESET.accept}`)}

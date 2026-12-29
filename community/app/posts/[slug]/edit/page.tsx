@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ImagePlus, Play, X } from "lucide-react";
+import { ImagePlus, X } from "lucide-react";
 import { api, uploadApi } from "@/lib/api";
 import { ImageCropDialog } from "@/components/upload/ImageCropDialog";
 import { UploadProgress } from "@/components/upload/UploadProgress";
@@ -19,6 +19,7 @@ import { createPostSchema, type CreatePostValues } from "@/lib/validators/commun
 import type { CommunityMedia, CommunityPost, CommunityProduct } from "@/lib/types";
 import { cn, formatTaka } from "@/lib/utils";
 import { ProductPicker, ProductThumb } from "@/components/create/ProductPicker";
+import { VideoPlayer } from "@/components/lookbook/VideoPlayer";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { AuthorAvatar, AuthorName } from "@/components/ui/author";
@@ -92,7 +93,10 @@ export default function EditPostPage() {
   }, []);
 
   const photos = [...kept.filter((item) => item.kind === "image"), ...fresh.filter((item) => item.kind === "image")];
-  const hasVideo = kept.some((item) => item.kind === "video") || fresh.some((item) => item.kind === "video");
+  const keptVideo = kept.find((item) => item.kind === "video") ?? null;
+  const freshVideo = fresh.find((item) => item.kind === "video") ?? null;
+  const video = keptVideo ?? freshVideo;
+  const hasVideo = Boolean(video);
   const empty = !body.trim() && kept.length === 0 && fresh.length === 0 && !product;
 
   async function addFiles(files: Iterable<File>) {
@@ -260,9 +264,13 @@ export default function EditPostPage() {
     input.click();
   }
 
-  const tiles = [
-    ...kept.map((item) => ({ key: `kept-${item.id}`, kind: item.kind, url: item.url, kept: item, fresh: null as Fresh | null })),
-    ...fresh.map((item) => ({ key: item.id, kind: item.kind, url: item.url, kept: null as CommunityMedia | null, fresh: item })),
+  const photoTiles = [
+    ...kept
+      .filter((item) => item.kind === "image")
+      .map((item) => ({ key: `kept-${item.id}`, url: item.url, kept: item, fresh: null as Fresh | null })),
+    ...fresh
+      .filter((item) => item.kind === "image")
+      .map((item) => ({ key: item.id, url: item.url, kept: null as CommunityMedia | null, fresh: item })),
   ];
 
   return (
@@ -314,23 +322,16 @@ export default function EditPostPage() {
               )}
             />
 
-            {tiles.length > 0 ? (
+            {photoTiles.length > 0 && (
               <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                {tiles.map((item, index) => (
+                {photoTiles.map((item, index) => (
                   <li key={item.key} className="relative aspect-square overflow-hidden rounded-lg border border-border-default bg-bg-subtle">
-                    {item.kind === "video" ? (
-                      <>
-                        <video src={`${item.url}#t=0.1`} muted playsInline preload="metadata" className="size-full object-cover" />
-                        <Play aria-hidden className="absolute inset-0 m-auto size-8 fill-white text-white drop-shadow" />
-                      </>
-                    ) : (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.url} alt={`Photo ${index + 1}`} className="size-full object-cover" />
-                    )}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.url} alt={`Photo ${index + 1}`} className="size-full object-cover" />
                     <button
                       type="button"
                       onClick={() => (item.kept ? dropKept(item.kept) : item.fresh && dropFresh(item.fresh))}
-                      aria-label={`Remove ${item.kind === "video" ? "video" : `photo ${index + 1}`}`}
+                      aria-label={`Remove photo ${index + 1}`}
                       className="absolute right-1.5 top-1.5 grid size-7 cursor-pointer place-items-center rounded-full bg-black/65 text-white hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-white"
                     >
                       <X aria-hidden className="size-4" />
@@ -338,7 +339,21 @@ export default function EditPostPage() {
                   </li>
                 ))}
               </ul>
-            ) : (
+            )}
+            {video && (
+              <div className="relative overflow-hidden rounded-xl border border-border-default bg-black">
+                <VideoPlayer src={video.url} className="max-h-80 w-full" />
+                <button
+                  type="button"
+                  onClick={() => (keptVideo ? dropKept(keptVideo) : freshVideo && dropFresh(freshVideo))}
+                  aria-label="Remove video"
+                  className="absolute right-2 top-2 z-10 grid size-8 cursor-pointer place-items-center rounded-full bg-black/65 text-white hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-white"
+                >
+                  <X aria-hidden className="size-4" />
+                </button>
+              </div>
+            )}
+            {photoTiles.length === 0 && !video && (
               <button
                 type="button"
                 onClick={() => browse(`${COMMUNITY_IMAGE_PRESET.accept},${COMMUNITY_VIDEO_PRESET.accept}`)}

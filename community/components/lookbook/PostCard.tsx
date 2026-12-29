@@ -24,7 +24,20 @@ export function PostCard({ post, onChange }: { post: CommunityPost; onChange: (c
       )}
       <Link href={`/posts/${post.slug}`} aria-label="Open this post" className="block">
         {post.media[0]?.kind === "video" ? (
-          <video src={post.media[0].url} className="max-h-105 w-full object-cover" muted playsInline />
+          <span className="relative block bg-black">
+            <video
+              src={`${post.media[0].url}#t=0.1`}
+              className="max-h-105 w-full object-cover"
+              muted
+              playsInline
+              preload="metadata"
+            />
+            <span className="absolute inset-0 m-auto grid size-12 place-items-center rounded-full bg-black/55 text-white">
+              <svg viewBox="0 0 24 24" aria-hidden className="ml-0.5 size-6">
+                <path fill="currentColor" d="M8 5.5v13l11-6.5z" />
+              </svg>
+            </span>
+          </span>
         ) : post.media[0] ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img

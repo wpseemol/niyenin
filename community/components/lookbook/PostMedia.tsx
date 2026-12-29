@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import type { CommunityPost } from "@/lib/types";
+import { VideoPlayer } from "@/components/lookbook/VideoPlayer";
 import { cn } from "@/lib/utils";
 
 const arrow =
@@ -21,14 +22,7 @@ export function PostMedia({ post }: { post: CommunityPost }) {
     <div>
       <div className="relative grid place-items-center overflow-hidden bg-bg-subtle">
         {item.kind === "video" ? (
-          <video
-            key={item.id}
-            src={item.url}
-            controls
-            playsInline
-            preload="metadata"
-            className="max-h-[78vh] w-full bg-black"
-          />
+          <VideoPlayer key={item.id} src={item.url} className="max-h-[78vh] w-full" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
