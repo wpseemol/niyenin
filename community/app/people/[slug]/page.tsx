@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { CalendarDays, MapPin, Pencil, Store } from "lucide-react";
+import { filledProfileLinks, whatsappHref } from "@/lib/profileLinks";
 import { api } from "@/lib/api";
 import type { CommunityPerson, CommunityPost } from "@/lib/types";
 import type { LikeChange } from "@/components/lookbook/PostActions";
@@ -174,6 +175,30 @@ export default function PersonPage() {
               </a>
             </li>
           )}
+          {person.whatsapp && (
+            <li>
+              <a
+                href={whatsappHref(person.whatsapp)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-brand-hover hover:underline dark:text-brand-deep"
+              >
+                WhatsApp {person.whatsapp}
+              </a>
+            </li>
+          )}
+          {filledProfileLinks(person).map((field) => (
+            <li key={field.key}>
+              <a
+                href={person[field.key] ?? undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-brand-hover hover:underline dark:text-brand-deep"
+              >
+                {field.label}
+              </a>
+            </li>
+          ))}
         </ul>
       </section>
 

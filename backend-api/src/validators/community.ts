@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizePhone, PHONE_FORMAT_MESSAGE } from "../lib/phone.js";
 import { withSafeInput } from "./customerAuth.js";
 
 const safe = (min: number, max: number) =>
@@ -43,11 +44,79 @@ export const communityFeedQuerySchema = z.object({
 
 export const communityPersonQuerySchema = communityFeedQuerySchema.pick({ cursor: true, limit: true });
 
+const SOCIAL_HOSTS = {
+  facebook: ["facebook.com", "fb.com", "fb.me"],
+  instagram: ["instagram.com"],
+  youtube: ["youtube.com", "youtu.be"],
+  tiktok: ["tiktok.com"],
+  x: ["x.com", "twitter.com"],
+} as const;
+
+function hostAllowed(host: string, allowed: readonly string[]) {
+  const value = host.toLowerCase();
+  return allowed.some((item) => value === item || value.endsWith(`.${item}`));
+}
+
+/** Empty clears the link. A bare host gets https://. Only https links are stored. */
+function profileLink(hosts: readonly string[] | null, label: string) {
+  return z.preprocess(
+    (value) => {
+      if (value == null) return "";
+      if (typeof value !== "string") return value;
+      const trimmed = value.trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return trimmed;
+      return `https://${trimmed}`;
+    },
+    withSafeInput(z.string().trim().max(255)).superRefine((value, ctx) => {
+      if (!value) return;
+      let url: URL;
+      try {
+        url = new URL(value);
+      } catch {
+        ctx.addIssue({ code: "custom", message: `Enter a full ${label} link` });
+        return;
+      }
+      if (url.protocol !== "https:") {
+        ctx.addIssue({ code: "custom", message: "Links must start with https://" });
+        return;
+      }
+      if (hosts && !hostAllowed(url.hostname, hosts)) {
+        ctx.addIssue({
+          code: "custom",
+          message: `Use ${hosts[0] === "instagram.com" || hosts[0] === "x.com" ? "an" : "a"} ${hosts[0]} link`,
+        });
+      }
+    }).transform((value) => (value ? new URL(value).toString() : "")),
+  );
+}
+
+const optionalWhatsapp = z.preprocess(
+  (value) => (value == null ? "" : value),
+  withSafeInput(z.string().trim().max(30)).transform((value, ctx) => {
+    if (!value) return "";
+    const normalized = normalizePhone(value);
+    if (!normalized) {
+      ctx.addIssue({ code: "custom", message: PHONE_FORMAT_MESSAGE });
+      return z.NEVER;
+    }
+    return normalized;
+  }),
+);
+
 export const communityProfileSchema = z.object({
   first_name: safe(1, 100),
   last_name: withSafeInput(z.string().trim().max(100)),
   bio: withSafeInput(z.string().trim().max(300)).default(""),
   city: withSafeInput(z.string().trim().max(80)).default(""),
+  whatsapp: optionalWhatsapp.default(""),
+  facebook: profileLink(SOCIAL_HOSTS.facebook, "Facebook"),
+  instagram: profileLink(SOCIAL_HOSTS.instagram, "Instagram"),
+  youtube: profileLink(SOCIAL_HOSTS.youtube, "YouTube"),
+  tiktok: profileLink(SOCIAL_HOSTS.tiktok, "TikTok"),
+  x: profileLink(SOCIAL_HOSTS.x, "X"),
+  website: profileLink(null, "website"),
 });
 
 export const communityCreatePostSchema = z.object({

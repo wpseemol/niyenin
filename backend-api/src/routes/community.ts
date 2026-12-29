@@ -32,6 +32,7 @@ import {
   communityAuthorInclude,
   communityLiveInclude,
   communityMeInclude,
+  communityProfileLinks,
   communityPostInclude,
   createCommunityPost,
   findCommunityPerson,
@@ -245,9 +246,20 @@ communityRouter.patch(
   profileLimiter,
   validateBody(communityProfileSchema),
   asyncHandler(async (req, res) => {
-    const { first_name, last_name, bio, city } = req.body;
+    const { first_name, last_name, bio, city, whatsapp, facebook, instagram, youtube, tiktok, x, website } =
+      req.body;
     const userId = req.auth!.userId;
-    const profile = { bio: bio || null, city: city || null };
+    const profile = {
+      bio: bio || null,
+      city: city || null,
+      whatsapp: whatsapp || null,
+      facebook: facebook || null,
+      instagram: instagram || null,
+      youtube: youtube || null,
+      tiktok: tiktok || null,
+      x: x || null,
+      website: website || null,
+    };
     await prisma.$transaction([
       prisma.user.update({ where: { id: userId }, data: { first_name, last_name } }),
       prisma.communityProfile.upsert({
@@ -318,6 +330,7 @@ communityRouter.get(
         ...toCommunityAuthor(person),
         bio: person.communityProfile?.bio ?? null,
         city: person.communityProfile?.city ?? null,
+        ...communityProfileLinks(person.communityProfile),
         joined_at: person.created_at,
         post_count: postCount,
         follower_count: followerCount,

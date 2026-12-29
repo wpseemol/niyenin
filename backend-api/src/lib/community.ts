@@ -87,8 +87,30 @@ export function toCommunityMe(user: MeRow) {
     author: toCommunityAuthor(user),
     bio: user.communityProfile?.bio ?? null,
     city: user.communityProfile?.city ?? null,
+    ...communityProfileLinks(user.communityProfile),
     /** Has not set up the community page yet. */
     is_new: !user.communityProfile,
+  };
+}
+
+/** Contact links shown on a public page and on the owner's account. */
+export function communityProfileLinks(profile: {
+  whatsapp: string | null;
+  facebook: string | null;
+  instagram: string | null;
+  youtube: string | null;
+  tiktok: string | null;
+  x: string | null;
+  website: string | null;
+} | null) {
+  return {
+    whatsapp: profile?.whatsapp ?? null,
+    facebook: profile?.facebook ?? null,
+    instagram: profile?.instagram ?? null,
+    youtube: profile?.youtube ?? null,
+    tiktok: profile?.tiktok ?? null,
+    x: profile?.x ?? null,
+    website: profile?.website ?? null,
   };
 }
 

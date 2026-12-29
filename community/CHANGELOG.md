@@ -5,6 +5,13 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Account profile details
+
+- `app/account/page.tsx`: the account page is a profile editor. The photo sits in a header with Add photo or Change photo, and the form has personal details plus WhatsApp and social links.
+- `lib/validators/community.ts`, `lib/types.ts`, `lib/profileLinks.ts`: WhatsApp and https social links are checked before save.
+- `app/people/[slug]/page.tsx`: the public page shows the WhatsApp number and social links.
+- `AGENTS.md`: account saves those contact fields.
+
 ### Edit a post you made
 
 - `app/posts/[slug]/edit/page.tsx` (new): the author can change the text, product, photos and video. Saving writes the text with `PATCH`, attaches new files with the media upload, and removes dropped photos or video. Removing an attachment asks first.

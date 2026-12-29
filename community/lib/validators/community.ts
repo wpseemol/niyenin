@@ -84,11 +84,77 @@ export const commentSchema = z.object({
   body: safe(z.string().trim().min(1, "Write a comment").max(500)),
 });
 
+const SOCIAL_HOSTS = {
+  facebook: ["facebook.com", "fb.com", "fb.me"],
+  instagram: ["instagram.com"],
+  youtube: ["youtube.com", "youtu.be"],
+  tiktok: ["tiktok.com"],
+  x: ["x.com", "twitter.com"],
+} as const;
+
+function hostAllowed(host: string, allowed: readonly string[]) {
+  const value = host.toLowerCase();
+  return allowed.some((item) => value === item || value.endsWith(`.${item}`));
+}
+
+function profileLink(hosts: readonly string[] | null, label: string) {
+  return safe(z.string().trim().max(255)).superRefine((value, ctx) => {
+    if (!value) return;
+    const candidate = /^https?:\/\//i.test(value)
+      ? value
+      : /^[a-z][a-z0-9+.-]*:/i.test(value)
+        ? value
+        : `https://${value}`;
+    let url: URL;
+    try {
+      url = new URL(candidate);
+    } catch {
+      ctx.addIssue({ code: "custom", message: `Enter a full ${label} link` });
+      return;
+    }
+    if (url.protocol !== "https:") {
+      ctx.addIssue({ code: "custom", message: "Links must start with https://" });
+      return;
+    }
+    if (hosts && !hostAllowed(url.hostname, hosts)) {
+      ctx.addIssue({
+        code: "custom",
+        message: `Use ${hosts[0] === "instagram.com" || hosts[0] === "x.com" ? "an" : "a"} ${hosts[0]} link`,
+      });
+    }
+  });
+}
+
+function normalizeWhatsapp(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  const hasPlus = trimmed.startsWith("+");
+  let digits = trimmed.replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (/^01[3-9]\d{8}$/.test(digits)) return `+880${digits.slice(1)}`;
+  if (/^1[3-9]\d{8}$/.test(digits)) return `+880${digits}`;
+  if (/^8801[3-9]\d{8}$/.test(digits)) return `+${digits}`;
+  if ((hasPlus || trimmed.startsWith("00")) && /^[1-9]\d{7,14}$/.test(digits) && !digits.startsWith("880")) {
+    return `+${digits}`;
+  }
+  return null;
+}
+
 export const profileSchema = z.object({
   first_name: safe(z.string().trim().min(1, "Enter your first name").max(100)),
   last_name: safe(z.string().trim().max(100)),
   bio: safe(z.string().trim().max(300, "Keep it under 300 characters")),
   city: safe(z.string().trim().max(80)),
+  whatsapp: safe(z.string().trim().max(30)).refine(
+    (value) => !value || normalizeWhatsapp(value) !== null,
+    "Enter a valid mobile number (e.g. 01712345678 or +8801712345678)",
+  ),
+  facebook: profileLink(SOCIAL_HOSTS.facebook, "Facebook"),
+  instagram: profileLink(SOCIAL_HOSTS.instagram, "Instagram"),
+  youtube: profileLink(SOCIAL_HOSTS.youtube, "YouTube"),
+  tiktok: profileLink(SOCIAL_HOSTS.tiktok, "TikTok"),
+  x: profileLink(SOCIAL_HOSTS.x, "X"),
+  website: profileLink(null, "website"),
 });
 
 export const liveStartSchema = z.object({

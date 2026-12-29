@@ -5,6 +5,12 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Lookbook profile links
+
+- `prisma/schema.prisma`, `prisma/migrations/20261229100000_community_profile_links`: community profiles store a WhatsApp number and Facebook, Instagram, YouTube, TikTok, X, and website links.
+- `src/validators/community.ts`, `src/routes/community.ts`, `src/lib/community.ts`: `PATCH /me/profile` saves those fields. WhatsApp is normalized to E.164. Links must be https and match the network host. `GET /me` and `GET /people/:key` return them.
+- `API.md`: documents the new profile fields.
+
 ### Authors can edit a lookbook post
 
 - `src/routes/community.ts`, `src/validators/community.ts`: `PATCH /posts/:id` lets the author change the text and the pinned product. The slug stays. `DELETE /posts/:id/media/:mediaId` removes one photo or video and deletes the stored file. `POST /posts/:id/media` still attaches new files.

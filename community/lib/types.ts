@@ -69,18 +69,29 @@ export type CommunityComment = {
   author: CommunityAuthor;
 };
 
-export type CommunityPerson = CommunityAuthor & {
-  bio: string | null;
-  city: string | null;
-  joined_at: string;
-  post_count: number;
-  follower_count: number;
-  following_count: number;
-  following: boolean;
-  /** The page's bell is on for the signed-in user. */
-  notify: boolean;
-  live: { id: string; title: string } | null;
+export type CommunityProfileLinks = {
+  whatsapp: string | null;
+  facebook: string | null;
+  instagram: string | null;
+  youtube: string | null;
+  tiktok: string | null;
+  x: string | null;
+  website: string | null;
 };
+
+export type CommunityPerson = CommunityAuthor &
+  CommunityProfileLinks & {
+    bio: string | null;
+    city: string | null;
+    joined_at: string;
+    post_count: number;
+    follower_count: number;
+    following_count: number;
+    following: boolean;
+    /** The page's bell is on for the signed-in user. */
+    notify: boolean;
+    live: { id: string; title: string } | null;
+  };
 
 export type CommunityNotification = {
   /** `null` in a real-time message, which is the same for every receiver. */
@@ -105,6 +116,13 @@ export type SessionUser = {
   author: CommunityAuthor;
   bio: string | null;
   city: string | null;
+  whatsapp: string | null;
+  facebook: string | null;
+  instagram: string | null;
+  youtube: string | null;
+  tiktok: string | null;
+  x: string | null;
+  website: string | null;
   /** Has not set up the community page yet. */
   is_new: boolean;
 };
