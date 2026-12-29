@@ -5,6 +5,10 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Video quality choices look different
+
+- `components/lookbook/VideoPlayer.tsx`: Auto, original, and each lower quality draw at their own size, so the picture changes when a different quality is picked. Subtitles, skip, seek, volume, and full screen stay on the player.
+
 ### Video skip, subtitles, and quality
 
 - `components/lookbook/VideoPlayer.tsx`: play stays first. A wide screen adds back and forward 10 seconds. The bar checks the video for subtitles and its pixel size, then offers quality choices. Space still pauses or plays.

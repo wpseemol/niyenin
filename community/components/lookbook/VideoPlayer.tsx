@@ -211,14 +211,23 @@ export function VideoPlayer({ src, className }: { src: string; className?: strin
     const draw = () => {
       const video = videoRef.current;
       const canvas = canvasRef.current;
-      if (video && canvas && video.videoWidth > 0 && typeof quality === "number") {
-        const height = quality;
-        const width = Math.max(1, Math.round((video.videoWidth / video.videoHeight) * height));
+      if (video && canvas && video.videoWidth > 0 && video.videoHeight > 0 && typeof quality === "number") {
+        const scale = Math.min(1, quality / video.videoHeight);
+        const displayWidth = canvas.clientWidth || video.clientWidth || video.videoWidth;
+        const displayHeight = canvas.clientHeight || video.clientHeight || video.videoHeight;
+        // Draw below the on-screen size so 480p and 360p stay softer after the canvas is stretched back.
+        const width = Math.max(2, Math.round(Math.min(video.videoWidth * scale, displayWidth * scale)));
+        const height = Math.max(2, Math.round(Math.min(video.videoHeight * scale, displayHeight * scale)));
         if (canvas.width !== width || canvas.height !== height) {
           canvas.width = width;
           canvas.height = height;
         }
-        canvas.getContext("2d")?.drawImage(video, 0, 0, width, height);
+        const context = canvas.getContext("2d");
+        if (context) {
+          context.imageSmoothingEnabled = true;
+          context.imageSmoothingQuality = scale < 0.7 ? "low" : "medium";
+          context.drawImage(video, 0, 0, width, height);
+        }
       }
       frame = requestAnimationFrame(draw);
     };
@@ -378,7 +387,7 @@ export function VideoPlayer({ src, className }: { src: string; className?: strin
           ref={canvasRef}
           aria-hidden
           onClick={togglePlay}
-          className={cn("absolute inset-0 m-auto max-h-full max-w-full object-contain", fullscreen ? "max-h-full" : "max-h-[inherit]")}
+          className="absolute inset-0 h-full w-full object-contain"
         />
       )}
       {captionsOn && captionText && (
@@ -571,7 +580,7 @@ export function VideoPlayer({ src, className }: { src: string; className?: strin
                         )}
                       >
                         {qualityLabel(step)}
-                        {step === nativeHeight ? " · original" : ""}
+                        {step === nativeHeight ? " · original" : " · lower"}
                         {quality === step && <span aria-hidden>✓</span>}
                       </button>
                     ))}
