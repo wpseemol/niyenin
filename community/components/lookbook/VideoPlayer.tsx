@@ -279,10 +279,15 @@ export function VideoPlayer({ src, className }: { src: string; className?: strin
   function toggleCaptions() {
     const video = videoRef.current;
     if (!video) return;
+    setMenu("captions");
+    if (captionCount === 0) {
+      setCaptionsOn(false);
+      reveal(true);
+      return;
+    }
     const next = !captionsOn;
     setCaptionsOn(next);
     applyCaptions(video, next);
-    setMenu("captions");
     reveal(true);
   }
 
@@ -468,8 +473,8 @@ export function VideoPlayer({ src, className }: { src: string; className?: strin
                 <button
                   type="button"
                   onClick={toggleCaptions}
-                  aria-label={captionsOn ? "Turn subtitles off" : "Subtitles"}
-                  aria-pressed={captionsOn}
+                  aria-label={captionCount > 0 && captionsOn ? "Turn subtitles off" : "Subtitles"}
+                  aria-pressed={captionCount > 0 && captionsOn}
                   aria-expanded={menu === "captions"}
                   className={cn(controlButton, captionsOn && "bg-white/15 text-brand-primary")}
                 >
