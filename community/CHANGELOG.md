@@ -7,7 +7,7 @@ Format: date heading, then one bullet per change with the files touched.
 
 ### Crop photo dialog
 
-- `components/upload/ImageCropDialog.tsx`: the crop step is a quieter photo tool. The photo sits in a dark frame, shape choices are plain tabs, and zoom and file size use simple sliders. The dialog opens above the page, so the phone menu no longer covers Cancel and Use photo.
+- `components/upload/ImageCropDialog.tsx`: the crop step is a photo editor. The picture sits on a large dark stage, shapes are chosen from ratio marks, and quality is Sharp, Balanced, or Smaller. On a wide screen the controls sit beside the photo. The dialog opens above the page, so the phone menu does not cover Cancel and Use photo.
 
 ### Crop, smaller photos, and upload progress
 

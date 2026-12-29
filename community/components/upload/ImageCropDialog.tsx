@@ -40,15 +40,20 @@ function fillStyle(value: number, min: number, max: number) {
 }
 
 function ShapeMark({ ratio }: { ratio: number | null }) {
-    const width = ratio == null ? 15 : ratio >= 1 ? 16 : 11;
-    const height = ratio == null ? 11 : ratio >= 1 ? Math.max(8, 16 / ratio) : 16;
+    const width = ratio == null ? 18 : ratio >= 1 ? 20 : 13;
+    const height =
+        ratio == null
+            ? 13
+            : ratio >= 1
+              ? Math.max(10, Math.round(20 / ratio))
+              : 18;
     return (
         <span
             aria-hidden
-            className="grid size-8 shrink-0 place-items-center rounded-md bg-bg-subtle"
+            className="grid size-9 shrink-0 place-items-center rounded-md bg-bg-surface ring-1 ring-border-default"
         >
             <span
-                className="rounded-[2px] border border-current"
+                className="rounded-xs border-[1.5px] border-current"
                 style={{ width, height }}
             />
         </span>
@@ -244,7 +249,7 @@ export function ImageCropDialog({
     if (!mounted) return null;
 
     return createPortal(
-        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/55 sm:items-center sm:p-6">
+        <div className="fixed inset-0 z-100 flex items-end justify-center bg-black/55 sm:items-center sm:p-6">
             <button
                 type="button"
                 aria-label="Close crop"
@@ -391,7 +396,7 @@ export function ImageCropDialog({
                         </div>
                     </div>
 
-                    <aside className="shrink-0 border-t border-border-default bg-bg-surface px-4 py-3 sm:flex sm:w-[248px] sm:flex-col sm:border-l sm:border-t-0 sm:px-4 sm:py-4">
+                    <aside className="shrink-0 border-t border-border-default bg-bg-surface px-4 py-3 sm:flex sm:w-62 sm:flex-col sm:border-l sm:border-t-0 sm:px-4 sm:py-4">
                         {!square && (
                             <div
                                 role="tablist"
@@ -411,10 +416,10 @@ export function ImageCropDialog({
                                                 setZoom(1);
                                                 placedKey.current = "";
                                             }}
-                                            className={`flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] font-medium sm:flex-row sm:gap-2.5 sm:px-2 sm:text-[13px] ${
+                                            className={`flex flex-col items-center gap-1 rounded-lg border px-1 py-2 text-[11px] font-medium sm:flex-row sm:gap-2.5 sm:px-2 sm:text-[13px] ${
                                                 selected
-                                                    ? "bg-bg-subtle text-text-primary"
-                                                    : "text-text-secondary hover:bg-bg-subtle hover:text-text-primary"
+                                                    ? "border-text-primary bg-bg-surface text-text-primary"
+                                                    : "border-transparent text-text-secondary hover:bg-bg-subtle hover:text-text-primary"
                                             }`}
                                         >
                                             <ShapeMark ratio={item.ratio} />
@@ -425,7 +430,7 @@ export function ImageCropDialog({
                             </div>
                         )}
 
-                        <div className="sm:mt-auto">
+                        <div className={square ? "" : "sm:mt-auto"}>
                             <div className="flex items-baseline justify-between text-[12px]">
                                 <span className="font-medium text-text-primary">
                                     Zoom
