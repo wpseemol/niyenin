@@ -5,6 +5,11 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Staff accounts show as verified
+
+- `app/login/page.tsx`: removed the note “Stores and staff use email and password.”
+- `app/account/page.tsx`, `app/people/[slug]/page.tsx`, `components/ui/author.tsx`, `lib/types.ts`: super admin, admin, and moderator accounts show the verified tick. Their pages say Verified staff.
+
 ### Email or username on the lookbook login
 
 - `app/login/page.tsx`, `lib/validators/community.ts`: the sign-in field accepts an email or a username, plus the password. Google, Facebook, and Apple stay above the form.

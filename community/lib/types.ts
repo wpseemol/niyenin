@@ -2,7 +2,7 @@ export type CommunityAuthor = {
   id: string;
   /** Address of the public page: `/people/<page>`. */
   page: string;
-  /** Every vendor, and every shopper with a delivered and paid order. */
+  /** Vendors, store owners, staff, and shoppers with a delivered and paid order. */
   verified: boolean;
   first_name: string;
   last_name: string;

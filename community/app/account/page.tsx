@@ -64,6 +64,8 @@ export default function AccountPage() {
         <p className="mt-1 text-sm leading-6 text-text-secondary">
           {user.author.shop || user.role === "vendor" ? (
             "Every Niyenin vendor is verified. The green tick shows next to your name everywhere in the lookbook."
+          ) : user.role === "super_admin" || user.role === "admin" || user.role === "moderator" ? (
+            "Staff accounts are already verified. The green tick shows next to your name everywhere in the lookbook."
           ) : user.author.verified ? (
             "You bought from the Niyenin shop, so you are verified. The green tick shows next to your name everywhere in the lookbook."
           ) : (

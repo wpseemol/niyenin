@@ -244,7 +244,6 @@ export default function LoginPage() {
               Create an account on the shop
             </a>
           </p>
-          <p>Stores and staff use email and password.</p>
         </div>
       </section>
     </div>

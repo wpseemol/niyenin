@@ -5,6 +5,11 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Staff are verified on the lookbook
+
+- `src/lib/community.ts`: `verified` is true for `super_admin`, `admin`, and `moderator`, as well as vendors, store owners, and shoppers with a delivered and paid order.
+- `API.md`, `AGENTS.md`: verified rule updated.
+
 ### Lookbook login accepts a username
 
 - `src/validators/community.ts`, `src/routes/community.ts`: `POST /api/v1/community/auth/login` accepts `identifier` as an email or username. Legacy `email` still works. Failed attempts return `Invalid email, username, or password`.
