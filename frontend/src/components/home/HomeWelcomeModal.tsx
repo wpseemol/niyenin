@@ -80,8 +80,8 @@ export default function HomeWelcomeModal({
     if (!isOpen) return null;
 
     const progress = secondsLeft / countdownSeconds;
-    const ringSize = 52;
-    const stroke = 3;
+    const ringSize = 68;
+    const stroke = 3.5;
     const radius = (ringSize - stroke) / 2;
     const circumference = 2 * Math.PI * radius;
     const dashOffset = circumference * (1 - progress);
@@ -155,7 +155,7 @@ export default function HomeWelcomeModal({
 
                     <div className="relative flex flex-col items-center md:items-start justify-center gap-4 p-6 sm:p-8 text-center md:text-left">
                         <div
-                            className="relative shrink-0"
+                            className="relative size-[68px] shrink-0"
                             aria-live="polite"
                             aria-atomic="true"
                             aria-label={`${secondsLeft} seconds remaining`}
@@ -164,7 +164,7 @@ export default function HomeWelcomeModal({
                                 width={ringSize}
                                 height={ringSize}
                                 viewBox={`0 0 ${ringSize} ${ringSize}`}
-                                className="-rotate-90"
+                                className="size-full -rotate-90"
                                 aria-hidden="true"
                             >
                                 <circle
@@ -185,14 +185,14 @@ export default function HomeWelcomeModal({
                                     strokeLinecap="round"
                                     strokeDasharray={circumference}
                                     strokeDashoffset={dashOffset}
-                                    className="transition-[stroke-dashoffset] duration-1000 linear"
+                                    className="transition-[stroke-dashoffset] duration-1000 ease-linear"
                                 />
                             </svg>
-                            <div className="absolute inset-0 flex flex-col items-center justify-center">
-                                <span className="text-sm font-bold text-brand-primary leading-none tabular-nums">
+                            <div className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 pt-0.5">
+                                <span className="text-[22px] font-extrabold leading-none tracking-tight text-brand-primary tabular-nums">
                                     {secondsLeft}
                                 </span>
-                                <span className="text-2 font-semibold uppercase tracking-wide text-text-secondary mt-0.5">
+                                <span className="text-[10px] font-semibold uppercase leading-none tracking-[0.16em] text-text-secondary">
                                     sec
                                 </span>
                             </div>

@@ -5,6 +5,10 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Welcome popup countdown ring
+
+- `src/components/home/HomeWelcomeModal.tsx`: the countdown circle is larger, the seconds number is bigger, and `sec` uses a real small font size so it no longer spills out of the ring.
+
 ### Footer: compact on private pages, company links on public ones
 
 - `src/components/home/Footer.tsx`: account, wishlist, cart, checkout, login, register and offline pages show a compact footer (copyright, Terms, Privacy, Contact). Public pages keep the full footer and gain a Company row linking About, Contact, FAQ, Terms and Privacy for search engines. Extra space at the bottom keeps the footer clear of the mobile tab bar and the scroll-to-top button.
