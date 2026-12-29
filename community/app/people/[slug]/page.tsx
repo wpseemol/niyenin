@@ -99,15 +99,7 @@ export default function PersonPage() {
               <AuthorName author={person} />
             </h1>
             <p className="mt-1 text-sm text-text-secondary">
-              {person.shop
-                ? "Verified store"
-                : person.role === "vendor"
-                  ? "Verified vendor"
-                  : person.role === "super_admin" || person.role === "admin" || person.role === "moderator"
-                    ? "Verified staff"
-                    : person.verified
-                      ? "Verified buyer"
-                      : "Member"}
+              {person.verified ? "Verified" : "Not verified"}
             </p>
             <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-text-secondary">
               {stats.map((stat) => (

@@ -16,7 +16,7 @@ export function PostCard({ post, onChange }: { post: CommunityPost; onChange: (c
       <div className="flex p-4">
         <AuthorLink
           author={post.author}
-          note={`${post.author.shop ? "Store" : "Member"} · ${timeAgo(post.created_at)}`}
+          note={`${post.author.verified ? "Verified" : "Not verified"} · ${timeAgo(post.created_at)}`}
         />
       </div>
       {post.media.length > 0 && post.body && (

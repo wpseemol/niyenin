@@ -37,8 +37,6 @@ export const communityLiveInclude = {
   },
 } satisfies Prisma.CommunityLiveInclude;
 
-const STAFF_ROLES = new Set(["super_admin", "admin", "moderator"]);
-
 type AuthorRow = Prisma.UserGetPayload<{ include: typeof communityAuthorInclude }>;
 type PostRow = Prisma.CommunityPostGetPayload<{ include: typeof communityPostInclude }>;
 type LiveRow = Prisma.CommunityLiveGetPayload<{ include: typeof communityLiveInclude }>;
@@ -59,12 +57,8 @@ export function toCommunityAuthor(user: AuthorRow) {
     id,
     /** Address of the user's page, `/people/<page>`. Only the id at the end is read. */
     page: name ? `${name}-${id}` : id,
-    /** Vendors, store owners, staff, and shoppers with a delivered and paid order. */
-    verified:
-      user.role === "vendor" ||
-      STAFF_ROLES.has(user.role) ||
-      Boolean(shop) ||
-      user.orders.length > 0,
+    /** True after a delivered and paid product order on this account. */
+    verified: user.orders.length > 0,
     first_name: user.first_name,
     last_name: user.last_name,
     username: user.username,

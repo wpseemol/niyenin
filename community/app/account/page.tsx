@@ -43,13 +43,6 @@ function profileValues(user: SessionUser): ProfileValues {
   };
 }
 
-function roleLabel(user: SessionUser) {
-  if (user.author.shop) return "Store";
-  if (user.role === "vendor") return "Vendor";
-  if (user.role === "super_admin" || user.role === "admin" || user.role === "moderator") return "Staff";
-  return "Member";
-}
-
 export default function AccountPage() {
   const router = useRouter();
   const { user, loading, logout } = useAuth();
@@ -95,15 +88,11 @@ export default function AccountPage() {
           <div>
             <h2 className="text-base font-semibold">Verified badge</h2>
             <p className="mt-1 max-w-xl text-sm leading-6 text-text-secondary">
-              {user.author.shop || user.role === "vendor" ? (
-                "Every Niyenin vendor is verified. The green tick shows next to your name."
-              ) : user.role === "super_admin" || user.role === "admin" || user.role === "moderator" ? (
-                "Staff accounts are already verified. The green tick shows next to your name."
-              ) : user.author.verified ? (
-                "You bought from the Niyenin shop, so you are verified. The green tick shows next to your name."
+              {user.author.verified ? (
+                "You bought a product from the shop, so you are verified. The green tick shows next to your name."
               ) : (
                 <>
-                  The green tick appears after a paid order from the shop is delivered.{" "}
+                  Buy a product from the shop to get verified. The green tick appears after that paid order is delivered.{" "}
                   <a href={`${STOREFRONT_URL}/shop`} className="font-semibold text-brand-primary hover:underline">
                     Go to the shop
                   </a>
@@ -224,7 +213,7 @@ function Profile({ user }: { user: SessionUser }) {
               <AuthorName author={user.author} />
             </p>
             <p className="mt-1 text-sm text-text-secondary">
-              {roleLabel(user)}
+              {user.author.verified ? "Verified" : "Not verified"}
               {user.username ? ` · @${user.username}` : ""}
             </p>
             {shop && (

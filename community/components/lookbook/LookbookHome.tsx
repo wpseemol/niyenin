@@ -202,7 +202,7 @@ function LookbookFeed({ q, tab, onTab }: { q: string; tab: Tab; onTab: (tab: Tab
             {makers.length === 0 && <li className="text-sm text-text-secondary">No makers on the wall yet.</li>}
             {makers.map((maker) => (
               <li key={maker.id}>
-                <AuthorLink author={maker} note={maker.shop ? "Store" : "Member"} />
+                <AuthorLink author={maker} note={maker.verified ? "Verified" : "Not verified"} />
               </li>
             ))}
           </ul>

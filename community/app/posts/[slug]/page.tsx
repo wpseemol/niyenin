@@ -217,7 +217,7 @@ export default function PostPage() {
                                 author={post.author}
                                 note={
                                     <>
-                                        {post.author.shop ? "Store" : "Member"}{" "}
+                                        {post.author.verified ? "Verified" : "Not verified"}{" "}
                                         ·{" "}
                                         <time dateTime={post.created_at}>
                                             {when(post.created_at)}

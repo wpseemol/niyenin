@@ -5,6 +5,11 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Lookbook verified tick follows purchases
+
+- `src/lib/community.ts`: `verified` is true only when the account has a delivered and paid order. Vendor, store, and staff roles no longer grant the tick.
+- `API.md`: documents the purchase rule.
+
 ### Lookbook profile links
 
 - `prisma/schema.prisma`, `prisma/migrations/20261229100000_community_profile_links`: community profiles store a WhatsApp number and Facebook, Instagram, YouTube, TikTok, X, and website links.

@@ -5,6 +5,11 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Same lookbook badge for every account
+
+- `app/account/page.tsx`, `app/people/[slug]/page.tsx`, `app/posts/[slug]/page.tsx`, `components/lookbook/PostCard.tsx`, `components/lookbook/LookbookHome.tsx`, `lib/types.ts`: account, posts, and public pages no longer say Staff, Vendor, Store, or Member. Each person is Verified or Not verified.
+- `AGENTS.md`: the verified tick comes from a delivered and paid product order.
+
 ### Account profile details
 
 - `app/account/page.tsx`: the account page is a profile editor. The photo sits in a header with Add photo or Change photo, and the form has personal details plus WhatsApp and social links.
