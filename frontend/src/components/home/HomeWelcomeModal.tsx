@@ -155,7 +155,7 @@ export default function HomeWelcomeModal({
 
                     <div className="relative flex flex-col items-center md:items-start justify-center gap-4 p-6 sm:p-8 text-center md:text-left">
                         <div
-                            className="relative size-[68px] shrink-0"
+                            className="relative size-17 shrink-0"
                             aria-live="polite"
                             aria-atomic="true"
                             aria-label={`${secondsLeft} seconds remaining`}
