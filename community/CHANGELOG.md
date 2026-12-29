@@ -5,6 +5,14 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Create account on the lookbook
+
+- `app/register/page.tsx`: shoppers can create an account here, with the same Google button and email form as sign-in. New accounts go on to set up their page.
+- `app/api/session/register/route.ts`: creates the account with `/api/auth/register` and starts the shared session. Tokens are not returned to the browser.
+- `lib/validators/community.ts`: name, email, and password checks, including confirm password on the form.
+- `app/login/page.tsx`: “Create an account” opens `/register` instead of the shop. The lookbook wall is shared from `components/auth/LookbookWall.tsx`.
+- `lib/authErrors.ts`, `AGENTS.md`: register error copy and the new session route.
+
 ### Staff accounts show as verified
 
 - `app/login/page.tsx`: removed the note “Stores and staff use email and password.”

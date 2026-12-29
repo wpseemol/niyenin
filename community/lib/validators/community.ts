@@ -26,6 +26,22 @@ export const loginSchema = z.object({
   totp_code: safe(z.string().trim().max(16)).optional(),
 });
 
+export const registerSchema = z.object({
+  first_name: safe(z.string().trim().min(1, "Enter your first name").max(100)),
+  last_name: safe(z.string().trim().min(1, "Enter your last name").max(100)),
+  email: safe(z.string().trim().email("Enter a valid email").max(255)),
+  password: safe(z.string().min(8, "Password must be at least 8 characters").max(128)),
+});
+
+export const registerFormSchema = registerSchema
+  .extend({
+    confirmPassword: safe(z.string().min(1, "Confirm your password").max(128)),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
 const optionalName = z.preprocess(
   (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
   safe(z.string().trim().min(1).max(100)).optional(),
@@ -87,6 +103,7 @@ export const liveStartSchema = z.object({
 
 export type ProfileValues = z.infer<typeof profileSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
+export type RegisterFormValues = z.infer<typeof registerFormSchema>;
 export type CreatePostValues = z.infer<typeof createPostSchema>;
 export type CommentValues = z.infer<typeof commentSchema>;
 export type LiveStartValues = z.infer<typeof liveStartSchema>;

@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { fetchCsrf } from "@/lib/api";
-import { STOREFRONT_URL } from "@/lib/site";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { loginSchema, type LoginValues } from "@/lib/validators/community";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { LookbookWall } from "@/components/auth/LookbookWall";
 import { SocialAuthButtons } from "@/components/auth/SocialAuthButtons";
 import { useSocialLogin } from "@/hooks/useSocialLogin";
-import { LookIcon, type LookIconName } from "@/components/ui/look-icon";
+import { LookIcon } from "@/components/ui/look-icon";
 import { btnPrimary, inputClass } from "@/lib/ui";
 import {
   Form,
@@ -22,36 +23,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-
-/** The lookbook wall, as an introduction: what you can do once you are in. */
-const WALL: { icon: LookIconName; title: string; text: string; tile: string; white?: boolean }[] = [
-  {
-    icon: "fashion",
-    title: "Post a look",
-    text: "A note, a photo set, or a short film.",
-    tile: "bg-brand-tint pt-6 pb-10",
-  },
-  {
-    icon: "pinned-product",
-    title: "Pin a product",
-    text: "Show people where it came from.",
-    tile: "border border-border-default bg-bg-surface",
-  },
-  {
-    icon: "go-live",
-    title: "Open a stage",
-    text: "Go live and talk with the room.",
-    tile: "bg-[#002603] text-white",
-    white: true,
-  },
-  {
-    icon: "makers",
-    title: "Meet the makers",
-    text: "Shoppers and stores share one wall.",
-    tile: "bg-brand-primary pt-6 pb-10 text-white",
-    white: true,
-  },
-];
 
 export default function LoginPage() {
   const router = useRouter();
@@ -108,19 +79,7 @@ export default function LoginPage() {
 
   return (
     <div className="grid overflow-hidden rounded-2xl border border-border-default bg-bg-surface lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <section className="order-2 border-t border-border-default bg-bg-subtle p-6 sm:p-8 lg:order-1 lg:border-r lg:border-t-0 lg:p-10">
-        <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">Niyenin Lookbook</p>
-        <h2 className="mt-2 max-w-sm text-2xl font-semibold leading-tight sm:text-3xl">Your spot on the wall is waiting.</h2>
-        <div className="mt-6 columns-1 gap-4 sm:columns-2">
-          {WALL.map((item) => (
-            <div key={item.title} className={cn("mb-4 break-inside-avoid rounded-xl p-5", item.tile)}>
-              <LookIcon name={item.icon} tone={item.white ? "white" : "theme"} className="size-7" />
-              <p className="mt-4 text-lg font-semibold leading-tight">{item.title}</p>
-              <p className={cn("mt-1 text-sm leading-6", item.white ? "text-white/85" : "text-text-secondary")}>{item.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <LookbookWall />
 
       <section className="order-1 flex flex-col justify-center p-6 sm:p-8 lg:order-2 lg:p-10">
         <h1 className="flex items-center gap-3 text-3xl font-semibold">
@@ -240,9 +199,9 @@ export default function LoginPage() {
         <div className="mt-6 space-y-2 border-t border-border-default pt-5 text-sm text-text-secondary">
           <p>
             New here?{" "}
-            <a href={`${STOREFRONT_URL}/register`} className="font-semibold text-brand-primary hover:underline">
-              Create an account on the shop
-            </a>
+            <Link href="/register" className="font-semibold text-brand-primary hover:underline">
+              Create an account
+            </Link>
           </p>
         </div>
       </section>

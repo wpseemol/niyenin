@@ -33,6 +33,11 @@ export function messageForAuthCode(code: string | undefined | null, fallback: st
       return "This email is already linked to a different sign-in method.";
     case "SOCIAL_LOGIN_RATE_LIMITED":
       return "Too many sign-in attempts. Try again in a few minutes.";
+    case "EMAIL_IN_USE":
+      return "An account with this email already exists. Sign in instead.";
+    case "REGISTER_IP_RATE_LIMITED":
+    case "REGISTER_ACCOUNT_RATE_LIMITED":
+      return "Too many accounts created. Try again later.";
     default:
       return fallback;
   }
