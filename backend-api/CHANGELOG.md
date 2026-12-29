@@ -5,6 +5,11 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Authors can edit a lookbook post
+
+- `src/routes/community.ts`, `src/validators/community.ts`: `PATCH /posts/:id` lets the author change the text and the pinned product. The slug stays. `DELETE /posts/:id/media/:mediaId` removes one photo or video and deletes the stored file. `POST /posts/:id/media` still attaches new files.
+- `API.md`: documents the edit and remove-media routes.
+
 ### Sharper resized avatars and lookbook photos
 
 - `src/lib/imageOptimize.ts`, `src/controllers/customerAuthController.ts`, `src/lib/communityMedia.ts`: avatar and lookbook photos are encoded at WebP quality 86 first, then stepped down only if the file is still over the size limit.

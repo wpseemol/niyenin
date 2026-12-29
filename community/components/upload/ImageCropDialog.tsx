@@ -153,13 +153,22 @@ export function ImageCropDialog({
         : (POST_ASPECTS.find((item) => item.id === aspectId)?.ratio ??
           (natural.height > 0 ? natural.width / natural.height : 1));
 
+    /** Crop window stays inset so the ring never sits on the stage edge. */
     const frame = useMemo(() => {
-        if (!stage.width || !stage.height) return { width: 0, height: 0 };
-        const inset = 28;
-        const maxW = Math.max(0, stage.width - inset);
-        const maxH = Math.max(0, stage.height - inset);
-        if (maxW / maxH > aspect) return { width: maxH * aspect, height: maxH };
-        return { width: maxW, height: maxW / aspect };
+        if (!stage.width || !stage.height) {
+            return { left: 0, top: 0, width: 0, height: 0 };
+        }
+        const pad = 32;
+        const maxW = Math.max(0, stage.width - pad * 2);
+        const maxH = Math.max(0, stage.height - pad * 2);
+        const width = maxW / maxH > aspect ? maxH * aspect : maxW;
+        const height = maxW / maxH > aspect ? maxH : maxW / aspect;
+        return {
+            left: (stage.width - width) / 2,
+            top: (stage.height - height) / 2,
+            width,
+            height,
+        };
     }, [aspect, stage]);
 
     const scale = useMemo(() => {
@@ -176,8 +185,14 @@ export function ImageCropDialog({
         const width = natural.width * nextScale;
         const height = natural.height * nextScale;
         return {
-            x: Math.min(0, Math.max(frame.width - width, next.x)),
-            y: Math.min(0, Math.max(frame.height - height, next.y)),
+            x: Math.min(
+                frame.left,
+                Math.max(frame.left + frame.width - width, next.x),
+            ),
+            y: Math.min(
+                frame.top,
+                Math.max(frame.top + frame.height - height, next.y),
+            ),
         };
     }
 
@@ -193,8 +208,8 @@ export function ImageCropDialog({
         setOffset(
             clamp(
                 {
-                    x: (frame.width - width) / 2,
-                    y: (frame.height - height) / 2,
+                    x: frame.left + (frame.width - width) / 2,
+                    y: frame.top + (frame.height - height) / 2,
                 },
                 nextScale,
             ),
@@ -208,21 +223,21 @@ export function ImageCropDialog({
     }
 
     useEffect(() => {
-        const key = `${natural.width}:${Math.round(frame.width)}:${Math.round(frame.height)}`;
+        const key = `${natural.width}:${Math.round(frame.left)}:${Math.round(frame.top)}:${Math.round(frame.width)}:${Math.round(frame.height)}`;
         if (!natural.width || !frame.width || placedKey.current === key) return;
         placedKey.current = key;
         center(zoom);
         // Recenter when the photo or crop frame first settles. Zoom recenters itself.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [frame.height, frame.width, natural.width]);
+    }, [frame.height, frame.left, frame.top, frame.width, natural.width]);
 
     const placed = natural.width && frame.width ? clamp(offset) : offset;
 
     useEffect(() => {
         if (!natural.width || !frame.width || dragging) return;
         const crop = {
-            x: Math.max(0, -placed.x / scale),
-            y: Math.max(0, -placed.y / scale),
+            x: Math.max(0, (frame.left - placed.x) / scale),
+            y: Math.max(0, (frame.top - placed.y) / scale),
             width: Math.min(natural.width, frame.width / scale),
             height: Math.min(natural.height, frame.height / scale),
         };
@@ -253,6 +268,8 @@ export function ImageCropDialog({
         dragging,
         file,
         frame.height,
+        frame.left,
+        frame.top,
         frame.width,
         maxEdge,
         minEdge,
@@ -273,8 +290,8 @@ export function ImageCropDialog({
 
     function cropArea(): CropArea {
         return {
-            x: Math.max(0, -placed.x / scale),
-            y: Math.max(0, -placed.y / scale),
+            x: Math.max(0, (frame.left - placed.x) / scale),
+            y: Math.max(0, (frame.top - placed.y) / scale),
             width: Math.min(natural.width, frame.width / scale),
             height: Math.min(natural.height, frame.height / scale),
         };
@@ -370,95 +387,107 @@ export function ImageCropDialog({
                 <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
                     <div
                         ref={stageRef}
-                        className="relative min-h-0 flex-1 bg-[#161816]"
+                        className={`relative min-h-0 flex-1 touch-none overflow-hidden bg-[#161816] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+                        onPointerDown={(event) => {
+                            event.currentTarget.setPointerCapture(
+                                event.pointerId,
+                            );
+                            drag.current = {
+                                x: event.clientX,
+                                y: event.clientY,
+                                ox: placed.x,
+                                oy: placed.y,
+                            };
+                            setDragging(true);
+                        }}
+                        onPointerMove={(event) => {
+                            if (!drag.current) return;
+                            setOffset(
+                                clamp({
+                                    x:
+                                        drag.current.ox +
+                                        (event.clientX - drag.current.x),
+                                    y:
+                                        drag.current.oy +
+                                        (event.clientY - drag.current.y),
+                                }),
+                            );
+                        }}
+                        onPointerUp={() => {
+                            drag.current = null;
+                            setDragging(false);
+                        }}
+                        onPointerCancel={() => {
+                            drag.current = null;
+                            setDragging(false);
+                        }}
                     >
+                        {url && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                                src={url}
+                                alt=""
+                                draggable={false}
+                                onLoad={(event) => {
+                                    setNatural({
+                                        width: event.currentTarget.naturalWidth,
+                                        height: event.currentTarget
+                                            .naturalHeight,
+                                    });
+                                }}
+                                className="pointer-events-none absolute max-w-none select-none"
+                                style={{
+                                    width: natural.width * scale,
+                                    height: natural.height * scale,
+                                    left: placed.x,
+                                    top: placed.y,
+                                }}
+                            />
+                        )}
                         <div
-                            className={`absolute touch-none overflow-hidden ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
-                            style={{
-                                width: frame.width,
-                                height: frame.height,
-                                left: (stage.width - frame.width) / 2,
-                                top: (stage.height - frame.height) / 2,
-                            }}
-                            onPointerDown={(event) => {
-                                event.currentTarget.setPointerCapture(
-                                    event.pointerId,
-                                );
-                                drag.current = {
-                                    x: event.clientX,
-                                    y: event.clientY,
-                                    ox: placed.x,
-                                    oy: placed.y,
-                                };
-                                setDragging(true);
-                            }}
-                            onPointerMove={(event) => {
-                                if (!drag.current) return;
-                                setOffset(
-                                    clamp({
-                                        x:
-                                            drag.current.ox +
-                                            (event.clientX - drag.current.x),
-                                        y:
-                                            drag.current.oy +
-                                            (event.clientY - drag.current.y),
-                                    }),
-                                );
-                            }}
-                            onPointerUp={() => {
-                                drag.current = null;
-                                setDragging(false);
-                            }}
-                            onPointerCancel={() => {
-                                drag.current = null;
-                                setDragging(false);
-                            }}
+                            aria-hidden
+                            className="pointer-events-none absolute inset-0"
                         >
-                            {url && (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                    src={url}
-                                    alt=""
-                                    draggable={false}
-                                    onLoad={(event) => {
-                                        setNatural({
-                                            width: event.currentTarget
-                                                .naturalWidth,
-                                            height: event.currentTarget
-                                                .naturalHeight,
-                                        });
-                                    }}
-                                    className="absolute max-w-none select-none"
-                                    style={{
-                                        width: natural.width * scale,
-                                        height: natural.height * scale,
-                                        left: placed.x,
-                                        top: placed.y,
-                                    }}
-                                />
-                            )}
+                            <span
+                                className={`absolute shadow-[0_0_0_9999px_rgba(10,12,10,0.58)] ${square ? "rounded-full" : ""}`}
+                                style={{
+                                    left: frame.left,
+                                    top: frame.top,
+                                    width: frame.width,
+                                    height: frame.height,
+                                }}
+                            />
                             <div
-                                aria-hidden
-                                className="pointer-events-none absolute inset-0"
+                                className={`absolute overflow-hidden ${square ? "rounded-full" : ""}`}
+                                style={{
+                                    left: frame.left,
+                                    top: frame.top,
+                                    width: frame.width,
+                                    height: frame.height,
+                                }}
                             >
                                 <span
-                                    className={`absolute inset-y-0 left-1/3 w-px bg-white/40 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
+                                    className={`absolute inset-y-0 left-1/3 w-px bg-white/45 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
                                 />
                                 <span
-                                    className={`absolute inset-y-0 left-2/3 w-px bg-white/40 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
+                                    className={`absolute inset-y-0 left-2/3 w-px bg-white/45 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
                                 />
                                 <span
-                                    className={`absolute inset-x-0 top-1/3 h-px bg-white/40 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
+                                    className={`absolute inset-x-0 top-1/3 h-px bg-white/45 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
                                 />
                                 <span
-                                    className={`absolute inset-x-0 top-2/3 h-px bg-white/40 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
+                                    className={`absolute inset-x-0 top-2/3 h-px bg-white/45 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
                                 />
-                                {square ? (
-                                    <span className="absolute inset-0 rounded-full shadow-[0_0_0_999px_rgba(10,11,10,0.55)] ring-1 ring-white" />
-                                ) : (
-                                    <span className="absolute inset-0 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.9)]" />
-                                )}
                             </div>
+                            <span
+                                className={`absolute ring-2 ring-white ${square ? "rounded-full" : ""}`}
+                                style={{
+                                    left: frame.left,
+                                    top: frame.top,
+                                    width: frame.width,
+                                    height: frame.height,
+                                }}
+                            />
                         </div>
                     </div>
 

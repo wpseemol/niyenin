@@ -16,6 +16,7 @@ import { decryptSecret } from "../lib/secretBox.js";
 import { isTwoFactorEnabled, verifyTotpCode } from "../lib/totp.js";
 import { toPublicUser, userWithAvatarInclude } from "../lib/user.js";
 import { currentMediaDisk } from "../config/storage.config.js";
+import { deleteMediaFile } from "../lib/storage/files.js";
 import {
   COMMUNITY_IMAGE_MAX_BYTES,
   COMMUNITY_IMAGE_MAX_FILES,
@@ -47,6 +48,7 @@ import {
 import {
   communityCommentSchema,
   communityCreatePostSchema,
+  communityUpdatePostSchema,
   communityFeedQuerySchema,
   communityFollowNotifySchema,
   communityLiveChatQuerySchema,
@@ -640,6 +642,78 @@ communityRouter.post(
     const fresh = await loadPost(id);
     if (existing === 0) notifyCommunityFollowers({ type: "post", actorId: post.user_id, postId: id });
     return res.json({ post: toCommunityPost(fresh!, false) });
+  }),
+);
+
+communityRouter.patch(
+  "/posts/:id",
+  requireAuth,
+  postLimiter,
+  validateBody(communityUpdatePostSchema),
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    if (!id) return res.status(404).json({ message: "Post not found" });
+    const post = await loadPost(id);
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    if (post.user_id !== req.auth!.userId) {
+      return res.status(403).json({ message: "You can only edit your own post" });
+    }
+    const body = String(req.body.body ?? "").trim();
+    const rawProduct = req.body.product_id;
+    const productId =
+      rawProduct === undefined
+        ? post.product_id
+        : rawProduct
+          ? parseBigIntId(rawProduct)
+          : null;
+    if (rawProduct && !productId) {
+      return res.status(400).json({ message: "Invalid product" });
+    }
+    if (productId && productId !== post.product_id) {
+      const product = await prisma.product.findFirst({
+        where: { id: productId, deleted_at: null, status: "active" },
+        select: { id: true },
+      });
+      if (!product) return res.status(400).json({ message: "Product is not available" });
+    }
+    const mediaCount = await prisma.communityPostMedia.count({ where: { post_id: id } });
+    if (!body && !productId && mediaCount === 0) {
+      return res.status(400).json({ message: "Write something, or keep a photo, a video or a product." });
+    }
+    await prisma.communityPost.update({
+      where: { id },
+      data: { body, product_id: productId },
+    });
+    const fresh = await loadPost(id);
+    const liked = await likedPostIds(req.auth!.userId, [id]);
+    return res.json({ post: toCommunityPost(fresh!, liked.has(id.toString())) });
+  }),
+);
+
+communityRouter.delete(
+  "/posts/:id/media/:mediaId",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    const mediaId = parseBigIntId(req.params.mediaId);
+    if (!id || !mediaId) return res.status(404).json({ message: "Post not found" });
+    const post = await loadPost(id);
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    if (post.user_id !== req.auth!.userId) {
+      return res.status(403).json({ message: "You can only edit your own post" });
+    }
+    const item = await prisma.communityPostMedia.findFirst({
+      where: { id: mediaId, post_id: id },
+      include: { media: true },
+    });
+    if (!item) return res.status(404).json({ message: "That photo or video is not on this post" });
+    await prisma.communityPostMedia.delete({ where: { id: item.id } });
+    await prisma.media.delete({ where: { id: item.media_id } }).catch(() => undefined);
+    await deleteMediaFile(item.media.file_path, item.media.file_name);
+    await refreshPostKind(id);
+    const fresh = await loadPost(id);
+    const liked = await likedPostIds(req.auth!.userId, [id]);
+    return res.json({ post: toCommunityPost(fresh!, liked.has(id.toString())) });
   }),
 );
 

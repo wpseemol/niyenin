@@ -5,6 +5,17 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Edit a post you made
+
+- `app/posts/[slug]/edit/page.tsx` (new): the author can change the text, product, photos and video. Saving writes the text with `PATCH`, attaches new files with the media upload, and removes dropped photos or video. Removing an attachment asks first.
+- `app/posts/[slug]/page.tsx`: the author sees Edit on their own post.
+- `AGENTS.md`: edit uses the post id, and the public link stays the slug.
+
+### Profile crop circle
+
+- `components/upload/ImageCropDialog.tsx`: the crop follows a standard cropper. The photo stays visible outside the circle, dimmed, and the bright circle is the part that is kept. The ring sits clear of the stage edges. Post crops use the same dimmed view outside the crop window.
+- `AGENTS.md`: crop keeps the photo visible outside the window.
+
 ### Crop photo dialog
 
 - `components/upload/ImageCropDialog.tsx`, `lib/prepareImage.ts`: the crop step is a photo editor. The picture sits on a large dark stage, shapes are chosen from ratio marks, and quality is Sharp, Balanced, or Smaller. Each choice shows the upload size, and the line under Quality says how much smaller or larger that is than the original photo. On a wide screen the controls sit beside the photo. The dialog opens above the page, so the phone menu does not cover Cancel and Use photo.

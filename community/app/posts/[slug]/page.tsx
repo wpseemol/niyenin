@@ -9,6 +9,7 @@ import {
     ArrowLeft,
     Check,
     MessageCircle,
+    Pencil,
     Send,
     Share2,
     Trash2,
@@ -362,6 +363,24 @@ export default function PostPage() {
                                     {copied ? "Link copied" : "Share"}
                                 </span>
                             </button>
+                            {user?.id === post.author.id && (
+                                <Link
+                                    href={`/posts/${post.slug}/edit`}
+                                    aria-label="Edit this post"
+                                    title="Edit this post"
+                                    className={cn(
+                                        postAction,
+                                        "ml-auto cursor-pointer hover:bg-brand-primary/10 hover:text-brand-primary",
+                                    )}
+                                >
+                                    <Pencil
+                                        aria-hidden
+                                        strokeWidth={1.75}
+                                        className="size-5"
+                                    />
+                                    Edit
+                                </Link>
+                            )}
                             {canDelete && (
                                 <button
                                     type="button"
@@ -370,7 +389,9 @@ export default function PostPage() {
                                     title="Delete this post"
                                     className={cn(
                                         postAction,
-                                        "ml-auto cursor-pointer hover:bg-error/10 hover:text-error",
+                                        user?.id === post.author.id
+                                            ? "cursor-pointer hover:bg-error/10 hover:text-error"
+                                            : "ml-auto cursor-pointer hover:bg-error/10 hover:text-error",
                                     )}
                                 >
                                     <Trash2

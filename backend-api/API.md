@@ -1970,7 +1970,9 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | GET | `/api/v1/community/feed` | optional | `q`, `kind`, `cursor`, `limit`, `following=1` (needs login; only followed pages). Returns `posts`, `lives`, `next_cursor` |
 | GET | `/api/v1/community/posts/:id` | optional | `:id` is the post `slug` or its id. Returns `post`, `comments`, `author_following` and `author_live` (`{ id, title }` or `null`) |
 | POST | `/api/v1/community/posts` | Bearer | `{ body, product_id?, media_pending? }`. Send `media_pending: true` when files follow, so followers are notified after the upload. The `slug` is made by the server and never changes |
-| POST | `/api/v1/community/posts/:id/media` | Bearer | multipart `images` (≤6, ≤2 MB each, resized) and/or `video` (MP4/WebM ≤20 MB) |
+| PATCH | `/api/v1/community/posts/:id` | Bearer | Author only. `{ body, product_id? }`. `product_id` null or `""` removes the pin. The slug does not change. A post must keep text, a product, or at least one photo or video |
+| POST | `/api/v1/community/posts/:id/media` | Bearer | multipart `images` (≤6, ≤2 MB each, resized) and/or `video` (MP4/WebM ≤20 MB). Author only. Used when the post is created and when it is edited |
+| DELETE | `/api/v1/community/posts/:id/media/:mediaId` | Bearer | Author only. `:mediaId` is the post media id from `GET /posts/:id`. Removes that photo or video and deletes the stored file |
 | DELETE | `/api/v1/community/posts/:id` | Bearer | Author or moderator+ |
 | POST | `/api/v1/community/posts/:id/react` | Bearer | Toggle like |
 | POST | `/api/v1/community/posts/:id/comments` | Bearer | `{ body }` |
