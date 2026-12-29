@@ -171,47 +171,29 @@ export function ImageCropDialog({
         };
     }, [aspect, stage]);
 
-    /**
-     * Zoom 1 fills the stage so the photo stays visible around the crop.
-     * The scale stays low enough that the kept crop is still at least minEdge.
-     */
+    /** Zoom 1 fits the photo to the crop window, so the face is not enlarged. */
     const baseScale = useMemo(() => {
-        if (!natural.width || !frame.width || !stage.width) return 1;
-        const coverCrop = Math.max(
+        if (!natural.width || !frame.width) return 1;
+        return Math.max(
             frame.width / natural.width,
             frame.height / natural.height,
         );
-        const coverStage = Math.max(
-            stage.width / natural.width,
-            stage.height / natural.height,
-        );
-        const maxForMinCrop =
-            Math.min(frame.width, frame.height) / Math.max(1, minEdge);
-        return Math.max(coverCrop, Math.min(coverStage, maxForMinCrop));
-    }, [frame, minEdge, natural, stage]);
+    }, [frame, natural]);
 
     const scale = baseScale * zoom;
 
     function clamp(next: { x: number; y: number }, nextScale = scale) {
         const width = natural.width * nextScale;
         const height = natural.height * nextScale;
-        const axis = (
-            pos: number,
-            displayed: number,
-            stageSize: number,
-            cropStart: number,
-            cropSize: number,
-        ) => {
-            const fillsStage = displayed >= stageSize - 0.5;
-            const min = fillsStage
-                ? stageSize - displayed
-                : cropStart + cropSize - displayed;
-            const max = fillsStage ? 0 : cropStart;
-            return Math.min(max, Math.max(min, pos));
-        };
         return {
-            x: axis(next.x, width, stage.width, frame.left, frame.width),
-            y: axis(next.y, height, stage.height, frame.top, frame.height),
+            x: Math.min(
+                frame.left,
+                Math.max(frame.left + frame.width - width, next.x),
+            ),
+            y: Math.min(
+                frame.top,
+                Math.max(frame.top + frame.height - height, next.y),
+            ),
         };
     }
 

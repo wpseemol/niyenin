@@ -13,7 +13,7 @@ Format: date heading, then one bullet per change with the files touched.
 
 ### Profile crop circle
 
-- `components/upload/ImageCropDialog.tsx`: the crop follows a standard cropper. The photo stays visible outside the circle, dimmed, and the bright circle is the part that is kept. The ring sits clear of the stage edges. Post crops use the same dimmed view outside the crop window.
+- `components/upload/ImageCropDialog.tsx`: the crop follows a standard cropper. The photo stays visible outside the circle, dimmed, and the bright circle is the part that is kept. The ring sits clear of the stage edges. Post crops use the same dimmed view outside the crop window. Zoom 1 fits the photo to the crop window, so the picture opens at its normal size.
 - `AGENTS.md`: crop keeps the photo visible outside the window.
 
 ### Crop photo dialog
