@@ -107,6 +107,9 @@ export const staffLoginAccountLimiter = loginAccountLimiterFor([
   "username",
 ]);
 
+/** Lookbook login reads `identifier`, then `email`. */
+export const communityLoginAccountLimiter = loginAccountLimiterFor(["identifier", "email"]);
+
 export const registerIpLimiter = rateLimit({
   name: "REGISTER_IP",
   max: 10,

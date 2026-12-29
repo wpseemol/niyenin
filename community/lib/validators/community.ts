@@ -7,8 +7,21 @@ const safe = (schema: z.ZodString) =>
     if (reason) ctx.addIssue({ code: "custom", message: reason });
   });
 
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const usernamePattern = /^@?[a-zA-Z0-9._-]{3,50}$/;
+
 export const loginSchema = z.object({
-  email: safe(z.string().trim().email("Enter a valid email").max(255)),
+  identifier: safe(
+    z
+      .string()
+      .trim()
+      .min(1, "Enter your email or username")
+      .max(255)
+      .refine(
+        (value) => (value.includes("@") && !value.startsWith("@") ? emailPattern.test(value) : usernamePattern.test(value)),
+        "Enter a valid email or username",
+      ),
+  ),
   password: safe(z.string().min(1, "Enter your password").max(128)),
   totp_code: safe(z.string().trim().max(16)).optional(),
 });

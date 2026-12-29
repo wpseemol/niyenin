@@ -61,7 +61,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "", totp_code: "" },
+    defaultValues: { identifier: "", password: "", totp_code: "" },
   });
   const busy = form.formState.isSubmitting;
   const finishSocial = useCallback(async () => {
@@ -151,15 +151,27 @@ export default function LoginPage() {
         ) : null}
 
         <Form {...form}>
-          <form method="post" onSubmit={form.handleSubmit(onSubmit)} className={cn("space-y-4", social.hasAny ? "" : "mt-6")} noValidate>
+          <form
+            method="post"
+            onSubmit={form.handleSubmit(onSubmit, () => setError(null))}
+            className={cn("space-y-4", social.hasAny ? "" : "mt-6")}
+            noValidate
+          >
             <FormField
               control={form.control}
-              name="email"
+              name="identifier"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>Email or username</FormLabel>
                   <FormControl>
-                    <input {...field} type="email" autoComplete="email" className={cn(inputClass, "py-2.5")} />
+                    <input
+                      {...field}
+                      type="text"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      className={cn(inputClass, "py-2.5")}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

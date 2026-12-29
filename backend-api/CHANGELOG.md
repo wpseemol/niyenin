@@ -3,6 +3,14 @@
 Every change made to this app is recorded here, newest first.
 Format: date heading, then one bullet per change with the files touched.
 
+## 2026-12-29
+
+### Lookbook login accepts a username
+
+- `src/validators/community.ts`, `src/routes/community.ts`: `POST /api/v1/community/auth/login` accepts `identifier` as an email or username. Legacy `email` still works. Failed attempts return `Invalid email, username, or password`.
+- `src/lib/rateLimit.ts`: lookbook login shares the per-account sign-in limit, keyed on `identifier` then `email`.
+- `API.md`: login row updated.
+
 ## 2026-12-28
 
 ### Community: real-time notifications

@@ -4,13 +4,22 @@ import { withSafeInput } from "./customerAuth.js";
 const safe = (min: number, max: number) =>
   withSafeInput(z.string().trim().min(min).max(max));
 
-export const communityLoginSchema = z.object({
-  email: withSafeInput(z.string().trim().email().max(255)),
-  password: withSafeInput(z.string().min(1).max(128)),
-  totp_code: withSafeInput(z.string().trim().max(16)).optional(),
-  captchaToken: z.string().trim().max(4096).optional(),
-  csrfToken: z.string().trim().max(512).optional(),
-});
+const loginId = withSafeInput(z.string().trim().min(1).max(255));
+
+/** Email or username. `email` stays accepted so an older lookbook build still signs in. */
+export const communityLoginSchema = z
+  .object({
+    identifier: loginId.optional(),
+    email: loginId.optional(),
+    password: withSafeInput(z.string().min(1).max(128)),
+    totp_code: withSafeInput(z.string().trim().max(16)).optional(),
+    captchaToken: z.string().trim().max(4096).optional(),
+    csrfToken: z.string().trim().max(512).optional(),
+  })
+  .refine((data) => Boolean(data.identifier || data.email), {
+    message: "Enter your email or username",
+    path: ["identifier"],
+  });
 
 export const communityRefreshSchema = z.object({
   refreshToken: withSafeInput(

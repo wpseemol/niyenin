@@ -8,7 +8,7 @@ import { uploadAvatar } from "../controllers/customerAuthController.js";
 import { AVATAR_MAX_BYTES } from "../lib/avatarImage.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { parseBigIntId } from "../utils/ids.js";
-import { rateLimit, loginIpLimiter } from "../lib/rateLimit.js";
+import { rateLimit, loginIpLimiter, communityLoginAccountLimiter } from "../lib/rateLimit.js";
 import { createUserSession, handleLogout, rotateUserSession } from "../lib/userSession.js";
 import { verifyPassword, verifyPasswordDummy } from "../lib/password.js";
 import { requireCaptchaIfEnabled } from "../lib/recaptcha.js";
@@ -121,6 +121,7 @@ communityRouter.post(
   "/auth/login",
   requireCsrf,
   loginIpLimiter,
+  communityLoginAccountLimiter,
   validateBody(communityLoginSchema),
   asyncHandler(async (req, res) => {
     const captcha = await requireCaptchaIfEnabled({
@@ -130,20 +131,26 @@ communityRouter.post(
     });
     if (!captcha.ok) return res.status(captcha.status).json(captcha.body);
 
-    const email = String(req.body.email).toLowerCase();
+    const raw = String(req.body.identifier || req.body.email || "")
+      .trim()
+      .replace(/^@/, "");
+    const loginId = raw.toLowerCase();
     const user = await prisma.user.findFirst({
-      where: { email, deleted_at: null },
+      where: {
+        deleted_at: null,
+        OR: [{ email: loginId }, { username: loginId }],
+      },
       include: userWithAvatarInclude,
     });
     if (!user) {
       await verifyPasswordDummy(req.body.password);
-      return res.status(401).json({ message: "Invalid email or password" });
+      return res.status(401).json({ message: "Invalid email, username, or password" });
     }
     if (!user.password) {
-      return res.status(401).json({ message: "Invalid email or password" });
+      return res.status(401).json({ message: "Invalid email, username, or password" });
     }
     if (!(await verifyPassword(req.body.password, user.password))) {
-      return res.status(401).json({ message: "Invalid email or password" });
+      return res.status(401).json({ message: "Invalid email, username, or password" });
     }
     if (user.status !== "active") {
       return res.status(403).json({ message: `Account is ${user.status}` });

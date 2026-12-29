@@ -1955,7 +1955,7 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 
 | Method | Path | Auth | Notes |
 |--------|------|------|--------|
-| POST | `/api/v1/community/auth/login` | CSRF | Email + password. Customers and vendors. `totp_code` when authenticator is on. |
+| POST | `/api/v1/community/auth/login` | CSRF | `{ identifier, password }` or legacy `{ email, password }`. `identifier` is the account email or username. Customers and vendors. `totp_code` when authenticator is on. Failed sign-in: `Invalid email, username, or password`. |
 | POST | `/api/v1/community/auth/refresh` | — | `{ refreshToken }` |
 | POST | `/api/v1/community/auth/logout` | optional | Revokes session |
 | GET | `/api/v1/community/me` | Bearer | Current user, with `author` (public view), `bio`, `city` and `is_new` (page not set up yet) |

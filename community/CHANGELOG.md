@@ -5,6 +5,10 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Email or username on the lookbook login
+
+- `app/login/page.tsx`, `lib/validators/community.ts`: the sign-in field accepts an email or a username, plus the password. Google, Facebook, and Apple stay above the form.
+
 ### Social sign-in on the lookbook login
 
 - `app/login/page.tsx`: Continue with Google, and with Facebook or Apple when those providers are on. Email and password stay below an Or divider. The old note that sent Google users to the shop is gone.
