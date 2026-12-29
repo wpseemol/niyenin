@@ -21,16 +21,38 @@ const POST_ASPECTS: AspectChoice[] = [
     { id: "wide", label: "Wide", ratio: 16 / 9 },
 ];
 
+const QUALITY = [
+    { id: "sharp", label: "Sharp", value: 0.92 },
+    { id: "balanced", label: "Balanced", value: 0.84 },
+    { id: "smaller", label: "Smaller", value: 0.7 },
+] as const;
+
 const RANGE =
-    "mx-0.5 h-8 w-[calc(100%-4px)] cursor-pointer appearance-none bg-transparent " +
-    "[&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--brand-primary)_var(--fill),var(--border-default)_var(--fill))] " +
-    "[&::-webkit-slider-thumb]:mt-[-6px] [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-bg-surface [&::-webkit-slider-thumb]:bg-brand-primary " +
-    "[&::-moz-range-track]:h-1 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-border-default " +
-    "[&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-bg-surface [&::-moz-range-thumb]:bg-brand-primary";
+    "h-8 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent " +
+    "[&::-webkit-slider-runnable-track]:h-[3px] [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--text-primary)_var(--fill),var(--border-default)_var(--fill))] " +
+    "[&::-webkit-slider-thumb]:mt-[-6.5px] [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-border-default [&::-webkit-slider-thumb]:bg-bg-surface [&::-webkit-slider-thumb]:shadow-sm " +
+    "[&::-moz-range-track]:h-[3px] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-border-default " +
+    "[&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-border-default [&::-moz-range-thumb]:bg-bg-surface";
 
 function fillStyle(value: number, min: number, max: number) {
     const fill = ((value - min) / (max - min)) * 100;
     return { "--fill": `${fill}%` } as CSSProperties;
+}
+
+function ShapeMark({ ratio }: { ratio: number | null }) {
+    const width = ratio == null ? 15 : ratio >= 1 ? 16 : 11;
+    const height = ratio == null ? 11 : ratio >= 1 ? Math.max(8, 16 / ratio) : 16;
+    return (
+        <span
+            aria-hidden
+            className="grid size-8 shrink-0 place-items-center rounded-md bg-bg-subtle"
+        >
+            <span
+                className="rounded-[2px] border border-current"
+                style={{ width, height }}
+            />
+        </span>
+    );
 }
 
 export function ImageCropDialog({
@@ -66,7 +88,7 @@ export function ImageCropDialog({
     const [aspectId, setAspectId] = useState(square ? "square" : "original");
     const [zoom, setZoom] = useState(1);
     const [offset, setOffset] = useState({ x: 0, y: 0 });
-    const [quality, setQuality] = useState(0.88);
+    const [quality, setQuality] = useState(0.84);
     const [busy, setBusy] = useState(false);
     const [dragging, setDragging] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -117,7 +139,7 @@ export function ImageCropDialog({
 
     const frame = useMemo(() => {
         if (!stage.width || !stage.height) return { width: 0, height: 0 };
-        const inset = 16;
+        const inset = 28;
         const maxW = Math.max(0, stage.width - inset);
         const maxH = Math.max(0, stage.height - inset);
         if (maxW / maxH > aspect) return { width: maxH * aspect, height: maxH };
@@ -163,6 +185,12 @@ export function ImageCropDialog({
         );
     }
 
+    function setZoomSafe(next: number) {
+        const value = Math.min(3, Math.max(1, next));
+        setZoom(value);
+        center(value);
+    }
+
     useEffect(() => {
         const key = `${natural.width}:${Math.round(frame.width)}:${Math.round(frame.height)}`;
         if (!natural.width || !frame.width || placedKey.current === key) return;
@@ -173,6 +201,14 @@ export function ImageCropDialog({
     }, [frame.height, frame.width, natural.width]);
 
     const placed = natural.width && frame.width ? clamp(offset) : offset;
+    const cropWidth =
+        natural.width && frame.width
+            ? Math.round(Math.min(natural.width, frame.width / scale))
+            : 0;
+    const cropHeight =
+        natural.height && frame.height
+            ? Math.round(Math.min(natural.height, frame.height / scale))
+            : 0;
 
     function cropArea(): CropArea {
         return {
@@ -205,14 +241,10 @@ export function ImageCropDialog({
         }
     }
 
-    const qualityName =
-        quality >= 0.9 ? "Sharp" : quality >= 0.8 ? "Balanced" : "Smaller file";
-    const stageRatio = Math.min(Math.max(aspect || 1, 0.78), 1.7);
-
     if (!mounted) return null;
 
     return createPortal(
-        <div className="fixed inset-0 z-100 flex items-end justify-center bg-black/50 sm:items-center sm:p-6">
+        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/55 sm:items-center sm:p-6">
             <button
                 type="button"
                 aria-label="Close crop"
@@ -223,20 +255,23 @@ export function ImageCropDialog({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="crop-title"
-                className="relative flex h-dvh w-full max-w-md flex-col bg-bg-surface sm:h-auto sm:max-h-[min(92dvh,720px)] sm:rounded-2xl sm:border sm:border-border-default sm:shadow-[0_18px_50px_rgba(17,17,19,0.22)]"
+                className="relative flex h-dvh w-full flex-col overflow-hidden bg-bg-surface sm:h-[min(88dvh,640px)] sm:w-[min(880px,calc(100vw-48px))] sm:rounded-2xl sm:border sm:border-border-default sm:shadow-[0_24px_60px_rgba(17,17,19,0.28)]"
             >
-                <div className="flex items-start justify-between gap-4 px-5 pb-3 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-5">
+                <div className="flex items-center justify-between gap-4 border-b border-border-default px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5">
                     <div className="min-w-0">
                         <h2
                             id="crop-title"
-                            className="text-[17px] font-semibold tracking-tight text-text-primary"
+                            className="text-[15px] font-semibold tracking-tight text-text-primary"
                         >
                             {title}
                         </h2>
-                        <p className="mt-1 text-[13px] leading-5 text-text-secondary">
+                        <p className="truncate text-[12px] leading-5 text-text-secondary">
                             {square
-                                ? "Move the photo until the face sits in the circle."
-                                : "Move the photo, then pick a shape."}
+                                ? "Drag to place the face in the circle."
+                                : "Drag to place the photo."}
+                            {cropWidth > 0
+                                ? ` ${cropWidth} × ${cropHeight}`
+                                : ""}
                         </p>
                     </div>
                     <button
@@ -261,195 +296,215 @@ export function ImageCropDialog({
                     </button>
                 </div>
 
-                {!square && (
+                <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
                     <div
-                        role="tablist"
-                        aria-label="Crop shape"
-                        className="mx-5 mb-3 flex border-b border-border-default"
+                        ref={stageRef}
+                        className="relative min-h-0 flex-1 bg-[#161816]"
                     >
-                        {POST_ASPECTS.map((item) => {
-                            const selected = aspectId === item.id;
-                            return (
-                                <button
-                                    key={item.id}
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={selected}
-                                    onClick={() => {
-                                        setAspectId(item.id);
-                                        setZoom(1);
-                                        placedKey.current = "";
-                                    }}
-                                    className={`-mb-px flex-1 border-b-2 px-1 pb-2 text-[13px] ${
-                                        selected
-                                            ? "border-text-primary font-semibold text-text-primary"
-                                            : "border-transparent font-medium text-text-secondary hover:text-text-primary"
-                                    }`}
-                                >
-                                    {item.label}
-                                </button>
-                            );
-                        })}
-                    </div>
-                )}
-
-                <div
-                    ref={stageRef}
-                    className="relative mx-auto max-h-[min(46dvh,340px)] shrink-0 overflow-hidden bg-[#141614]"
-                    style={{
-                        aspectRatio: String(stageRatio),
-                        width: `min(calc(100% - 2.5rem), calc(min(46dvh, 340px) * ${stageRatio}))`,
-                    }}
-                >
-                    <div
-                        className={`absolute touch-none overflow-hidden ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
-                        style={{
-                            width: frame.width,
-                            height: frame.height,
-                            left: (stage.width - frame.width) / 2,
-                            top: (stage.height - frame.height) / 2,
-                        }}
-                        onPointerDown={(event) => {
-                            event.currentTarget.setPointerCapture(
-                                event.pointerId,
-                            );
-                            drag.current = {
-                                x: event.clientX,
-                                y: event.clientY,
-                                ox: placed.x,
-                                oy: placed.y,
-                            };
-                            setDragging(true);
-                        }}
-                        onPointerMove={(event) => {
-                            if (!drag.current) return;
-                            setOffset(
-                                clamp({
-                                    x:
-                                        drag.current.ox +
-                                        (event.clientX - drag.current.x),
-                                    y:
-                                        drag.current.oy +
-                                        (event.clientY - drag.current.y),
-                                }),
-                            );
-                        }}
-                        onPointerUp={() => {
-                            drag.current = null;
-                            setDragging(false);
-                        }}
-                        onPointerCancel={() => {
-                            drag.current = null;
-                            setDragging(false);
-                        }}
-                    >
-                        {url && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                                src={url}
-                                alt=""
-                                draggable={false}
-                                onLoad={(event) => {
-                                    setNatural({
-                                        width: event.currentTarget.naturalWidth,
-                                        height: event.currentTarget
-                                            .naturalHeight,
-                                    });
-                                }}
-                                className="absolute max-w-none select-none"
-                                style={{
-                                    width: natural.width * scale,
-                                    height: natural.height * scale,
-                                    left: placed.x,
-                                    top: placed.y,
-                                }}
-                            />
-                        )}
                         <div
-                            aria-hidden
-                            className="pointer-events-none absolute inset-0"
+                            className={`absolute touch-none overflow-hidden ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+                            style={{
+                                width: frame.width,
+                                height: frame.height,
+                                left: (stage.width - frame.width) / 2,
+                                top: (stage.height - frame.height) / 2,
+                            }}
+                            onPointerDown={(event) => {
+                                event.currentTarget.setPointerCapture(
+                                    event.pointerId,
+                                );
+                                drag.current = {
+                                    x: event.clientX,
+                                    y: event.clientY,
+                                    ox: placed.x,
+                                    oy: placed.y,
+                                };
+                                setDragging(true);
+                            }}
+                            onPointerMove={(event) => {
+                                if (!drag.current) return;
+                                setOffset(
+                                    clamp({
+                                        x:
+                                            drag.current.ox +
+                                            (event.clientX - drag.current.x),
+                                        y:
+                                            drag.current.oy +
+                                            (event.clientY - drag.current.y),
+                                    }),
+                                );
+                            }}
+                            onPointerUp={() => {
+                                drag.current = null;
+                                setDragging(false);
+                            }}
+                            onPointerCancel={() => {
+                                drag.current = null;
+                                setDragging(false);
+                            }}
                         >
-                            <span
-                                className={`absolute inset-y-0 left-1/3 w-px bg-white/45 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
-                            />
-                            <span
-                                className={`absolute inset-y-0 left-2/3 w-px bg-white/45 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
-                            />
-                            <span
-                                className={`absolute inset-x-0 top-1/3 h-px bg-white/45 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
-                            />
-                            <span
-                                className={`absolute inset-x-0 top-2/3 h-px bg-white/45 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
-                            />
-                            {square ? (
-                                <span className="absolute inset-0 rounded-full shadow-[0_0_0_999px_rgba(12,13,12,0.58)] ring-1 ring-white" />
-                            ) : (
-                                <span className="absolute inset-0 shadow-[0_0_0_1px_rgba(255,255,255,0.88)]" />
+                            {url && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                    src={url}
+                                    alt=""
+                                    draggable={false}
+                                    onLoad={(event) => {
+                                        setNatural({
+                                            width: event.currentTarget
+                                                .naturalWidth,
+                                            height: event.currentTarget
+                                                .naturalHeight,
+                                        });
+                                    }}
+                                    className="absolute max-w-none select-none"
+                                    style={{
+                                        width: natural.width * scale,
+                                        height: natural.height * scale,
+                                        left: placed.x,
+                                        top: placed.y,
+                                    }}
+                                />
                             )}
+                            <div
+                                aria-hidden
+                                className="pointer-events-none absolute inset-0"
+                            >
+                                <span
+                                    className={`absolute inset-y-0 left-1/3 w-px bg-white/40 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
+                                />
+                                <span
+                                    className={`absolute inset-y-0 left-2/3 w-px bg-white/40 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
+                                />
+                                <span
+                                    className={`absolute inset-x-0 top-1/3 h-px bg-white/40 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
+                                />
+                                <span
+                                    className={`absolute inset-x-0 top-2/3 h-px bg-white/40 transition-opacity ${dragging ? "opacity-100" : "opacity-0"}`}
+                                />
+                                {square ? (
+                                    <span className="absolute inset-0 rounded-full shadow-[0_0_0_999px_rgba(10,11,10,0.55)] ring-1 ring-white" />
+                                ) : (
+                                    <span className="absolute inset-0 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.9)]" />
+                                )}
+                            </div>
                         </div>
                     </div>
+
+                    <aside className="shrink-0 border-t border-border-default bg-bg-surface px-4 py-3 sm:flex sm:w-[248px] sm:flex-col sm:border-l sm:border-t-0 sm:px-4 sm:py-4">
+                        {!square && (
+                            <div
+                                role="tablist"
+                                aria-label="Crop shape"
+                                className="mb-4 grid grid-cols-4 gap-1.5 sm:grid-cols-1"
+                            >
+                                {POST_ASPECTS.map((item) => {
+                                    const selected = aspectId === item.id;
+                                    return (
+                                        <button
+                                            key={item.id}
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={selected}
+                                            onClick={() => {
+                                                setAspectId(item.id);
+                                                setZoom(1);
+                                                placedKey.current = "";
+                                            }}
+                                            className={`flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] font-medium sm:flex-row sm:gap-2.5 sm:px-2 sm:text-[13px] ${
+                                                selected
+                                                    ? "bg-bg-subtle text-text-primary"
+                                                    : "text-text-secondary hover:bg-bg-subtle hover:text-text-primary"
+                                            }`}
+                                        >
+                                            <ShapeMark ratio={item.ratio} />
+                                            {item.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
+
+                        <div className="sm:mt-auto">
+                            <div className="flex items-baseline justify-between text-[12px]">
+                                <span className="font-medium text-text-primary">
+                                    Zoom
+                                </span>
+                                <span className="tabular-nums text-text-secondary">
+                                    {zoom.toFixed(1)}×
+                                </span>
+                            </div>
+                            <div className="mt-1 flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    aria-label="Zoom out"
+                                    onClick={() => setZoomSafe(zoom - 0.1)}
+                                    className="grid size-7 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-bg-subtle hover:text-text-primary"
+                                >
+                                    −
+                                </button>
+                                <input
+                                    type="range"
+                                    min={1}
+                                    max={3}
+                                    step={0.01}
+                                    value={zoom}
+                                    aria-label="Zoom"
+                                    aria-valuetext={`${zoom.toFixed(1)} times`}
+                                    onChange={(event) =>
+                                        setZoomSafe(Number(event.target.value))
+                                    }
+                                    style={fillStyle(zoom, 1, 3)}
+                                    className={RANGE}
+                                />
+                                <button
+                                    type="button"
+                                    aria-label="Zoom in"
+                                    onClick={() => setZoomSafe(zoom + 0.1)}
+                                    className="grid size-7 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-bg-subtle hover:text-text-primary"
+                                >
+                                    +
+                                </button>
+                            </div>
+
+                            <p className="mt-3 text-[12px] font-medium text-text-primary">
+                                Quality
+                            </p>
+                            <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-lg bg-bg-subtle p-1">
+                                {QUALITY.map((item) => {
+                                    const selected = quality === item.value;
+                                    return (
+                                        <button
+                                            key={item.id}
+                                            type="button"
+                                            onClick={() =>
+                                                setQuality(item.value)
+                                            }
+                                            className={`rounded-md px-1 py-1.5 text-[12px] font-medium ${
+                                                selected
+                                                    ? "bg-bg-surface text-text-primary shadow-sm"
+                                                    : "text-text-secondary hover:text-text-primary"
+                                            }`}
+                                        >
+                                            {item.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {error && (
+                            <p
+                                role="alert"
+                                className="mt-3 rounded-md border border-error/20 bg-error/5 px-3 py-2 text-sm text-error"
+                            >
+                                {error}
+                            </p>
+                        )}
+                    </aside>
                 </div>
 
-                <div className="space-y-2 px-5 pt-4">
-                    <label className="block">
-                        <span className="flex items-baseline justify-between text-[13px] text-text-primary">
-                            <span className="font-medium">Zoom</span>
-                            <span className="tabular-nums text-text-secondary">
-                                {zoom.toFixed(1)}×
-                            </span>
-                        </span>
-                        <input
-                            type="range"
-                            min={1}
-                            max={3}
-                            step={0.01}
-                            value={zoom}
-                            aria-valuetext={`${zoom.toFixed(1)} times`}
-                            onChange={(event) => {
-                                const next = Number(event.target.value);
-                                setZoom(next);
-                                center(next);
-                            }}
-                            style={fillStyle(zoom, 1, 3)}
-                            className={RANGE}
-                        />
-                    </label>
-                    <label className="block">
-                        <span className="flex items-baseline justify-between text-[13px] text-text-primary">
-                            <span className="font-medium">File size</span>
-                            <span className="text-text-secondary">
-                                {qualityName}
-                            </span>
-                        </span>
-                        <input
-                            type="range"
-                            min={0.6}
-                            max={0.95}
-                            step={0.01}
-                            value={quality}
-                            aria-valuetext={qualityName}
-                            onChange={(event) =>
-                                setQuality(Number(event.target.value))
-                            }
-                            style={fillStyle(quality, 0.6, 0.95)}
-                            className={RANGE}
-                        />
-                        <span className="flex justify-between text-[11px] text-text-secondary">
-                            <span>Smaller</span>
-                            <span>Sharper</span>
-                        </span>
-                    </label>
-                    {error && (
-                        <p
-                            role="alert"
-                            className="rounded-md border border-error/20 bg-error/5 px-3 py-2 text-sm text-error"
-                        >
-                            {error}
-                        </p>
-                    )}
-                </div>
-
-                <div className="mt-auto flex items-center justify-end gap-2 border-t border-border-default px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:pb-5">
+                <div className="flex items-center justify-end gap-2 border-t border-border-default px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5">
                     <button
                         type="button"
                         onClick={onCancel}
