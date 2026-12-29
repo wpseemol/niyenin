@@ -1960,7 +1960,7 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | POST | `/api/v1/community/auth/logout` | optional | Revokes session |
 | GET | `/api/v1/community/me` | Bearer | Current user, with `author` (public view), `bio`, `city` and `is_new` (page not set up yet) |
 | PATCH | `/api/v1/community/me/profile` | Bearer | `{ first_name, last_name, bio?, city? }`. Sets up the page the first time |
-| POST | `/api/v1/community/me/avatar` | Bearer | multipart `avatar` (JPEG/PNG/WebP/GIF, ≤5 MB, always resized to fit 400×400) |
+| POST | `/api/v1/community/me/avatar` | Bearer | multipart `avatar` (JPEG/PNG/WebP/GIF, ≤5 MB, always resized to fit 400×400). The lookbook crops this to a square before upload. |
 | GET | `/api/v1/community/people/:key` | optional | `:key` is the author's `page` (`name-<id>`) or id. `cursor`, `limit`. Returns `person` (counts, `following`, `live`), `posts`, `next_cursor`. 404 for customers who never used the community |
 | PUT / DELETE | `/api/v1/community/people/:key/follow` | Bearer | Follow / unfollow. Returns `{ following, notify, follower_count }` |
 | PATCH | `/api/v1/community/people/:key/follow` | Bearer | `{ notify: boolean }`: the page's bell. 409 when not following |

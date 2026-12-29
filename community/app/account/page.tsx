@@ -6,8 +6,10 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Camera, LogOut } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, uploadApi } from "@/lib/api";
 import { AVATAR_PRESET, checkCommunityImage } from "@/lib/imagePresets";
+import { ImageCropDialog } from "@/components/upload/ImageCropDialog";
+import { UploadProgress } from "@/components/upload/UploadProgress";
 import type { SessionUser } from "@/lib/types";
 import { profileSchema, type ProfileValues } from "@/lib/validators/community";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -105,6 +107,8 @@ function Profile({ user }: { user: SessionUser }) {
   const { refresh } = useAuth();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [cropFile, setCropFile] = useState<File | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const shop = user.author.shop;
@@ -127,11 +131,18 @@ function Profile({ user }: { user: SessionUser }) {
       setPhotoError(problem);
       return;
     }
+    setCropFile(file);
+  }
+
+  async function uploadPhoto(file: File) {
+    setCropFile(null);
     setUploading(true);
+    setProgress(0);
+    setPhotoError(null);
     try {
       const body = new FormData();
       body.append("avatar", file);
-      await api("v1/community/me/avatar", { method: "POST", body });
+      await uploadApi("v1/community/me/avatar", body, setProgress);
       await refresh();
     } catch (err) {
       setPhotoError(err instanceof Error ? err.message : "Could not upload the photo");
@@ -187,6 +198,19 @@ function Profile({ user }: { user: SessionUser }) {
                 }}
               />
               <p className="mt-2 text-xs text-text-secondary">{AVATAR_PRESET.hint}</p>
+              {uploading && <UploadProgress value={progress} label="Uploading photo" />}
+              {cropFile && (
+                <ImageCropDialog
+                  file={cropFile}
+                  title="Crop profile photo"
+                  square
+                  maxEdge={AVATAR_PRESET.maxEdge}
+                  maxBytes={AVATAR_PRESET.maxBytes}
+                  minEdge={200}
+                  onCancel={() => setCropFile(null)}
+                  onConfirm={(file) => void uploadPhoto(file)}
+                />
+              )}
             </>
           )}
           {photoError && (

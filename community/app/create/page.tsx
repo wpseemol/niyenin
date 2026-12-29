@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ImagePlus, Play, X } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, uploadApi } from "@/lib/api";
+import { ImageCropDialog } from "@/components/upload/ImageCropDialog";
+import { UploadProgress } from "@/components/upload/UploadProgress";
 import { checkCommunityImage, checkCommunityVideo, COMMUNITY_IMAGE_PRESET, COMMUNITY_VIDEO_PRESET } from "@/lib/imagePresets";
 import { createPostSchema, type CreatePostValues } from "@/lib/validators/community";
 import type { CommunityPost, CommunityProduct } from "@/lib/types";
@@ -35,6 +37,8 @@ export default function CreatePage() {
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<"idle" | "posting" | "uploading">("idle");
+  const [progress, setProgress] = useState(0);
+  const [cropQueue, setCropQueue] = useState<File[]>([]);
   const [startedAt] = useState(() => new Date().toISOString());
   const form = useForm<CreatePostValues>({
     resolver: zodResolver(createPostSchema),
@@ -62,13 +66,18 @@ export default function CreatePage() {
     let problem: string | null = null;
     for (const file of files) {
       const kind = file.type.startsWith("video/") ? "video" : "image";
+      const photoCount = next.filter((item) => item.kind === "image").length + cropQueue.length;
       const full =
         kind === "video"
           ? next.some((item) => item.kind === "video") && "A post can have one video. Remove the current one first."
-          : next.filter((item) => item.kind === "image").length >= MAX_PHOTOS && `A post can have up to ${MAX_PHOTOS} photos.`;
+          : photoCount >= MAX_PHOTOS && `A post can have up to ${MAX_PHOTOS} photos.`;
       const reason = full || (kind === "video" ? checkCommunityVideo(file) : await checkCommunityImage(file));
       if (reason) {
         problem ??= full ? reason : `${file.name}: ${reason}`;
+        continue;
+      }
+      if (kind === "image") {
+        setCropQueue((queue) => [...queue, file]);
         continue;
       }
       const url = URL.createObjectURL(file);
@@ -77,6 +86,13 @@ export default function CreatePage() {
     }
     setMedia(next);
     setError(problem);
+  }
+
+  function addCropped(file: File) {
+    const url = URL.createObjectURL(file);
+    urls.current.push(url);
+    setMedia((current) => [...current, { id: url, kind: "image", file, url }]);
+    setCropQueue((queue) => queue.slice(1));
   }
 
   function remove(item: Picked) {
@@ -116,10 +132,11 @@ export default function CreatePage() {
       if (media.length > 0) {
         createdId = post.id;
         setStep("uploading");
+        setProgress(0);
         const upload = new FormData();
         photos.forEach((item) => upload.append("images", item.file));
         if (video) upload.append("video", video.file);
-        await api(`v1/community/posts/${post.id}/media`, { method: "POST", body: upload });
+        await uploadApi(`v1/community/posts/${post.id}/media`, upload, setProgress);
       }
       router.push(`/posts/${post.slug}`);
     } catch (err) {
@@ -304,6 +321,22 @@ export default function CreatePage() {
               <p role="alert" className="mx-5 mb-4 rounded-lg border border-error/20 bg-error/5 px-3 py-2 text-sm text-error">
                 {error}
               </p>
+            )}
+            {step === "uploading" && (
+              <div className="mx-5 mb-4">
+                <UploadProgress value={progress} label="Uploading photos and video" />
+              </div>
+            )}
+            {cropQueue[0] && (
+              <ImageCropDialog
+                file={cropQueue[0]}
+                title="Crop photo"
+                maxEdge={COMMUNITY_IMAGE_PRESET.maxEdge}
+                maxBytes={COMMUNITY_IMAGE_PRESET.maxBytes}
+                minEdge={COMMUNITY_IMAGE_PRESET.minEdge}
+                onCancel={() => setCropQueue((queue) => queue.slice(1))}
+                onConfirm={addCropped}
+              />
             )}
 
             <div className="flex flex-wrap items-center gap-1 border-t border-border-default px-3 py-3">

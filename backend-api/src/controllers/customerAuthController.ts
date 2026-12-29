@@ -747,10 +747,16 @@ export async function uploadAvatar(req: Request, res: Response) {
 
   const validated = finalizeAvatarUpload(uploadBytes(file), file.mimetype);
   const finalized = validated.ok
-    ? await optimizeStoredUpload(validated, "avatar", AVATAR_MAX_BYTES, {
-        absoluteDir: USER_PHOTOS_DIR,
-        relativeDir: USER_PHOTOS_RELATIVE,
-      })
+    ? await optimizeStoredUpload(
+        validated,
+        "avatar",
+        AVATAR_MAX_BYTES,
+        {
+          absoluteDir: USER_PHOTOS_DIR,
+          relativeDir: USER_PHOTOS_RELATIVE,
+        },
+        [86, 76, 64],
+      )
     : validated;
   if (!finalized.ok) {
     return res.status(400).json({

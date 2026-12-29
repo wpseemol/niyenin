@@ -5,6 +5,10 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Sharper resized avatars and lookbook photos
+
+- `src/lib/imageOptimize.ts`, `src/controllers/customerAuthController.ts`, `src/lib/communityMedia.ts`: avatar and lookbook photos are encoded at WebP quality 86 first, then stepped down only if the file is still over the size limit.
+
 ### Staff are verified on the lookbook
 
 - `src/lib/community.ts`: `verified` is true for `super_admin`, `admin`, and `moderator`, as well as vendors, store owners, and shoppers with a delivered and paid order.

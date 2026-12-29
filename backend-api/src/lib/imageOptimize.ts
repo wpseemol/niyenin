@@ -220,8 +220,9 @@ export async function optimizeImageWithin(
   buffer: Buffer,
   preset: ImagePresetKey,
   maxBytes: number,
+  qualities: readonly number[] = [80, 68, 55],
 ): Promise<OptimizedImage | null> {
-  for (const quality of [80, 68, 55]) {
+  for (const quality of qualities) {
     const result = await optimizeImage(buffer, preset, quality);
     if (result.output.length <= maxBytes) return result;
     if (result.mime === "image/png") return null;
@@ -247,6 +248,7 @@ export async function optimizeStoredUpload(
   preset: ImagePresetKey,
   maxBytes: number,
   destination: { absoluteDir: string; relativeDir: string },
+  qualities?: readonly number[],
 ): Promise<FinalizedAvatarResult> {
   let optimized: OptimizedImage | null;
   try {
@@ -259,7 +261,7 @@ export async function optimizeStoredUpload(
       removeLocal(stored.absolutePath);
       return dims;
     }
-    optimized = await optimizeImageWithin(buffer, preset, maxBytes);
+    optimized = await optimizeImageWithin(buffer, preset, maxBytes, qualities);
   } catch {
     removeLocal(stored.absolutePath);
     return { ok: false, message: "Failed to process image", code: "IMAGE_PROCESS_FAILED" };

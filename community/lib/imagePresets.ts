@@ -1,8 +1,10 @@
 export const COMMUNITY_IMAGE_PRESET = {
   minEdge: 200,
   maxBytes: 2 * 1024 * 1024,
+  /** Longest edge sent to the server. The server still resizes to fit 1600×1600. */
+  maxEdge: 1600,
   accept: "image/jpeg,image/png,image/webp,image/gif",
-  hint: "JPEG, PNG, WebP, or GIF · max 2 MB · at least 200×200 · always resized on the server",
+  hint: "JPEG, PNG, WebP, or GIF · max 2 MB · at least 200×200 · crop and quality before upload · always resized on the server",
 };
 
 export const COMMUNITY_VIDEO_PRESET = {
@@ -13,8 +15,11 @@ export const COMMUNITY_VIDEO_PRESET = {
 
 export const AVATAR_PRESET = {
   maxBytes: 5 * 1024 * 1024,
+  /** Square crop. 800 px stays sharp, and the server still resizes to 400×400. */
+  maxEdge: 800,
+  aspect: 1,
   accept: COMMUNITY_IMAGE_PRESET.accept,
-  hint: "JPEG, PNG, WebP, or GIF · max 5 MB · at least 200×200 · always resized on the server",
+  hint: "JPEG, PNG, WebP, or GIF · max 5 MB · at least 200×200 · square crop · always resized on the server",
 };
 
 export async function checkCommunityImage(file: File, maxBytes = COMMUNITY_IMAGE_PRESET.maxBytes): Promise<string | null> {

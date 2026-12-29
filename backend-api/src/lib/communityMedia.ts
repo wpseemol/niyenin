@@ -147,7 +147,7 @@ export async function finalizeCommunityImage(
   }
 
   try {
-    const optimized = await optimizeImageWithin(buffer, "communityPost", COMMUNITY_IMAGE_MAX_BYTES);
+    const optimized = await optimizeImageWithin(buffer, "communityPost", COMMUNITY_IMAGE_MAX_BYTES, [86, 76, 64]);
     if (!optimized) {
       return reject("Each photo must be 2 MB or smaller after resize", "COMMUNITY_IMAGE_TOO_LARGE");
     }

@@ -5,6 +5,11 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Crop, smaller photos, and upload progress
+
+- `components/upload/ImageCropDialog.tsx`, `lib/prepareImage.ts`, `lib/imagePresets.ts`: choosing a photo opens a crop step. Profile photos stay square. Post photos can stay original or crop to 1:1, 4:5, or 16:9. A quality slider shrinks the file before it is sent. The server still resizes.
+- `app/account/page.tsx`, `app/create/page.tsx`, `components/upload/UploadProgress.tsx`, `lib/api.ts`: photo uploads show a progress bar.
+
 ### Create account on the lookbook
 
 - `app/register/page.tsx`: shoppers can create an account here, with the same Google button and email form as sign-in. New accounts go on to set up their page.
