@@ -402,11 +402,18 @@ export function ImageCropDialog({
                 <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
                     <div
                         ref={stageRef}
+                        aria-label="Crop photo"
+                        draggable={false}
                         className={`relative min-h-0 flex-1 touch-none overflow-hidden bg-[#161816] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+                        onDragStart={(event) => event.preventDefault()}
                         onPointerDown={(event) => {
-                            event.currentTarget.setPointerCapture(
-                                event.pointerId,
-                            );
+                            try {
+                                event.currentTarget.setPointerCapture(
+                                    event.pointerId,
+                                );
+                            } catch {
+                                // Capture can fail when the pointer is already gone.
+                            }
                             drag.current = {
                                 x: event.clientX,
                                 y: event.clientY,
