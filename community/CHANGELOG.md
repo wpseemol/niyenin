@@ -5,6 +5,10 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Crop photo dialog
+
+- `components/upload/ImageCropDialog.tsx`: the crop step is a quieter photo tool. The photo sits in a dark frame, shape choices are plain tabs, and zoom and file size use simple sliders. The dialog opens above the page, so the phone menu no longer covers Cancel and Use photo.
+
 ### Crop, smaller photos, and upload progress
 
 - `components/upload/ImageCropDialog.tsx`, `lib/prepareImage.ts`, `lib/imagePresets.ts`: choosing a photo opens a crop step. Profile photos stay square. Post photos can stay original or crop to 1:1, 4:5, or 16:9. A quality slider shrinks the file before it is sent. The server still resizes.
