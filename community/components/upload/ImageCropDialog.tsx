@@ -212,7 +212,7 @@ export function ImageCropDialog({
     if (!mounted) return null;
 
     return createPortal(
-        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 sm:items-center sm:p-6">
+        <div className="fixed inset-0 z-100 flex items-end justify-center bg-black/50 sm:items-center sm:p-6">
             <button
                 type="button"
                 aria-label="Close crop"
