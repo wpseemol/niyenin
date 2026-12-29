@@ -342,7 +342,7 @@ export default function EditPostPage() {
             )}
             {video && (
               <div className="relative overflow-hidden rounded-xl border border-border-default bg-black">
-                <VideoPlayer src={video.url} className="max-h-80 w-full" />
+                <VideoPlayer key={video.url} src={video.url} className="max-h-80 w-full" />
                 <button
                   type="button"
                   onClick={() => (keptVideo ? dropKept(keptVideo) : freshVideo && dropFresh(freshVideo))}

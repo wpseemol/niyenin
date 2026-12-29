@@ -22,7 +22,7 @@ export function PostMedia({ post }: { post: CommunityPost }) {
     <div>
       <div className="relative grid place-items-center overflow-hidden bg-bg-subtle">
         {item.kind === "video" ? (
-          <VideoPlayer key={item.id} src={item.url} className="max-h-[78vh] w-full" />
+          <VideoPlayer key={item.url} src={item.url} className="max-h-[78vh] w-full" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img

@@ -83,15 +83,6 @@ export function VideoPlayer({ src, className }: { src: string; className?: strin
   }
 
   useEffect(() => {
-    setPlaying(false);
-    setCurrent(0);
-    setDuration(0);
-    setBuffered(0);
-    setFailed(false);
-    setControls(true);
-  }, [src]);
-
-  useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
@@ -254,7 +245,8 @@ export function VideoPlayer({ src, className }: { src: string; className?: strin
 
           <div
             className={cn(
-              "absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-3 pb-2.5 pt-10 transition-opacity",
+              "absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-3 pt-10 transition-opacity",
+              fullscreen ? "pb-4" : "pb-2.5",
               showChrome ? "opacity-100" : "pointer-events-none opacity-0",
             )}
             onPointerDown={() => reveal(true)}
