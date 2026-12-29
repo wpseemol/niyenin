@@ -5,6 +5,13 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-29
 
+### Video player controls
+
+- `components/lookbook/VideoPlayer.tsx`: lookbook player with play, pause, seek, time, volume, mute, and full screen.
+- `components/lookbook/PostMedia.tsx`, `app/create/page.tsx`, `app/posts/[slug]/edit/page.tsx`: attached and posted videos use that player, so a clip can be watched before and after posting.
+- `components/lookbook/PostCard.tsx`: feed videos show a still frame and a play mark.
+- `AGENTS.md`: video playback uses `VideoPlayer`.
+
 ### Staff accounts stay verified
 
 - `app/account/page.tsx`, `lib/types.ts`, `AGENTS.md`: staff accounts show the verified tick. The page still does not print a staff or admin label. Other accounts stay verified only after a delivered and paid product order.

@@ -220,14 +220,17 @@ export function VideoPlayer({ src, className }: { src: string; className?: strin
       onPointerLeave={() => {
         if (playing) setControls(false);
       }}
-      className={cn("relative overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-brand-primary", className)}
+      className={cn(
+        "relative overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-brand-primary",
+        fullscreen ? "flex h-screen w-screen max-h-none items-center justify-center" : className,
+      )}
     >
       <video
         ref={videoRef}
         src={src}
         playsInline
         preload="metadata"
-        className="mx-auto max-h-[inherit] w-full bg-black object-contain"
+        className={cn("mx-auto w-full bg-black object-contain", fullscreen ? "max-h-full" : "max-h-[inherit]")}
         onClick={togglePlay}
         onError={() => setFailed(true)}
       />
