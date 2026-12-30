@@ -5,6 +5,10 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-30
 
+### Home feed no longer has a Following tab
+
+- `components/lookbook/LookbookHome.tsx`: removed the All posts / Following switch. The home page shows every post.
+
 ### Live stages directory, studio, and saved replays
 
 - `app/live/page.tsx`: stages page has a hero, live cards, an empty state, and a “Saved as video” row of ended stages.

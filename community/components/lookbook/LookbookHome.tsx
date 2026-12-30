@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import type { CommunityLive, CommunityPost } from "@/lib/types";
-import { cn } from "@/lib/utils";
 import type { LikeChange } from "@/components/lookbook/PostActions";
 import { PostCard } from "@/components/lookbook/PostCard";
 import { LiveStageCard } from "@/components/live/LiveStageCard";
@@ -14,26 +13,13 @@ import { AuthorAvatar, AuthorLink } from "@/components/ui/author";
 import { LookIcon } from "@/components/ui/look-icon";
 import { btnDark, btnOutline, btnPrimary, card } from "@/lib/ui";
 
-type Tab = "all" | "following";
-
 export function LookbookHome() {
   const params = useSearchParams();
   const q = params.get("q") ?? "";
-  const router = useRouter();
-  const { user } = useAuth();
-  const [tab, setTab] = useState<Tab>("all");
-  const shown = user ? tab : "all";
-  return (
-    <LookbookFeed
-      key={`${shown}:${q}`}
-      q={q}
-      tab={shown}
-      onTab={(next) => (next === "following" && !user ? router.push("/login") : setTab(next))}
-    />
-  );
+  return <LookbookFeed key={q} q={q} />;
 }
 
-function LookbookFeed({ q, tab, onTab }: { q: string; tab: Tab; onTab: (tab: Tab) => void }) {
+function LookbookFeed({ q }: { q: string }) {
   const { user } = useAuth();
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [lives, setLives] = useState<CommunityLive[]>([]);
@@ -42,7 +28,7 @@ function LookbookFeed({ q, tab, onTab }: { q: string; tab: Tab; onTab: (tab: Tab
 
   useEffect(() => {
     let cancelled = false;
-    const params = new URLSearchParams({ ...(q ? { q } : {}), ...(tab === "following" ? { following: "1" } : {}) });
+    const params = new URLSearchParams({ ...(q ? { q } : {}) });
     api<{ posts: CommunityPost[]; lives: CommunityLive[] }>(`v1/community/feed?${params}`)
       .then((data) => {
         if (cancelled) return;
@@ -59,7 +45,7 @@ function LookbookFeed({ q, tab, onTab }: { q: string; tab: Tab; onTab: (tab: Tab
     return () => {
       cancelled = true;
     };
-  }, [q, tab]);
+  }, [q]);
 
   const makers = useMemo(() => {
     const seen = new Map<string, CommunityPost["author"]>();
@@ -126,33 +112,9 @@ function LookbookFeed({ q, tab, onTab }: { q: string; tab: Tab; onTab: (tab: Tab
           </section>
         )}
 
-        <div role="group" aria-label="Which posts to show" className="flex gap-6 border-b border-border-default">
-          {(["all", "following"] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={tab === item}
-              onClick={() => onTab(item)}
-              className={cn(
-                "-mb-px cursor-pointer border-b-2 pb-2.5 text-sm font-semibold transition-colors",
-                tab === item
-                  ? "border-brand-primary text-text-primary"
-                  : "border-transparent text-text-secondary hover:text-text-primary",
-              )}
-            >
-              {item === "all" ? "All posts" : "Following"}
-            </button>
-          ))}
-        </div>
-
         {loading && <p className="text-sm text-text-secondary">Opening the lookbook…</p>}
         {error && <p className="rounded-xl border border-error/20 bg-error/5 px-4 py-3 text-sm text-error">{error}</p>}
-        {!loading && !error && posts.length === 0 && tab === "following" && (
-          <p className="py-10 text-center text-sm text-text-secondary">
-            {q ? "No matching posts from pages you follow." : "No posts here yet. Open a store or member page and follow it."}
-          </p>
-        )}
-        {!loading && !error && posts.length === 0 && tab === "all" && (
+        {!loading && !error && posts.length === 0 && (
           <div className="rounded-xl border border-dashed border-border-default bg-bg-subtle px-6 py-16 text-center">
             <p className="text-2xl font-semibold">The wall is quiet</p>
             <p className="mt-2 text-sm text-text-secondary">Be the first to pin a look, a film, or a note.</p>
