@@ -48,6 +48,13 @@ import {
   vendorIdForHost,
 } from "../lib/community.js";
 import {
+  CANDIDATE_LIMIT,
+  newFeedSeed,
+  rankCommunityFeed,
+  recordCommunityPostView,
+  shuffleWithSeed,
+} from "../lib/communityFeed.js";
+import {
   communityCommentSchema,
   communityCreatePostSchema,
   communityUpdatePostSchema,
@@ -108,6 +115,12 @@ const liveChatLimiter = rateLimit({
   max: 40,
   windowMs: 60 * 1000,
   message: "Slow down — too many live messages.",
+});
+const viewLimiter = rateLimit({
+  name: "COMMUNITY_POST_VIEW",
+  max: 180,
+  windowMs: 15 * 60 * 1000,
+  message: "Too many post views. Please try again later.",
 });
 
 function validationError(res: Response, message: string, errors?: unknown) {
@@ -421,14 +434,17 @@ communityRouter.get(
     if (!parsed.success) {
       return validationError(res, parsed.error.issues[0]?.message ?? "Invalid query");
     }
-    const { q, kind, cursor, limit, following } = parsed.data;
+    const { q, kind, cursor, limit, following, seed: seedQuery } = parsed.data;
     if (following && !req.auth) {
       return res.status(401).json({ message: "Sign in to see posts from pages you follow" });
     }
-    const cursorId = cursor ? parseBigIntId(cursor) : null;
+    const rankedHome = Boolean(req.auth) && !following;
+    const randomGuest = !req.auth && !following && !q;
+    const offset = rankedHome || randomGuest ? (cursor ? Number(cursor) : 0) : 0;
+    const cursorId = !rankedHome && !randomGuest && cursor ? parseBigIntId(cursor) : null;
 
     const lives =
-      !cursorId && kind !== "text" && kind !== "image" && kind !== "video" && kind !== "mixed"
+      !cursor && kind !== "text" && kind !== "image" && kind !== "video" && kind !== "mixed"
         ? await prisma.communityLive.findMany({
             where: { status: "live" },
             include: communityLiveInclude,
@@ -437,29 +453,88 @@ communityRouter.get(
           })
         : [];
 
-    const posts = await prisma.communityPost.findMany({
-      where: {
-        deleted_at: null,
-        ...(cursorId ? { id: { lt: cursorId } } : {}),
-        ...(kind && kind !== "live" ? { kind } : {}),
-        ...(following ? { author: { communityFollowers: { some: { follower_id: req.auth!.userId } } } } : {}),
-        ...(q
-          ? {
-              OR: [
-                { body: { contains: q } },
-                { author: { first_name: { contains: q } } },
-                { author: { last_name: { contains: q } } },
-                { product: { name: { contains: q } } },
-              ],
-            }
-          : {}),
-      },
-      include: communityPostInclude,
-      orderBy: { id: "desc" },
-      take: limit + 1,
-    });
+    const where = {
+      deleted_at: null,
+      ...(cursorId ? { id: { lt: cursorId } } : {}),
+      ...(kind && kind !== "live" ? { kind } : {}),
+      ...(following ? { author: { communityFollowers: { some: { follower_id: req.auth!.userId } } } } : {}),
+      ...(q
+        ? {
+            OR: [
+              { body: { contains: q } },
+              { author: { first_name: { contains: q } } },
+              { author: { last_name: { contains: q } } },
+              { product: { name: { contains: q } } },
+            ],
+          }
+        : {}),
+    };
 
-    const page = posts.slice(0, limit);
+    let pageIds: bigint[] = [];
+    let nextCursor: string | null = null;
+    let seed: number | undefined;
+
+    if (randomGuest) {
+      seed = seedQuery ?? newFeedSeed();
+      const rows = await prisma.communityPost.findMany({
+        where,
+        select: { id: true },
+        take: CANDIDATE_LIMIT,
+        orderBy: { id: "desc" },
+      });
+      const shuffled = shuffleWithSeed(
+        rows.map((row) => row.id),
+        seed,
+      );
+      pageIds = shuffled.slice(offset, offset + limit);
+      nextCursor = offset + limit < shuffled.length ? String(offset + limit) : null;
+    } else if (rankedHome) {
+      const rows = await prisma.communityPost.findMany({
+        where,
+        select: {
+          id: true,
+          user_id: true,
+          product_id: true,
+          kind: true,
+          like_count: true,
+          comment_count: true,
+          created_at: true,
+        },
+        take: CANDIDATE_LIMIT,
+        orderBy: { created_at: "desc" },
+      });
+      const ranked = await rankCommunityFeed(req.auth!.userId, rows);
+      pageIds = ranked.slice(offset, offset + limit).map((row) => row.id);
+      nextCursor = offset + limit < ranked.length ? String(offset + limit) : null;
+    } else {
+      const posts = await prisma.communityPost.findMany({
+        where,
+        include: communityPostInclude,
+        orderBy: { id: "desc" },
+        take: limit + 1,
+      });
+      const page = posts.slice(0, limit);
+      const liked = await likedPostIds(
+        req.auth?.userId,
+        page.map((row) => row.id),
+      );
+      return res.json({
+        lives: lives.map(toCommunityLive),
+        posts: page.map((row) => toCommunityPost(row, liked.has(row.id.toString()))),
+        next_cursor: posts.length > limit ? page[page.length - 1]?.id.toString() ?? null : null,
+      });
+    }
+
+    const unordered = pageIds.length
+      ? await prisma.communityPost.findMany({
+          where: { id: { in: pageIds }, deleted_at: null },
+          include: communityPostInclude,
+        })
+      : [];
+    const byId = new Map(unordered.map((row) => [row.id.toString(), row]));
+    const page = pageIds
+      .map((id) => byId.get(id.toString()))
+      .filter((row): row is NonNullable<typeof row> => Boolean(row));
     const liked = await likedPostIds(
       req.auth?.userId,
       page.map((row) => row.id),
@@ -467,7 +542,8 @@ communityRouter.get(
     return res.json({
       lives: lives.map(toCommunityLive),
       posts: page.map((row) => toCommunityPost(row, liked.has(row.id.toString()))),
-      next_cursor: posts.length > limit ? page[page.length - 1]?.id.toString() ?? null : null,
+      next_cursor: nextCursor,
+      ...(seed ? { seed } : {}),
     });
   }),
 );
@@ -494,6 +570,9 @@ communityRouter.get(
       orderBy: { started_at: "desc" },
     });
     const liked = await likedPostIds(req.auth?.userId, [post.id]);
+    if (req.auth) {
+      await recordCommunityPostView(req.auth.userId, post.id, post.user_id).catch(() => undefined);
+    }
     const comments = await prisma.communityComment.findMany({
       where: { post_id: id, deleted_at: null },
       include: { author: { include: communityAuthorInclude } },
@@ -748,6 +827,23 @@ communityRouter.delete(
       data: { deleted_at: new Date() },
     });
     return res.json({ message: "Post deleted" });
+  }),
+);
+
+communityRouter.post(
+  "/posts/:id/view",
+  requireAuth,
+  viewLimiter,
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    if (!id) return res.status(404).json({ message: "Post not found" });
+    const post = await prisma.communityPost.findFirst({
+      where: { id, deleted_at: null },
+      select: { id: true, user_id: true },
+    });
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    await recordCommunityPostView(req.auth!.userId, post.id, post.user_id);
+    return res.json({ ok: true });
   }),
 );
 

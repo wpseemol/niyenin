@@ -218,6 +218,7 @@ model User {
   communityPosts      CommunityPost[]
   communityComments   CommunityComment[]
   communityReactions  CommunityReaction[]
+  communityPostViews  CommunityPostView[]
   communityLives      CommunityLive[]
   communityLiveMessages CommunityLiveMessage[]
   communityProfile    CommunityProfile?
@@ -1714,6 +1715,7 @@ model CommunityPost {
   media     CommunityPostMedia[]
   comments  CommunityComment[]
   reactions CommunityReaction[]
+  views     CommunityPostView[]
   notifications CommunityNotification[]
 
   @@index([created_at])
@@ -1793,6 +1795,21 @@ model CommunityReaction {
 
   @@id([post_id, user_id])
   @@map("community_reactions")
+}
+
+/// Signed-in post opens and feed impressions. Used to rank the home feed.
+model CommunityPostView {
+  user_id        BigInt   @db.UnsignedBigInt
+  post_id        BigInt   @db.UnsignedBigInt
+  view_count     Int      @default(1)
+  last_viewed_at DateTime @default(now())
+
+  user User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  post CommunityPost @relation(fields: [post_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, post_id])
+  @@index([user_id, last_viewed_at])
+  @@map("community_post_views")
 }
 
 /// Live stage: any signed-in member or vendor can host. Chat + pinned products.

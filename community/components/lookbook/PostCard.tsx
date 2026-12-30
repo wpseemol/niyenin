@@ -8,11 +8,13 @@ import { AuthorLink } from "@/components/ui/author";
 import { LookIcon } from "@/components/ui/look-icon";
 import { STOREFRONT_URL } from "@/lib/site";
 import { card } from "@/lib/ui";
+import { usePostView } from "@/hooks/usePostView";
 
 /** One post in a feed. Place it inside CSS columns. */
 export function PostCard({ post, onChange }: { post: CommunityPost; onChange: (change: LikeChange) => void }) {
+  const viewRef = usePostView(post.id);
   return (
-    <article className={`${card} mb-4 break-inside-avoid overflow-hidden`}>
+    <article ref={viewRef} className={`${card} mb-4 break-inside-avoid overflow-hidden`}>
       <div className="flex p-4">
         <AuthorLink
           author={post.author}

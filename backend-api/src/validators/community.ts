@@ -40,6 +40,8 @@ export const communityFeedQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(40).default(20),
   /** `1`: only posts from pages the signed-in user follows. */
   following: z.literal("1").optional(),
+  /** Guest home feed shuffle. Same seed keeps the random order across pages. */
+  seed: z.coerce.number().int().min(1).max(1_000_000_000).optional(),
 });
 
 export const communityPersonQuerySchema = communityFeedQuerySchema.pick({ cursor: true, limit: true });

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import type { CommunityLive, CommunityPost } from "@/lib/types";
@@ -13,27 +13,56 @@ import { AuthorAvatar, AuthorLink } from "@/components/ui/author";
 import { LookIcon } from "@/components/ui/look-icon";
 import { btnDark, btnOutline, btnPrimary, card } from "@/lib/ui";
 
+const GUEST_SEED_KEY = "niyenin-lookbook-feed-seed";
+
+function guestFeedSeed() {
+  const saved = sessionStorage.getItem(GUEST_SEED_KEY);
+  if (saved && /^\d{1,10}$/.test(saved)) return saved;
+  const seed = String(Math.floor(Math.random() * 1_000_000_000) + 1);
+  sessionStorage.setItem(GUEST_SEED_KEY, seed);
+  return seed;
+}
+
+type FeedPage = {
+  posts: CommunityPost[];
+  lives: CommunityLive[];
+  next_cursor: string | null;
+  seed?: number;
+};
+
 export function LookbookHome() {
   const params = useSearchParams();
   const q = params.get("q") ?? "";
-  return <LookbookFeed key={q} q={q} />;
+  const { user, loading } = useAuth();
+  if (loading) return <p className="text-sm text-text-secondary">Opening the lookbook…</p>;
+  return <LookbookFeed key={`${q}:${user?.id ?? "guest"}`} q={q} signedIn={Boolean(user)} />;
 }
 
-function LookbookFeed({ q }: { q: string }) {
+function LookbookFeed({ q, signedIn }: { q: string; signedIn: boolean }) {
   const { user } = useAuth();
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [lives, setLives] = useState<CommunityLive[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const moreRef = useRef<HTMLDivElement | null>(null);
+
+  function feedParams(nextCursor?: string | null) {
+    const params = new URLSearchParams({ ...(q ? { q } : {}) });
+    if (!signedIn && !q) params.set("seed", guestFeedSeed());
+    if (nextCursor) params.set("cursor", nextCursor);
+    return params;
+  }
 
   useEffect(() => {
     let cancelled = false;
-    const params = new URLSearchParams({ ...(q ? { q } : {}) });
-    api<{ posts: CommunityPost[]; lives: CommunityLive[] }>(`v1/community/feed?${params}`)
+    api<FeedPage>(`v1/community/feed?${feedParams()}`)
       .then((data) => {
         if (cancelled) return;
         setPosts(data.posts);
         setLives(data.lives);
+        setCursor(data.next_cursor);
         setError(null);
       })
       .catch((err: Error) => {
@@ -45,7 +74,32 @@ function LookbookFeed({ q }: { q: string }) {
     return () => {
       cancelled = true;
     };
-  }, [q]);
+    // The first page is tied to this mount: search, login, and guest seed are in the key / session.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, signedIn]);
+
+  useEffect(() => {
+    const node = moreRef.current;
+    if (!node || !cursor || loading || loadingMore) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      setLoadingMore(true);
+      api<FeedPage>(`v1/community/feed?${feedParams(cursor)}`)
+        .then((data) => {
+          setPosts((current) => {
+            const seen = new Set(current.map((post) => post.id));
+            return [...current, ...data.posts.filter((post) => !seen.has(post.id))];
+          });
+          setCursor(data.next_cursor);
+        })
+        .catch((err: Error) => setError(err.message))
+        .finally(() => setLoadingMore(false));
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+    // feedParams reads the current search and guest seed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cursor, loading, loadingMore]);
 
   const makers = useMemo(() => {
     const seen = new Map<string, CommunityPost["author"]>();
@@ -130,6 +184,8 @@ function LookbookFeed({ q }: { q: string }) {
             <PostCard key={post.id} post={post} onChange={(change) => updatePost(post.id, change)} />
           ))}
         </div>
+        {cursor && <div ref={moreRef} className="h-8" aria-hidden />}
+        {loadingMore && <p className="text-sm text-text-secondary">Loading more looks…</p>}
       </div>
 
       <aside className="hidden space-y-4 lg:block">
