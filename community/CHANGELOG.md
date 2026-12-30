@@ -5,6 +5,14 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-30
 
+### Ended lives show on the profile as video posts
+
+- `components/lookbook/PostCard.tsx`, `app/posts/[slug]/page.tsx`: a saved live shows as a video post. For 10 minutes after the stage ends it is marked Live; after that it is a Replay.
+- `app/create/page.tsx`, `app/posts/[slug]/edit/page.tsx`, `components/create/AudiencePicker.tsx`: when a post is made or edited, the author picks Everyone can see or Only followers.
+- `app/posts/[slug]/page.tsx`: the author can unpublish or publish the post, and can still delete it.
+- `lib/types.ts`, `lib/validators/community.ts`: posts carry `audience`, `published`, and `live`.
+- `AGENTS.md`: live replays and who can see a post.
+
 ### Feed comments open in a popup
 
 - `components/lookbook/PostActions.tsx`, `PostCard.tsx`, `CommentsDialog.tsx`, `CommentThread.tsx`: on the home feed and people pages, the comment icon opens a popup. Readers can see other comments, reply, edit their own, and delete. The single post page keeps comments on the page and uses the same thread.

@@ -39,10 +39,14 @@ export type CommunityPost = {
   slug: string;
   body: string;
   kind: "text" | "image" | "video" | "mixed";
+  audience: "public" | "followers";
+  published: boolean;
   like_count: number;
   comment_count: number;
   liked: boolean;
   created_at: string;
+  /** Saved live recording. `fresh` is true for 10 minutes after the stage ends. */
+  live: { id: string; ended_at: string | null; fresh: boolean } | null;
   author: CommunityAuthor;
   product: CommunityProduct | null;
   media: CommunityMedia[];

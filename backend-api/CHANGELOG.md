@@ -5,6 +5,13 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-30
 
+### Ended live recordings become profile video posts
+
+- `prisma/schema.prisma`, `prisma/migrations/20261230233000_community_live_replay_posts`: posts can link to a live, set `audience` (`public` or `followers`), and be unpublished.
+- `src/lib/community.ts`, `src/routes/community.ts`: ending a live with a recording publishes a video post. Older recordings are filled in when the feed, a page, or stages load. Lists hide unpublished and followers-only posts from people who should not see them.
+- `src/validators/community.ts`: create and edit accept `audience` and `published`.
+- `API.md`: documents replay posts, audience, and unpublish.
+
 ### Community comments support replies, edits, and deletes
 
 - `prisma/schema.prisma`, `prisma/migrations/20261230230000_community_comment_replies`: comments can point at a parent and record `updated_at`.

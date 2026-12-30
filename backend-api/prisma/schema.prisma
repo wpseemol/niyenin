@@ -1707,16 +1707,21 @@ model CommunityPost {
   slug          String            @unique @db.VarChar(191)
   user_id       BigInt            @db.UnsignedBigInt
   product_id    BigInt?           @db.UnsignedBigInt
-  body          String            @db.Text
-  kind          CommunityPostKind @default(text)
-  like_count    Int               @default(0)
-  comment_count Int               @default(0)
-  created_at    DateTime          @default(now())
-  updated_at    DateTime          @updatedAt
+  body          String                 @db.Text
+  kind          CommunityPostKind      @default(text)
+  audience      CommunityPostAudience  @default(public)
+  published     Boolean                @default(true)
+  like_count    Int                    @default(0)
+  comment_count Int                    @default(0)
+  /// Set when this post is the saved recording of a live stage.
+  live_id       BigInt?                @unique @db.UnsignedBigInt
+  created_at    DateTime               @default(now())
+  updated_at    DateTime               @updatedAt
   deleted_at    DateTime?
 
   author    User                 @relation(fields: [user_id], references: [id], onDelete: Cascade)
   product   Product?             @relation(fields: [product_id], references: [id], onDelete: SetNull)
+  live      CommunityLive?       @relation(fields: [live_id], references: [id], onDelete: SetNull)
   media     CommunityPostMedia[]
   comments  CommunityComment[]
   reactions CommunityReaction[]
@@ -1726,7 +1731,13 @@ model CommunityPost {
   @@index([created_at])
   @@index([user_id, created_at])
   @@index([product_id])
+  @@index([published, audience])
   @@map("community_posts")
+}
+
+enum CommunityPostAudience {
+  public
+  followers
 }
 
 enum CommunityNotificationType {
@@ -1845,6 +1856,7 @@ model CommunityLive {
   products         CommunityLiveProduct[]
   messages         CommunityLiveMessage[]
   notifications CommunityNotification[]
+  post             CommunityPost?
 
   @@index([status, started_at])
   @@index([host_id, status])

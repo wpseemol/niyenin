@@ -36,12 +36,16 @@ import {
   communityMeInclude,
   communityProfileLinks,
   communityPostInclude,
+  communityPostListWhere,
+  canSeeCommunityPost,
+  backfillLiveReplayPosts,
   createCommunityPost,
   findCommunityPerson,
   followState,
   likedPostIds,
   listCommunityPostComments,
   openLiveWhere,
+  publishLiveReplay,
   refreshPostKind,
   toCommunityAuthor,
   toCommunityComment,
@@ -324,7 +328,8 @@ communityRouter.get(
     if (!person) return res.status(404).json({ message: "This page does not exist" });
 
     const { cursor, limit } = parsed.data;
-    const mine = { user_id: person.id, deleted_at: null };
+    await backfillLiveReplayPosts();
+    const mine = { user_id: person.id, ...communityPostListWhere(req.auth, person.id) };
     const [postCount, followerCount, followingCount, follow, live, rows] = await Promise.all([
       prisma.communityPost.count({ where: mine }),
       prisma.communityFollow.count({ where: { following_id: person.id, follower: { deleted_at: null, status: "active" } } }),
@@ -439,6 +444,7 @@ communityRouter.get(
     if (!parsed.success) {
       return validationError(res, parsed.error.issues[0]?.message ?? "Invalid query");
     }
+    await backfillLiveReplayPosts();
     const { q, kind, cursor, limit, following, seed: seedQuery } = parsed.data;
     if (following && !req.auth) {
       return res.status(401).json({ message: "Sign in to see posts from pages you follow" });
@@ -459,7 +465,7 @@ communityRouter.get(
         : [];
 
     const where = {
-      deleted_at: null,
+      ...communityPostListWhere(req.auth),
       ...(cursorId ? { id: { lt: cursorId } } : {}),
       ...(kind && kind !== "live" ? { kind } : {}),
       ...(following ? { author: { communityFollowers: { some: { follower_id: req.auth!.userId } } } } : {}),
@@ -532,7 +538,7 @@ communityRouter.get(
 
     const unordered = pageIds.length
       ? await prisma.communityPost.findMany({
-          where: { id: { in: pageIds }, deleted_at: null },
+          where: { id: { in: pageIds }, ...communityPostListWhere(req.auth) },
           include: communityPostInclude,
         })
       : [];
@@ -567,7 +573,9 @@ communityRouter.get(
       where: { ...(numericId ? { id: numericId } : { slug: key }), deleted_at: null },
       include: communityPostInclude,
     });
-    if (!post) return res.status(404).json({ message: "Post not found" });
+    if (!post || !(await canSeeCommunityPost(post, req.auth?.userId))) {
+      return res.status(404).json({ message: "Post not found" });
+    }
     const id = post.id;
     const authorLive = await prisma.communityLive.findFirst({
       where: { host_id: post.user_id, ...openLiveWhere() },
@@ -610,6 +618,7 @@ communityRouter.post(
       body,
       product_id: productId,
       kind: "text",
+      audience: req.body.audience === "followers" ? "followers" : "public",
     });
     if (!req.body.media_pending) {
       notifyCommunityFollowers({ type: "post", actorId: created.user_id, postId: created.id });
@@ -745,7 +754,7 @@ communityRouter.patch(
     if (post.user_id !== req.auth!.userId) {
       return res.status(403).json({ message: "You can only edit your own post" });
     }
-    const body = String(req.body.body ?? "").trim();
+    const body = req.body.body === undefined ? post.body : String(req.body.body ?? "").trim();
     const rawProduct = req.body.product_id;
     const productId =
       rawProduct === undefined
@@ -769,7 +778,12 @@ communityRouter.patch(
     }
     await prisma.communityPost.update({
       where: { id },
-      data: { body, product_id: productId },
+      data: {
+        body,
+        product_id: productId,
+        ...(req.body.audience ? { audience: req.body.audience } : {}),
+        ...(typeof req.body.published === "boolean" ? { published: req.body.published } : {}),
+      },
     });
     const fresh = await loadPost(id);
     const liked = await likedPostIds(req.auth!.userId, [id]);
@@ -833,9 +847,11 @@ communityRouter.post(
     if (!id) return res.status(404).json({ message: "Post not found" });
     const post = await prisma.communityPost.findFirst({
       where: { id, deleted_at: null },
-      select: { id: true, user_id: true },
+      select: { id: true, user_id: true, published: true, audience: true, deleted_at: true },
     });
-    if (!post) return res.status(404).json({ message: "Post not found" });
+    if (!post || !(await canSeeCommunityPost(post, req.auth?.userId))) {
+      return res.status(404).json({ message: "Post not found" });
+    }
     await recordCommunityPostView(req.auth!.userId, post.id, post.user_id);
     return res.json({ ok: true });
   }),
@@ -848,7 +864,9 @@ communityRouter.post(
     const id = parseBigIntId(req.params.id);
     if (!id) return res.status(404).json({ message: "Post not found" });
     const post = await prisma.communityPost.findFirst({ where: { id, deleted_at: null } });
-    if (!post) return res.status(404).json({ message: "Post not found" });
+    if (!post || !(await canSeeCommunityPost(post, req.auth?.userId))) {
+      return res.status(404).json({ message: "Post not found" });
+    }
     const existing = await prisma.communityReaction.findUnique({
       where: { post_id_user_id: { post_id: id, user_id: req.auth!.userId } },
     });
@@ -892,9 +910,11 @@ communityRouter.get(
     }
     const post = await prisma.communityPost.findFirst({
       where: { id, deleted_at: null },
-      select: { id: true, comment_count: true },
+      select: { id: true, user_id: true, published: true, audience: true, deleted_at: true, comment_count: true },
     });
-    if (!post) return res.status(404).json({ message: "Post not found" });
+    if (!post || !(await canSeeCommunityPost(post, req.auth?.userId))) {
+      return res.status(404).json({ message: "Post not found" });
+    }
     return res.json({
       comments: await listCommunityPostComments(id, parsed.data.limit ?? 400),
       comment_count: post.comment_count,
@@ -911,7 +931,9 @@ communityRouter.post(
     const id = parseBigIntId(req.params.id);
     if (!id) return res.status(404).json({ message: "Post not found" });
     const post = await prisma.communityPost.findFirst({ where: { id, deleted_at: null } });
-    if (!post) return res.status(404).json({ message: "Post not found" });
+    if (!post || !(await canSeeCommunityPost(post, req.auth?.userId))) {
+      return res.status(404).json({ message: "Post not found" });
+    }
     let parentId: bigint | null = null;
     let parentAuthorId: bigint | null = null;
     if (req.body.parent_id) {
@@ -963,8 +985,13 @@ communityRouter.patch(
     const id = parseBigIntId(req.params.id);
     const commentId = parseBigIntId(req.params.commentId);
     if (!id || !commentId) return res.status(404).json({ message: "Comment not found" });
-    const post = await prisma.communityPost.findFirst({ where: { id, deleted_at: null }, select: { id: true } });
-    if (!post) return res.status(404).json({ message: "Post not found" });
+    const post = await prisma.communityPost.findFirst({
+      where: { id, deleted_at: null },
+      select: { id: true, user_id: true, published: true, audience: true, deleted_at: true },
+    });
+    if (!post || !(await canSeeCommunityPost(post, req.auth?.userId))) {
+      return res.status(404).json({ message: "Post not found" });
+    }
     const existing = await prisma.communityComment.findFirst({
       where: { id: commentId, post_id: id, deleted_at: null },
       select: { id: true, user_id: true },
@@ -991,9 +1018,11 @@ communityRouter.delete(
     if (!id || !commentId) return res.status(404).json({ message: "Comment not found" });
     const post = await prisma.communityPost.findFirst({
       where: { id, deleted_at: null },
-      select: { id: true, user_id: true, comment_count: true },
+      select: { id: true, user_id: true, published: true, audience: true, deleted_at: true, comment_count: true },
     });
-    if (!post) return res.status(404).json({ message: "Post not found" });
+    if (!post || !(await canSeeCommunityPost(post, req.auth?.userId))) {
+      return res.status(404).json({ message: "Post not found" });
+    }
     const existing = await prisma.communityComment.findFirst({
       where: { id: commentId, post_id: id, deleted_at: null },
       select: { id: true, user_id: true, parent_id: true },
@@ -1042,7 +1071,9 @@ communityRouter.delete(
 
 communityRouter.get(
   "/lives",
-  asyncHandler(async (_req, res) => {
+  optionalAuth,
+  asyncHandler(async (req, res) => {
+    await backfillLiveReplayPosts();
     const [lives, replays] = await Promise.all([
       prisma.communityLive.findMany({
         where: { status: "live" },
@@ -1051,7 +1082,13 @@ communityRouter.get(
         take: 24,
       }),
       prisma.communityLive.findMany({
-        where: { status: "ended" },
+        where: {
+          status: "ended",
+          OR: [
+            { post: { is: null } },
+            { post: { deleted_at: null, ...communityPostListWhere(req.auth) } },
+          ],
+        },
         include: communityLiveInclude,
         orderBy: { ended_at: "desc" },
         take: 12,
@@ -1220,6 +1257,10 @@ communityRouter.post(
       data: { status: "ended", ended_at: new Date() },
       include: communityLiveInclude,
     });
+    const replay = await publishLiveReplay(id);
+    if (replay) {
+      notifyCommunityFollowers({ type: "post", actorId: updated.host_id, postId: replay.id });
+    }
     return res.json({ live: toCommunityLive(updated) });
   }),
 );
@@ -1339,6 +1380,8 @@ communityRouter.get(
         where: {
           product_id: product.id,
           deleted_at: null,
+          published: true,
+          audience: "public",
           kind: { not: "text" },
           author: {
             OR: [

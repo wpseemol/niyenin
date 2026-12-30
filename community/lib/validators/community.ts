@@ -78,6 +78,7 @@ export const socialLoginSchema = z.discriminatedUnion("provider", [
 export const createPostSchema = z.object({
   body: safe(z.string().trim().max(2000, "Keep it under 2000 characters")),
   product_id: z.string().trim().optional(),
+  audience: z.enum(["public", "followers"]),
 });
 
 export const commentSchema = z.object({

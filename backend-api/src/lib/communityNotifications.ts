@@ -28,7 +28,7 @@ function visibleTo(userId: bigint): Prisma.CommunityNotificationWhereInput {
   return {
     user_id: userId,
     actor: { deleted_at: null, status: "active" },
-    OR: [{ post_id: null }, { post: { deleted_at: null } }],
+    OR: [{ post_id: null }, { post: { deleted_at: null, published: true } }],
   };
 }
 

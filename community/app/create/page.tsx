@@ -13,6 +13,7 @@ import { createPostSchema, type CreatePostValues } from "@/lib/validators/commun
 import type { CommunityPost, CommunityProduct } from "@/lib/types";
 import { cn, formatTaka } from "@/lib/utils";
 import { ProductPicker, ProductThumb } from "@/components/create/ProductPicker";
+import { AudiencePicker } from "@/components/create/AudiencePicker";
 import { PostCard } from "@/components/lookbook/PostCard";
 import { VideoPlayer } from "@/components/lookbook/VideoPlayer";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -43,9 +44,10 @@ export default function CreatePage() {
   const [startedAt] = useState(() => new Date().toISOString());
   const form = useForm<CreatePostValues>({
     resolver: zodResolver(createPostSchema),
-    defaultValues: { body: "", product_id: "" },
+    defaultValues: { body: "", product_id: "", audience: "public" },
   });
   const body = useWatch({ control: form.control, name: "body" });
+  const audience = useWatch({ control: form.control, name: "audience" });
   const busy = step !== "idle";
   const photos = media.filter((item) => item.kind === "image");
   const video = media.find((item) => item.kind === "video");
@@ -129,6 +131,7 @@ export default function CreatePage() {
         body: JSON.stringify({
           body: values.body.trim(),
           product_id: values.product_id || null,
+          audience: values.audience,
           media_pending: media.length > 0,
         }),
       });
@@ -157,10 +160,13 @@ export default function CreatePage() {
     slug: "preview",
     body: body.trim() || (media.length > 0 ? "" : "Your text shows here"),
     kind: "text",
+    audience: audience ?? "public",
+    published: true,
     like_count: 0,
     comment_count: 0,
     liked: false,
     created_at: startedAt,
+    live: null,
     author: user.author,
     product,
     media: [...photos, ...(video ? [video] : [])].map((item) => ({
@@ -209,9 +215,11 @@ export default function CreatePage() {
                 <AuthorAvatar author={user.author} className="size-11" />
                 <div className="min-w-0">
                   <AuthorName author={user.author} className="text-sm font-semibold" />
-                  <p className="text-xs text-text-secondary">Everyone can see this post</p>
+                  <p className="text-xs text-text-secondary">Choose who can see this post</p>
                 </div>
               </div>
+
+              <AudiencePicker control={form.control} />
 
               <FormField
                 control={form.control}

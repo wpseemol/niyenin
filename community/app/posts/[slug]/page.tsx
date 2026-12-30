@@ -48,6 +48,7 @@ export default function PostPage() {
     const [notice, setNotice] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
     const [confirm, setConfirm] = useState(false);
+    const [unpublish, setUnpublish] = useState(false);
     const [busy, setBusy] = useState(false);
 
     useEffect(() => {
@@ -149,6 +150,23 @@ export default function PostPage() {
         }
     }
 
+    async function onPublish(published: boolean) {
+        setBusy(true);
+        setNotice(null);
+        try {
+            const data = await api<{ post: CommunityPost }>(`v1/community/posts/${post.id}`, {
+                method: "PATCH",
+                body: JSON.stringify({ published }),
+            });
+            setData((now) => (now && now.post.id === post.id ? { ...now, post: { ...now.post, ...data.post } } : now));
+        } catch (err) {
+            setNotice(err instanceof Error ? err.message : "Could not update this post");
+        } finally {
+            setBusy(false);
+            setUnpublish(false);
+        }
+    }
+
     return (
         <div className="pb-20 lg:pb-0">
             <h1 className="sr-only">Post by {displayName(post.author)}</h1>
@@ -217,6 +235,30 @@ export default function PostPage() {
                                 />
                             )}
                         </header>
+
+                        {(post.live || post.audience === "followers" || post.published === false) && (
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                                {post.live && (
+                                    <span
+                                        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                            post.live.fresh ? "bg-red-600 text-white" : "bg-bg-subtle text-text-secondary"
+                                        }`}
+                                    >
+                                        {post.live.fresh ? "Live" : "Replay"}
+                                    </span>
+                                )}
+                                {post.audience === "followers" && (
+                                    <span className="rounded-full bg-bg-subtle px-2 py-0.5 text-[11px] font-semibold text-text-secondary">
+                                        Followers
+                                    </span>
+                                )}
+                                {post.published === false && (
+                                    <span className="rounded-full bg-bg-subtle px-2 py-0.5 text-[11px] font-semibold text-text-secondary">
+                                        Unpublished
+                                    </span>
+                                )}
+                            </div>
+                        )}
 
                         {post.media.length > 0 && post.body && (
                             <p className="mt-4 whitespace-pre-line wrap-break-word text-[15px] leading-relaxed">
@@ -330,22 +372,39 @@ export default function PostPage() {
                                 </span>
                             </button>
                             {user?.id === post.author.id && (
-                                <Link
-                                    href={`/posts/${post.slug}/edit`}
-                                    aria-label="Edit this post"
-                                    title="Edit this post"
-                                    className={cn(
-                                        postAction,
-                                        "ml-auto cursor-pointer hover:bg-brand-primary/10 hover:text-brand-primary",
-                                    )}
-                                >
-                                    <Pencil
-                                        aria-hidden
-                                        strokeWidth={1.75}
-                                        className="size-5"
-                                    />
-                                    Edit
-                                </Link>
+                                <>
+                                    <Link
+                                        href={`/posts/${post.slug}/edit`}
+                                        aria-label="Edit this post"
+                                        title="Edit this post"
+                                        className={cn(
+                                            postAction,
+                                            "ml-auto cursor-pointer hover:bg-brand-primary/10 hover:text-brand-primary",
+                                        )}
+                                    >
+                                        <Pencil
+                                            aria-hidden
+                                            strokeWidth={1.75}
+                                            className="size-5"
+                                        />
+                                        Edit
+                                    </Link>
+                                    <button
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={() =>
+                                            post.published === false
+                                                ? void onPublish(true)
+                                                : setUnpublish(true)
+                                        }
+                                        className={cn(
+                                            postAction,
+                                            "cursor-pointer hover:bg-brand-primary/10 hover:text-brand-primary",
+                                        )}
+                                    >
+                                        {post.published === false ? "Publish" : "Unpublish"}
+                                    </button>
+                                </>
                             )}
                             {canDelete && (
                                 <button
@@ -419,6 +478,15 @@ export default function PostPage() {
                 busy={busy}
                 onCancel={() => setConfirm(false)}
                 onConfirm={() => void onDelete()}
+            />
+            <ConfirmDialog
+                open={unpublish}
+                title="Unpublish this post?"
+                description="Other people will not see it on the lookbook or your page. You can publish it again later."
+                confirmLabel="Unpublish"
+                busy={busy}
+                onCancel={() => setUnpublish(false)}
+                onConfirm={() => void onPublish(false)}
             />
         </div>
     );

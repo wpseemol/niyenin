@@ -126,16 +126,19 @@ export const communityCreatePostSchema = z.object({
   product_id: z
     .union([z.string().trim().regex(/^\d{1,19}$/), z.literal(""), z.null()])
     .optional(),
+  audience: z.enum(["public", "followers"]).optional(),
   /** Photos or a video follow, so followers are told after the upload. */
   media_pending: z.boolean().optional(),
 });
 
 /** Author edit. `product_id` null or "" takes the product off the post. The slug stays. */
 export const communityUpdatePostSchema = z.object({
-  body: withSafeInput(z.string().trim().max(2000)).default(""),
+  body: withSafeInput(z.string().trim().max(2000)).optional(),
   product_id: z
     .union([z.string().trim().regex(/^\d{1,19}$/), z.literal(""), z.null()])
     .optional(),
+  audience: z.enum(["public", "followers"]).optional(),
+  published: z.boolean().optional(),
 });
 
 export const communityFollowNotifySchema = z.object({ notify: z.boolean() });

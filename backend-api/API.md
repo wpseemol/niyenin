@@ -1961,7 +1961,7 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | GET | `/api/v1/community/me` | Bearer | Current user, with `author` (public view), `bio`, `city`, `whatsapp`, social links (`facebook`, `instagram`, `youtube`, `tiktok`, `x`, `website`) and `is_new` (page not set up yet) |
 | PATCH | `/api/v1/community/me/profile` | Bearer | `{ first_name, last_name, bio?, city?, whatsapp?, facebook?, instagram?, youtube?, tiktok?, x?, website? }`. Empty link or WhatsApp clears it. WhatsApp is stored as E.164. Social links must be `https://` (a bare host gets `https://`) and each network must use its own host. Sets up the page the first time |
 | POST | `/api/v1/community/me/avatar` | Bearer | multipart `avatar` (JPEG/PNG/WebP/GIF, ≤5 MB, always resized to fit 400×400). The lookbook crops this to a square before upload. |
-| GET | `/api/v1/community/people/:key` | optional | `:key` is the author's `page` (`name-<id>`) or id. `cursor`, `limit`. Returns `person` (counts, `following`, `live`, `bio`, `city`, `whatsapp`, and social links), `posts`, `next_cursor`. 404 for customers who never used the community |
+| GET | `/api/v1/community/people/:key` | optional | `:key` is the author's `page` (`name-<id>`) or id. `cursor`, `limit`. Returns `person` (counts, `following`, `live`, `bio`, `city`, `whatsapp`, and social links), `posts` (ended live recordings included as video posts), `next_cursor`. 404 for customers who never used the community. The author also sees their unpublished posts |
 | PUT / DELETE | `/api/v1/community/people/:key/follow` | Bearer | Follow / unfollow. Returns `{ following, notify, follower_count }` |
 | PATCH | `/api/v1/community/people/:key/follow` | Bearer | `{ notify: boolean }`: the page's bell. 409 when not following |
 | GET | `/api/v1/community/notifications` | Bearer | The 30 newest and `unread_count`. `type` is `post`, `live`, `follow`, `like` or `comment`; each has `actor`, `post`, `live`, `read`, `created_at` |
@@ -1971,8 +1971,8 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | GET | `/api/v1/community/posts/:id` | optional | `:id` is the post `slug` or its id. Returns `post`, `comments` (root comments with `replies`, `parent_id`, `updated_at`), `author_following` and `author_live` (`{ id, title }` or `null`). A signed-in open is stored as a view |
 | GET | `/api/v1/community/posts/:id/comments` | optional | `:id` is the post id. Optional `limit` (1–400). Returns nested `comments` and `comment_count` |
 | POST | `/api/v1/community/posts/:id/view` | Bearer | Records that the signed-in user saw the post. Own posts are ignored |
-| POST | `/api/v1/community/posts` | Bearer | `{ body, product_id?, media_pending? }`. Send `media_pending: true` when files follow, so followers are notified after the upload. The `slug` is made by the server and never changes |
-| PATCH | `/api/v1/community/posts/:id` | Bearer | Author only. `{ body, product_id? }`. `product_id` null or `""` removes the pin. The slug does not change. A post must keep text, a product, or at least one photo or video |
+| POST | `/api/v1/community/posts` | Bearer | `{ body, product_id?, audience?, media_pending? }`. `audience` is `public` (everyone) or `followers`. Send `media_pending: true` when files follow, so followers are notified after the upload. The `slug` is made by the server and never changes |
+| PATCH | `/api/v1/community/posts/:id` | Bearer | Author only. `{ body?, product_id?, audience?, published? }`. `product_id` null or `""` removes the pin. `published: false` unpublishes. The slug does not change. A post must keep text, a product, or at least one photo or video |
 | POST | `/api/v1/community/posts/:id/media` | Bearer | multipart `images` (≤6, ≤2 MB each, resized) and/or `video` (MP4/WebM ≤20 MB). Author only. Used when the post is created and when it is edited |
 | DELETE | `/api/v1/community/posts/:id/media/:mediaId` | Bearer | Author only. `:mediaId` is the post media id from `GET /posts/:id`. Removes that photo or video and deletes the stored file |
 | DELETE | `/api/v1/community/posts/:id` | Bearer | Author or moderator+ |
@@ -1984,7 +1984,7 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | POST | `/api/v1/community/lives` | Bearer | `{ title, playback_url?, product_ids? }` |
 | GET | `/api/v1/community/lives/:id` | optional | Stage detail; bumps viewer count while live |
 | POST | `/api/v1/community/lives/:id/recording` | Bearer | Host only, while the stage is live. Multipart field `video` (MP4/WebM, ≤40 MB, magic-byte sniff). Sets `playback_url` to the stored file so the ended stage can play as a video |
-| POST | `/api/v1/community/lives/:id/end` | Bearer | Host or moderator+ |
+| POST | `/api/v1/community/lives/:id/end` | Bearer | Host or moderator+. If a recording was saved, it is also published as a video post on the host page |
 | PATCH | `/api/v1/community/lives/:id/feature` | Bearer | Host pins `{ product_id }` already on the stage |
 | GET | `/api/v1/community/lives/:id/chat` | — | `after` message id |
 | POST | `/api/v1/community/lives/:id/chat` | Bearer | `{ body }` |

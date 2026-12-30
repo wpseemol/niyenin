@@ -19,6 +19,7 @@ import { createPostSchema, type CreatePostValues } from "@/lib/validators/commun
 import type { CommunityMedia, CommunityPost, CommunityProduct } from "@/lib/types";
 import { cn, formatTaka } from "@/lib/utils";
 import { ProductPicker, ProductThumb } from "@/components/create/ProductPicker";
+import { AudiencePicker } from "@/components/create/AudiencePicker";
 import { VideoPlayer } from "@/components/lookbook/VideoPlayer";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -54,7 +55,7 @@ export default function EditPostPage() {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const form = useForm<CreatePostValues>({
     resolver: zodResolver(createPostSchema),
-    defaultValues: { body: "", product_id: "" },
+    defaultValues: { body: "", product_id: "", audience: "public" },
   });
   const body = useWatch({ control: form.control, name: "body" });
   const busy = step !== "idle";
@@ -74,6 +75,7 @@ export default function EditPostPage() {
         form.reset({
           body: response.post.body,
           product_id: response.post.product?.id ?? "",
+          audience: response.post.audience ?? "public",
         });
         if (response.post.slug !== key) {
           router.replace(`/posts/${response.post.slug}/edit`, { scroll: false });
@@ -185,6 +187,7 @@ export default function EditPostPage() {
         body: JSON.stringify({
           body: values.body.trim(),
           product_id: values.product_id || null,
+          audience: values.audience,
         }),
       });
       const uploadFresh = async () => {
@@ -302,6 +305,8 @@ export default function EditPostPage() {
                 <p className="text-xs text-text-secondary">The link stays the same</p>
               </div>
             </div>
+
+            <AudiencePicker control={form.control} />
 
             <FormField
               control={form.control}

@@ -27,7 +27,44 @@ export const communityPostInclude = {
     include: { media: true },
     orderBy: { sort_order: "asc" as const },
   },
+  live: { select: { id: true, ended_at: true, started_at: true } },
 } satisfies Prisma.CommunityPostInclude;
+
+const LIVE_REPLAY_FRESH_MS = 10 * 60 * 1000;
+
+type Viewer = { userId: bigint; role: string } | undefined;
+
+/** Home, search, and other people's pages. The author still sees their own unpublished posts. */
+export function communityPostListWhere(viewer: Viewer, ownerId?: bigint): Prisma.CommunityPostWhereInput {
+  const own = Boolean(viewer && ownerId && viewer.userId === ownerId);
+  return {
+    deleted_at: null,
+    ...(own ? {} : { published: true }),
+    OR: [
+      { audience: "public" },
+      ...(viewer ? [{ user_id: viewer.userId }] : []),
+      ...(viewer
+        ? [{ audience: "followers" as const, author: { communityFollowers: { some: { follower_id: viewer.userId } } } }]
+        : []),
+    ],
+  };
+}
+
+export async function canSeeCommunityPost(
+  post: { user_id: bigint; published: boolean; audience: "public" | "followers"; deleted_at?: Date | null },
+  viewerId?: bigint,
+) {
+  if (post.deleted_at) return false;
+  if (viewerId && viewerId === post.user_id) return true;
+  if (!post.published) return false;
+  if (post.audience === "public") return true;
+  if (!viewerId) return false;
+  const follow = await prisma.communityFollow.findUnique({
+    where: { follower_id_following_id: { follower_id: viewerId, following_id: post.user_id } },
+    select: { follower_id: true },
+  });
+  return Boolean(follow);
+}
 
 export const communityLiveInclude = {
   host: { include: communityAuthorInclude },
@@ -132,6 +169,7 @@ export async function findCommunityPerson(key: string) {
         { vendorProfile: { status: "active", deleted_at: null } },
         { communityPosts: { some: { deleted_at: null } } },
         { communityComments: { some: { deleted_at: null } } },
+        { communityLives: { some: {} } },
       ],
     },
     include: communityMeInclude,
@@ -238,16 +276,67 @@ export async function listCommunityPostComments(postId: bigint, limit = 400) {
   return nestCommunityComments(rows);
 }
 
+/** Turns an ended stage recording into a video post, once. A deleted replay is not created again. */
+export async function publishLiveReplay(liveId: bigint) {
+  const live = await prisma.communityLive.findUnique({
+    where: { id: liveId },
+    select: { id: true, host_id: true, title: true, status: true, featured_product_id: true },
+  });
+  if (!live || live.status !== "ended") return null;
+  const existing = await prisma.communityPost.findFirst({ where: { live_id: liveId } });
+  if (existing) return existing.deleted_at ? null : existing;
+  const media = await prisma.media.findFirst({
+    where: { mediable_type: "CommunityLive", mediable_id: liveId },
+    orderBy: { id: "desc" },
+  });
+  if (!media) return null;
+  const taken = await prisma.communityPostMedia.findUnique({ where: { media_id: media.id }, select: { id: true } });
+  if (taken) return null;
+  const created = await createCommunityPost({
+    user_id: live.host_id,
+    product_id: live.featured_product_id,
+    body: live.title,
+    kind: "video",
+    live_id: live.id,
+    audience: "public",
+    published: true,
+  });
+  await prisma.communityPostMedia.create({
+    data: { post_id: created.id, media_id: media.id, kind: "video", sort_order: 0 },
+  });
+  return created;
+}
+
+/** Older ended stages that already have a recording, so they show on the host page. */
+export async function backfillLiveReplayPosts() {
+  const lives = await prisma.communityLive.findMany({
+    where: { status: "ended", post: { is: null } },
+    select: { id: true },
+    orderBy: { id: "desc" },
+    take: 40,
+  });
+  for (const live of lives) {
+    await publishLiveReplay(live.id).catch(() => undefined);
+  }
+}
+
 export function toCommunityPost(row: PostRow, liked = false) {
+  const endedAt = row.live?.ended_at ?? null;
+  const liveFresh = Boolean(endedAt && Date.now() - endedAt.getTime() < LIVE_REPLAY_FRESH_MS);
   return {
     id: row.id.toString(),
     slug: row.slug,
     body: row.body,
     kind: row.kind,
+    audience: row.audience,
+    published: row.published,
     like_count: row.like_count,
     comment_count: row.comment_count,
     liked,
     created_at: row.created_at,
+    live: row.live
+      ? { id: row.live.id.toString(), ended_at: row.live.ended_at, fresh: liveFresh }
+      : null,
     author: toCommunityAuthor(row.author),
     product: toPinnedProduct(row.product),
     media: row.media.map((item) => ({

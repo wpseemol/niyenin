@@ -21,6 +21,29 @@ export function PostCard({ post, onChange }: { post: CommunityPost; onChange: (c
           note={`${post.author.verified ? "Verified" : "Not verified"} · ${timeAgo(post.created_at)}`}
         />
       </div>
+      {(post.live || post.audience === "followers" || post.published === false) && (
+        <div className="flex flex-wrap gap-1.5 px-4 pb-3">
+          {post.live && (
+            <span
+              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                post.live.fresh ? "bg-red-600 text-white" : "bg-bg-subtle text-text-secondary"
+              }`}
+            >
+              {post.live.fresh ? "Live" : "Replay"}
+            </span>
+          )}
+          {post.audience === "followers" && (
+            <span className="rounded-full bg-bg-subtle px-2 py-0.5 text-[11px] font-semibold text-text-secondary">
+              Followers
+            </span>
+          )}
+          {post.published === false && (
+            <span className="rounded-full bg-bg-subtle px-2 py-0.5 text-[11px] font-semibold text-text-secondary">
+              Unpublished
+            </span>
+          )}
+        </div>
+      )}
       {post.media.length > 0 && post.body && (
         <p className="px-4 pb-3 text-sm leading-6 text-text-primary">{post.body}</p>
       )}
