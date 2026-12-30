@@ -5,6 +5,12 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-30
 
+### Home feed follows likes and views
+
+- `components/lookbook/LookbookHome.tsx`: waits for login, loads more posts on scroll, and sends a guest `seed` so signed-out visitors see a random order.
+- `components/lookbook/PostCard.tsx`, `hooks/usePostView.ts`, `lib/postView.ts`: a signed-in card that stays on screen is recorded as a view, which later ranking uses with likes and comments. The view starts once about a third of the card is visible, so tall masonry cards still count.
+- `AGENTS.md`: home feed ranking.
+
 ### Home feed no longer has a Following tab
 
 - `components/lookbook/LookbookHome.tsx`: removed the All posts / Following switch. The home page shows every post.

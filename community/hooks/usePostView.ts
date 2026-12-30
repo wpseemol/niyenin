@@ -21,7 +21,7 @@ export function usePostView(postId: string) {
           window.clearTimeout(timer);
         }
       },
-      { threshold: 0.55 },
+      { threshold: 0.35 },
     );
     observer.observe(node);
     return () => {

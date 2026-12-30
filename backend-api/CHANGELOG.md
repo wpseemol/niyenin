@@ -5,6 +5,12 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-30
 
+### Home feed ranks signed-in posts and shuffles guests
+
+- `prisma/schema.prisma`, `prisma/migrations/20261230120000_community_post_views`: signed-in post views are stored.
+- `src/lib/communityFeed.ts`, `src/routes/community.ts`, `src/validators/community.ts`: guests get a seeded random home feed. Signed-in feeds rank follows, likes, comments, views, recency, and popularity. `POST /posts/:id/view` and opening a post record a view.
+- `API.md`: documents ranking, guest `seed`, and the view route.
+
 ### Live stages return replays and save a recording
 
 - `src/routes/community.ts`: `GET /lives` also returns the 12 newest ended stages as `replays`. `POST /lives/:id/recording` stores the host camera video and sets `playback_url`.
