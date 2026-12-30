@@ -89,7 +89,6 @@ export function CommentsDialog({
           {!loading && !error && (
             <CommentThread
               postId={post.id}
-              postAuthorId={post.author.id}
               comments={comments}
               commentCount={count}
               onChange={(next) => {

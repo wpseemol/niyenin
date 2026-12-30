@@ -60,13 +60,11 @@ function addComment(list: CommunityComment[], next: CommunityComment): Community
 
 export function CommentThread({
   postId,
-  postAuthorId,
   comments,
   commentCount,
   onChange,
 }: {
   postId: string;
-  postAuthorId: string;
   comments: CommunityComment[];
   commentCount: number;
   onChange: (next: { comments: CommunityComment[]; comment_count: number }) => void;
@@ -81,7 +79,6 @@ export function CommentThread({
     resolver: zodResolver(commentSchema),
     defaultValues: { body: "" },
   });
-  const staff = Boolean(user && ["super_admin", "admin", "moderator"].includes(user.role));
 
   useEffect(() => {
     if (mode.kind === "new") return;
@@ -146,8 +143,8 @@ export function CommentThread({
     }
   }
 
-  function canDelete(comment: CommunityComment) {
-    return Boolean(user && (user.id === comment.author.id || user.id === postAuthorId || staff));
+  function isOwn(comment: CommunityComment) {
+    return Boolean(user && String(user.id) === String(comment.author.id));
   }
 
   function CommentItem({ comment, rootId, reply }: { comment: CommunityComment; rootId: string; reply?: boolean }) {
@@ -177,7 +174,7 @@ export function CommentThread({
             >
               Reply
             </button>
-            {user?.id === comment.author.id && (
+            {isOwn(comment) && (
               <button
                 type="button"
                 onClick={() => start({ kind: "edit", comment })}
@@ -186,7 +183,7 @@ export function CommentThread({
                 Edit
               </button>
             )}
-            {canDelete(comment) && (
+            {isOwn(comment) && (
               <button
                 type="button"
                 onClick={() => setPendingDelete(comment)}

@@ -3,6 +3,13 @@
 Every change made to this app is recorded here, newest first.
 Format: date heading, then one bullet per change with the files touched.
 
+## 2026-12-31
+
+### Comment edit and delete stay with the author
+
+- `components/lookbook/CommentThread.tsx`: Edit and Delete show only on the signed-in person's own comment or reply. Someone else's comment only offers Reply.
+- `components/lookbook/CommentsDialog.tsx`, `app/posts/[slug]/page.tsx`: the thread no longer takes the post author, because the post owner cannot delete other people's comments.
+
 ## 2026-12-30
 
 ### Clean install keeps ESLint on 9

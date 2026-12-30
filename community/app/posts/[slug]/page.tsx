@@ -451,7 +451,6 @@ export default function PostPage() {
 
                         <CommentThread
                             postId={post.id}
-                            postAuthorId={post.author.id}
                             comments={comments}
                             commentCount={post.comment_count}
                             onChange={({ comments: next, comment_count }) =>

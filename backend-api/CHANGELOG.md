@@ -3,6 +3,13 @@
 Every change made to this app is recorded here, newest first.
 Format: date heading, then one bullet per change with the files touched.
 
+## 2026-12-31
+
+### Only the comment author can delete a comment
+
+- `src/routes/community.ts`: `DELETE /posts/:id/comments/:commentId` now allows only the person who wrote the comment or reply. The post author and staff can no longer delete someone else's comment.
+- `API.md`, `AGENTS.md`: document the author-only delete rule.
+
 ## 2026-12-30
 
 ### Ended live recordings become profile video posts

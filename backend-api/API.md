@@ -1979,7 +1979,7 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | POST | `/api/v1/community/posts/:id/react` | Bearer | Toggle like |
 | POST | `/api/v1/community/posts/:id/comments` | Bearer | `{ body, parent_id? }`. A reply is stored under the root comment. Returns `comment` and `comment_count` |
 | PATCH | `/api/v1/community/posts/:id/comments/:commentId` | Bearer | `{ body }`. Author only |
-| DELETE | `/api/v1/community/posts/:id/comments/:commentId` | Bearer | Author, post author, or moderator+. Deleting a root comment also removes its replies. Returns `comment_count` |
+| DELETE | `/api/v1/community/posts/:id/comments/:commentId` | Bearer | Author only. Other people can reply, and cannot edit or delete that comment. Deleting a root comment also removes its replies. Returns `comment_count`. **403** when the signed-in user did not write the comment |
 | GET | `/api/v1/community/lives` | optional | Open stages in `lives`, plus the 12 newest ended stages in `replays`. A replay whose post is unpublished, deleted, or followers-only is left out unless the viewer is the host or a follower |
 | POST | `/api/v1/community/lives` | Bearer | `{ title, playback_url?, product_ids? }` |
 | GET | `/api/v1/community/lives/:id` | optional | Stage detail; bumps viewer count while live. 404 when the saved post is unpublished, deleted, or followers-only and the viewer cannot see that post. The host can still open an unpublished replay |

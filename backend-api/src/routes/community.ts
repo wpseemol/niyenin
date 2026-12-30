@@ -1030,10 +1030,9 @@ communityRouter.delete(
       select: { id: true, user_id: true, parent_id: true },
     });
     if (!existing) return res.status(404).json({ message: "Comment not found" });
-    const staff = ["super_admin", "admin", "moderator"].includes(req.auth!.role);
-    const allowed =
-      existing.user_id === req.auth!.userId || post.user_id === req.auth!.userId || staff;
-    if (!allowed) return res.status(403).json({ message: "You cannot delete this comment" });
+    if (existing.user_id !== req.auth!.userId) {
+      return res.status(403).json({ message: "You can only delete your own comment" });
+    }
     const now = new Date();
     const removed = await prisma.$transaction(async (tx) => {
       const ids = existing.parent_id
