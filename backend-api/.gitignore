@@ -4,6 +4,7 @@ node_modules/
 # Build artifacts and output
 dist/
 build/
+generated/
 
 # Environment variable files
 .env

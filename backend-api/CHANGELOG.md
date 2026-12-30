@@ -5,6 +5,13 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-30
 
+### Prisma client types include post views
+
+- `prisma/schema.prisma`: generate a project client into `generated/prisma` as well as `@prisma/client`.
+- `tsconfig.json`: read `@prisma/client` types from `generated/prisma`, so `communityPostView` is visible on `PrismaClient`.
+- `.gitignore`: ignore the generated client.
+- `AGENTS.md`: generate after a schema change.
+
 ### Home feed ranks signed-in posts and shuffles guests
 
 - `prisma/schema.prisma`, `prisma/migrations/20261230120000_community_post_views`: signed-in post views are stored.
