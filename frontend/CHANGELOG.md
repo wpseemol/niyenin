@@ -3,6 +3,12 @@
 Every change made to this app is recorded here, newest first.
 Format: date heading, then one bullet per change with the files touched.
 
+## 2026-12-30
+
+### npm install drops unused lockfile extras
+
+- `package-lock.json`: after a clean `npm install`, the unused `ajv` and `ajv-formats` entries are gone.
+
 ## 2026-12-29
 
 ### Welcome popup countdown ring

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { NotificationBell } from "@/components/shell/NotificationBell";
@@ -24,11 +24,11 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
   const liveRoom = /^\/live\/\d+/.test(pathname);
   const scroller = useRef<HTMLDivElement>(null);
   // Auth is unknown on the server, so keep the header the same until the browser has mounted.
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setReady(true);
-  }, []);
+  const ready = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   // The content area scrolls instead of the window, so start each new page at the top.
   useLayoutEffect(() => {

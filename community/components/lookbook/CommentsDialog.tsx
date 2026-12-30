@@ -23,26 +23,25 @@ export function CommentsDialog({
   const [comments, setComments] = useState<CommunityComment[]>([]);
   const [count, setCount] = useState(post.comment_count);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loadedId, setLoadedId] = useState<string | null>(null);
+  const loading = open && loadedId !== post.id;
 
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-    setCount(post.comment_count);
     api<CommentsResponse>(`v1/community/posts/${post.id}/comments`)
       .then((data) => {
         if (cancelled) return;
         setComments(data.comments);
         setCount(data.comment_count);
+        setError(null);
+        setLoadedId(post.id);
         onCount(data.comment_count);
       })
       .catch((err: Error) => {
-        if (!cancelled) setError(err.message);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (cancelled) return;
+        setError(err.message);
+        setLoadedId(post.id);
       });
     return () => {
       cancelled = true;
@@ -86,7 +85,7 @@ export function CommentsDialog({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
           {loading && <p className="py-8 text-center text-sm text-text-secondary">Opening comments…</p>}
-          {error && <p className="rounded-xl border border-error/20 bg-error/5 px-4 py-3 text-sm text-error">{error}</p>}
+          {!loading && error && <p className="rounded-xl border border-error/20 bg-error/5 px-4 py-3 text-sm text-error">{error}</p>}
           {!loading && !error && (
             <CommentThread
               postId={post.id}

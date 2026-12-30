@@ -5,6 +5,13 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-30
 
+### Clean install keeps ESLint on 9
+
+- `package.json`, `package-lock.json`, `pnpm-lock.yaml`: pin `eslint` to `9.39.5`, the same version as the storefront. `eslint-config-next` plugins still declare ESLint 9, so `npm install` was installing ESLint 10 and `npm ls` marked it invalid.
+- `components/lookbook/CommentsDialog.tsx`: the comment popup loads from the request, without setting loading state inside the effect.
+- `components/shell/CommunityShell.tsx`: the header uses `useSyncExternalStore` to wait for the browser mount, so lint no longer flags `setReady(true)` in an effect.
+- `tsconfig.json`: `next dev` set `esModuleInterop` to true, which this Next.js version requires.
+
 ### Replay videos, missing stages, and the header stay in step
 
 - `components/lookbook/VideoPlayer.tsx`: a live recording saved as WebM can report an endless duration. The player now finds the real length so the time and seek bar work.
