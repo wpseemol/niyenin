@@ -3,8 +3,8 @@
  * Run with `pnpm seed:community-posts`. Safe to run again: a product the store has
  * already posted about is skipped, including posts that were deleted on purpose.
  */
-import fs from "node:fs";
-import path from "node:path";
+import * as fs from "node:fs";
+import * as path from "node:path";
 import { currentMediaDisk } from "../src/config/storage.config.js";
 import {
   COMMUNITY_IMAGE_RELATIVE,

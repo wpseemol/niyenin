@@ -1,4 +1,4 @@
-import crypto from "node:crypto";
+import * as crypto from "node:crypto";
 import type { VerificationChannel } from "@prisma/client";
 import { env } from "./env.js";
 import { prisma } from "./prisma.js";

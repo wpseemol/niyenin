@@ -5,6 +5,11 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-30
 
+### TypeScript config drops deprecated esModuleInterop
+
+- `tsconfig.json`: removed `esModuleInterop`. The editor marks that option deprecated.
+- Node builtin imports in `src`, `scripts`, and `prisma/seed.ts` use `import * as fs`, `import * as path`, and `import * as crypto`, so the API type-check passes without that option.
+
 ### Prisma client types include post views
 
 - `prisma/schema.prisma`: generate a project client into `generated/prisma` as well as `@prisma/client`.

@@ -1,6 +1,6 @@
 import "../src/lib/env.js";
-import fs from "node:fs";
-import path from "node:path";
+import * as fs from "node:fs";
+import * as path from "node:path";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { PrismaClient, type UserRole } from "@prisma/client";

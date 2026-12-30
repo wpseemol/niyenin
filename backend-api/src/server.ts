@@ -1,5 +1,5 @@
 import "./lib/env.js";
-import path from "node:path";
+import * as path from "node:path";
 import express from "express";
 // Express 4 drops rejected promises from async handlers; this forwards them to the error middleware.
 import "express-async-errors";

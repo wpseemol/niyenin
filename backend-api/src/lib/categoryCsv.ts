@@ -1,5 +1,5 @@
-import fs from "node:fs";
-import path from "node:path";
+import * as fs from "node:fs";
+import * as path from "node:path";
 import { storageConfig } from "../config/storage.config.js";
 import { env } from "./env.js";
 import { mediaObjectKey, readMediaFile } from "./storage/files.js";

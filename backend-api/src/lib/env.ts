@@ -1,4 +1,4 @@
-import path from "node:path";
+import * as path from "node:path";
 import dotenv from "dotenv";
 
 // `.env.dev` locally, `.env.prod` when NODE_ENV=production. A value already set

@@ -9,8 +9,8 @@
  * Refuses to run when NODE_ENV=production.
  * Env changes need an API restart; captcha DB changes apply within ~15s.
  */
-import fs from "node:fs";
-import path from "node:path";
+import * as fs from "node:fs";
+import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PrismaClient } from "@prisma/client";
 import dotenv from "dotenv";

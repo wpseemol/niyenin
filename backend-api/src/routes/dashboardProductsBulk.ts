@@ -1,4 +1,4 @@
-import path from "node:path";
+import * as path from "node:path";
 import { Router, type Response } from "express";
 import multer from "multer";
 import { Prisma, type ProductStatus } from "@prisma/client";

@@ -1,5 +1,5 @@
 import { createWriteStream, promises as fs } from "node:fs";
-import path from "node:path";
+import * as path from "node:path";
 import { spawn } from "node:child_process";
 import { pipeline } from "node:stream/promises";
 import { Zip, ZipDeflate } from "fflate";

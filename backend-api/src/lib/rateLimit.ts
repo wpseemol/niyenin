@@ -1,4 +1,4 @@
-import crypto from "node:crypto";
+import * as crypto from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import { isIP } from "node:net";
 import { env } from "./env.js";

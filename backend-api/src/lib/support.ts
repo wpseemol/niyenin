@@ -1,4 +1,4 @@
-import crypto from "node:crypto";
+import * as crypto from "node:crypto";
 import type { Prisma, SupportSettings, UserRole } from "@prisma/client";
 import { prisma } from "./prisma.js";
 import { actorStoreIds } from "./vendorAccess.js";
