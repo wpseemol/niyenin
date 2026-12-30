@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma.js";
 import { requireAuth, optionalAuth } from "../middleware/auth.js";
 import { requireCsrf } from "../middleware/csrf.js";
 import { validateBody } from "../middleware/validate.js";
-import { avatarUpload, communityMediaUpload, uploadBytes } from "../middleware/upload.js";
+import { avatarUpload, communityLiveRecordingUpload, communityMediaUpload, uploadBytes } from "../middleware/upload.js";
 import { uploadAvatar } from "../controllers/customerAuthController.js";
 import { AVATAR_MAX_BYTES } from "../lib/avatarImage.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -22,6 +22,7 @@ import {
   COMMUNITY_IMAGE_MAX_FILES,
   COMMUNITY_IMAGE_RELATIVE,
   COMMUNITY_MEDIA_RELATIVE,
+  COMMUNITY_LIVE_RECORDING_MAX_BYTES,
   COMMUNITY_VIDEO_MAX_BYTES,
   communityImageBaseName,
   finalizeCommunityImage,
@@ -822,13 +823,24 @@ communityRouter.post(
 communityRouter.get(
   "/lives",
   asyncHandler(async (_req, res) => {
-    const lives = await prisma.communityLive.findMany({
-      where: { status: "live" },
-      include: communityLiveInclude,
-      orderBy: { started_at: "desc" },
-      take: 24,
+    const [lives, replays] = await Promise.all([
+      prisma.communityLive.findMany({
+        where: { status: "live" },
+        include: communityLiveInclude,
+        orderBy: { started_at: "desc" },
+        take: 24,
+      }),
+      prisma.communityLive.findMany({
+        where: { status: "ended" },
+        include: communityLiveInclude,
+        orderBy: { ended_at: "desc" },
+        take: 12,
+      }),
+    ]);
+    return res.json({
+      lives: lives.map(toCommunityLive),
+      replays: replays.map(toCommunityLive),
     });
-    return res.json({ lives: lives.map(toCommunityLive) });
   }),
 );
 
@@ -905,6 +917,66 @@ communityRouter.post(
     });
     notifyCommunityFollowers({ type: "live", actorId: live.host_id, liveId: live.id });
     return res.status(201).json({ live: toCommunityLive(live) });
+  }),
+);
+
+communityRouter.post(
+  "/lives/:id/recording",
+  requireAuth,
+  postLimiter,
+  (req, res, next) => {
+    communityLiveRecordingUpload.single("video")(req, res, (err: unknown) => {
+      if (err) {
+        const message = err instanceof Error ? err.message : "Upload failed";
+        return res.status(400).json({ message, code: "UPLOAD_FAILED" });
+      }
+      return next();
+    });
+  },
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    if (!id) return res.status(404).json({ message: "Live not found" });
+    const live = await prisma.communityLive.findUnique({ where: { id } });
+    if (!live) return res.status(404).json({ message: "Live not found" });
+    if (live.host_id !== req.auth!.userId) {
+      return res.status(403).json({ message: "Only the host can save this recording" });
+    }
+    if (live.status !== "live") {
+      return res.status(409).json({ message: "This live already ended", code: "LIVE_ENDED" });
+    }
+    const file = req.file;
+    if (!file) return res.status(400).json({ message: "Attach the stage recording" });
+    if (file.size > COMMUNITY_LIVE_RECORDING_MAX_BYTES) {
+      return res.status(400).json({ message: "Recording must be 40 MB or smaller" });
+    }
+    const saved = await finalizeCommunityVideo(
+      uploadBytes(file),
+      file.mimetype,
+      COMMUNITY_LIVE_RECORDING_MAX_BYTES,
+    );
+    if (!saved.ok) return res.status(400).json({ message: saved.message, code: saved.code });
+    const media = await prisma.media.create({
+      data: {
+        user_id: req.auth!.userId,
+        disk: currentMediaDisk(),
+        file_name: saved.fileName,
+        original_name: sanitizeOriginalName(file.originalname),
+        file_path: COMMUNITY_MEDIA_RELATIVE,
+        file_size: BigInt(saved.size),
+        mime_type: saved.mime,
+        collection_name: "community_media",
+        is_public: true,
+        mediable_type: "CommunityLive",
+        mediable_id: id,
+      },
+    });
+    const playback = mediaPublicUrl(media);
+    const updated = await prisma.communityLive.update({
+      where: { id },
+      data: { playback_url: playback },
+      include: communityLiveInclude,
+    });
+    return res.json({ live: toCommunityLive(updated) });
   }),
 );
 

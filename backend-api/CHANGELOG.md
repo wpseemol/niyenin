@@ -3,6 +3,14 @@
 Every change made to this app is recorded here, newest first.
 Format: date heading, then one bullet per change with the files touched.
 
+## 2026-12-30
+
+### Live stages return replays and save a recording
+
+- `src/routes/community.ts`: `GET /lives` also returns the 12 newest ended stages as `replays`. `POST /lives/:id/recording` stores the host camera video and sets `playback_url`.
+- `src/lib/communityMedia.ts`, `src/middleware/upload.ts`: live recordings may be up to 40 MB. Post videos stay at 20 MB. Magic-byte sniff still applies.
+- `API.md`: documents the replay list and the recording upload.
+
 ## 2026-12-29
 
 ### Staff accounts are verified in the lookbook

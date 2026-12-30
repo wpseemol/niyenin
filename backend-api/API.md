@@ -1976,9 +1976,10 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | DELETE | `/api/v1/community/posts/:id` | Bearer | Author or moderator+ |
 | POST | `/api/v1/community/posts/:id/react` | Bearer | Toggle like |
 | POST | `/api/v1/community/posts/:id/comments` | Bearer | `{ body }` |
-| GET | `/api/v1/community/lives` | — | Open stages |
+| GET | `/api/v1/community/lives` | — | Open stages in `lives`, plus the 12 newest ended stages in `replays` |
 | POST | `/api/v1/community/lives` | Bearer | `{ title, playback_url?, product_ids? }` |
 | GET | `/api/v1/community/lives/:id` | optional | Stage detail; bumps viewer count while live |
+| POST | `/api/v1/community/lives/:id/recording` | Bearer | Host only, while the stage is live. Multipart field `video` (MP4/WebM, ≤40 MB, magic-byte sniff). Sets `playback_url` to the stored file so the ended stage can play as a video |
 | POST | `/api/v1/community/lives/:id/end` | Bearer | Host or moderator+ |
 | PATCH | `/api/v1/community/lives/:id/feature` | Bearer | Host pins `{ product_id }` already on the stage |
 | GET | `/api/v1/community/lives/:id/chat` | — | `after` message id |
@@ -1986,7 +1987,7 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | GET | `/api/v1/community/products` | — | `q`, `limit` — catalog pins |
 | GET | `/api/v1/community/products/:slug/activity` | — | For the storefront product page. `posts`: up to 6 newest photo/video posts about the product, only from its own store or staff. `live`: the store's open stage or `null` (stages open for over 12 hours are left out) |
 
-Multipart field names: `images`, `video`. Images: JPEG/PNG/WebP/GIF, magic-byte sniff, min 200×200, resized to WebP (`communityPost` preset). Video: MP4/WebM magic bytes, stored as uploaded after sniff. Photos land in `uploads/community-post-image/` as `<store>-<product>-post-<id>-<random>.webp` (`member` / `look` when there is no store or product), videos in `uploads/community/` (`medias.collection_name = community_media`).
+Multipart field names: `images`, `video`. Images: JPEG/PNG/WebP/GIF, magic-byte sniff, min 200×200, resized to WebP (`communityPost` preset). Video: MP4/WebM magic bytes, stored as uploaded after sniff. A live recording uses the same `video` field, max 40 MB. Photos land in `uploads/community-post-image/` as `<store>-<product>-post-<id>-<random>.webp` (`member` / `look` when there is no store or product), videos in `uploads/community/` (`medias.collection_name = community_media`).
 
 Post, comment and live host authors carry `page`, `verified` and `shop: { id, shop_name, slug, logo } | null`. `verified` is true for `super_admin`, `admin`, and `moderator`, and for any other account with at least one `delivered` + `paid` order.
 

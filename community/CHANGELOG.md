@@ -3,6 +3,17 @@
 Every change made to this app is recorded here, newest first.
 Format: date heading, then one bullet per change with the files touched.
 
+## 2026-12-30
+
+### Live stages directory, studio, and saved replays
+
+- `app/live/page.tsx`: stages page has a hero, live cards, an empty state, and a “Saved as video” row of ended stages.
+- `app/live/start/page.tsx`: go-live studio with camera preview, product pins, and an optional playback link.
+- `app/live/[id]/page.tsx`: live room header, pinned products, chat, and camera recording. Ending the stage uploads the recording (MP4/WebM, max 40 MB) and saves it as the replay.
+- `components/live/LiveStageCard.tsx`, `components/live/HostCamera.tsx`, `lib/liveRecording.ts`: shared stage cards and host camera.
+- `components/lookbook/LookbookHome.tsx`: home “On stage now” uses the same stage cards.
+- `AGENTS.md`: live pages and recording.
+
 ## 2026-12-29
 
 ### Video quality choices look different

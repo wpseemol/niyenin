@@ -27,6 +27,7 @@ import {
 } from "../lib/sellerKycImage.js";
 import {
   COMMUNITY_IMAGE_MAX_FILES,
+  COMMUNITY_LIVE_RECORDING_MAX_BYTES,
   COMMUNITY_MEDIA_DIR,
   COMMUNITY_VIDEO_MAX_BYTES,
   originalNameLooksSafe,
@@ -197,6 +198,18 @@ export const communityMediaUpload = multer({
     files: COMMUNITY_IMAGE_MAX_FILES + 1,
     fields: 8,
     parts: 16,
+  },
+  fileFilter: communityFileFilter,
+});
+
+/** Host camera recording for a live stage. Magic bytes are checked after upload. */
+export const communityLiveRecordingUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: COMMUNITY_LIVE_RECORDING_MAX_BYTES,
+    files: 1,
+    fields: 4,
+    parts: 8,
   },
   fileFilter: communityFileFilter,
 });

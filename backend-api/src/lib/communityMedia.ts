@@ -22,6 +22,8 @@ export const COMMUNITY_IMAGE_RELATIVE = "community-post-image";
 
 export const COMMUNITY_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 export const COMMUNITY_VIDEO_MAX_BYTES = 20 * 1024 * 1024;
+/** Host camera recording saved when a live stage ends. */
+export const COMMUNITY_LIVE_RECORDING_MAX_BYTES = 40 * 1024 * 1024;
 export const COMMUNITY_IMAGE_MAX_FILES = 6;
 const IMAGE_MIN_BYTES = 32;
 const VIDEO_MIN_BYTES = 32;
@@ -183,6 +185,7 @@ export async function finalizeCommunityImage(
 export async function finalizeCommunityVideo(
   source: Buffer | string,
   declaredMime?: string | null,
+  maxBytes = COMMUNITY_VIDEO_MAX_BYTES,
 ): Promise<FinalizedCommunityFile> {
   let buffer: Buffer;
   try {
@@ -199,8 +202,9 @@ export async function finalizeCommunityVideo(
   if (buffer.length < VIDEO_MIN_BYTES) {
     return reject("Video file is empty or too small", "COMMUNITY_VIDEO_TOO_SMALL");
   }
-  if (buffer.length > COMMUNITY_VIDEO_MAX_BYTES) {
-    return reject("Video must be 20 MB or smaller", "COMMUNITY_VIDEO_TOO_LARGE");
+  if (buffer.length > maxBytes) {
+    const mb = Math.round(maxBytes / (1024 * 1024));
+    return reject(`Video must be ${mb} MB or smaller`, "COMMUNITY_VIDEO_TOO_LARGE");
   }
 
   const detected = detectCommunityVideoType(buffer);

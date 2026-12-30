@@ -8,8 +8,9 @@ import type { CommunityLive, CommunityPost } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { LikeChange } from "@/components/lookbook/PostActions";
 import { PostCard } from "@/components/lookbook/PostCard";
+import { LiveStageCard } from "@/components/live/LiveStageCard";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { AuthorAvatar, AuthorLink, AuthorName } from "@/components/ui/author";
+import { AuthorAvatar, AuthorLink } from "@/components/ui/author";
 import { LookIcon } from "@/components/ui/look-icon";
 import { btnDark, btnOutline, btnPrimary, card } from "@/lib/ui";
 
@@ -119,21 +120,7 @@ function LookbookFeed({ q, tab, onTab }: { q: string; tab: Tab; onTab: (tab: Tab
             </div>
             <div className="flex gap-3 overflow-x-auto pb-2">
               {lives.map((live) => (
-                <Link
-                  key={live.id}
-                  href={`/live/${live.id}`}
-                  className={`${card} min-w-55 p-4`}
-                >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="rounded bg-brand-primary px-2 py-0.5 text-xs font-semibold text-white">LIVE</span>
-                    <span className="inline-flex items-center gap-1 text-text-secondary">
-                      <LookIcon name="popular" className="size-4" />
-                      {live.viewer_count} watching
-                    </span>
-                  </div>
-                  <p className="mt-3 text-lg font-semibold leading-tight">{live.title}</p>
-                  <AuthorName author={live.host} className="mt-1 text-sm text-text-secondary" />
-                </Link>
+                <LiveStageCard key={live.id} live={live} compact />
               ))}
             </div>
           </section>
