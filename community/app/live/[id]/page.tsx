@@ -18,6 +18,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { AuthorAvatar, AuthorName } from "@/components/ui/author";
 import { LookIcon } from "@/components/ui/look-icon";
 import { STOREFRONT_URL } from "@/lib/site";
+import { btnPrimary } from "@/lib/ui";
 import {
     Form,
     FormControl,
@@ -177,7 +178,20 @@ export default function LiveRoomPage() {
         setLive(data.live);
     }
 
-    if (error && !live) return <p className="p-6 text-sm text-error">{error}</p>;
+    if (error && !live)
+        return (
+            <div className="grid min-h-dvh place-items-center bg-[#002603] px-6">
+                <div className="max-w-lg text-center">
+                    <h1 className="text-xl font-semibold text-white">
+                        We could not open this stage
+                    </h1>
+                    <p className="mt-2 text-sm text-white/70">{error}</p>
+                    <Link href="/live" className={`${btnPrimary} mt-5`}>
+                        Back to stages
+                    </Link>
+                </div>
+            </div>
+        );
     if (!live)
         return <p className="grid min-h-dvh place-items-center bg-[#002603] text-sm text-white/70">Opening the stage…</p>;
 

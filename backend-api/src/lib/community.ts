@@ -66,6 +66,30 @@ export async function canSeeCommunityPost(
   return Boolean(follow);
 }
 
+/** Ended stages with a saved post follow that post. A deleted post hides the replay for everyone. */
+export async function canSeeCommunityLiveReplay(liveId: bigint, status: string, viewerId?: bigint) {
+  if (status !== "ended") return true;
+  const post = await prisma.communityPost.findUnique({
+    where: { live_id: liveId },
+    select: { user_id: true, published: true, audience: true, deleted_at: true },
+  });
+  if (!post) return true;
+  if (post.deleted_at) return false;
+  return canSeeCommunityPost(post, viewerId);
+}
+
+/** Stages list: ended lives with no post, plus replays the viewer can see. The host still sees an unpublished replay. */
+export function communityReplayListWhere(viewer: Viewer): Prisma.CommunityLiveWhereInput {
+  return {
+    status: "ended",
+    OR: [
+      { post: { is: null } },
+      { post: communityPostListWhere(viewer) },
+      ...(viewer ? [{ host_id: viewer.userId, post: { deleted_at: null } }] : []),
+    ],
+  };
+}
+
 export const communityLiveInclude = {
   host: { include: communityAuthorInclude },
   vendor: { select: { id: true, shop_name: true, slug: true } },

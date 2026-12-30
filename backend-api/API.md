@@ -1980,13 +1980,13 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | POST | `/api/v1/community/posts/:id/comments` | Bearer | `{ body, parent_id? }`. A reply is stored under the root comment. Returns `comment` and `comment_count` |
 | PATCH | `/api/v1/community/posts/:id/comments/:commentId` | Bearer | `{ body }`. Author only |
 | DELETE | `/api/v1/community/posts/:id/comments/:commentId` | Bearer | Author, post author, or moderator+. Deleting a root comment also removes its replies. Returns `comment_count` |
-| GET | `/api/v1/community/lives` | — | Open stages in `lives`, plus the 12 newest ended stages in `replays` |
+| GET | `/api/v1/community/lives` | optional | Open stages in `lives`, plus the 12 newest ended stages in `replays`. A replay whose post is unpublished, deleted, or followers-only is left out unless the viewer is the host or a follower |
 | POST | `/api/v1/community/lives` | Bearer | `{ title, playback_url?, product_ids? }` |
-| GET | `/api/v1/community/lives/:id` | optional | Stage detail; bumps viewer count while live |
+| GET | `/api/v1/community/lives/:id` | optional | Stage detail; bumps viewer count while live. 404 when the saved post is unpublished, deleted, or followers-only and the viewer cannot see that post. The host can still open an unpublished replay |
 | POST | `/api/v1/community/lives/:id/recording` | Bearer | Host only, while the stage is live. Multipart field `video` (MP4/WebM, ≤40 MB, magic-byte sniff). Sets `playback_url` to the stored file so the ended stage can play as a video |
 | POST | `/api/v1/community/lives/:id/end` | Bearer | Host or moderator+. If a recording was saved, it is also published as a video post on the host page |
 | PATCH | `/api/v1/community/lives/:id/feature` | Bearer | Host pins `{ product_id }` already on the stage |
-| GET | `/api/v1/community/lives/:id/chat` | — | `after` message id |
+| GET | `/api/v1/community/lives/:id/chat` | optional | `after` message id. 404 when the saved replay is hidden from this viewer |
 | POST | `/api/v1/community/lives/:id/chat` | Bearer | `{ body }` |
 | GET | `/api/v1/community/products` | — | `q`, `limit` — catalog pins |
 | GET | `/api/v1/community/products/:slug/activity` | — | For the storefront product page. `posts`: up to 6 newest photo/video posts about the product, only from its own store or staff. `live`: the store's open stage or `null` (stages open for over 12 hours are left out) |

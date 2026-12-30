@@ -8,7 +8,7 @@ Format: date heading, then one bullet per change with the files touched.
 ### Ended live recordings become profile video posts
 
 - `prisma/schema.prisma`, `prisma/migrations/20261230233000_community_live_replay_posts`: posts can link to a live, set `audience` (`public` or `followers`), and be unpublished.
-- `src/lib/community.ts`, `src/routes/community.ts`: ending a live with a recording publishes a video post. Older recordings are filled in when the feed, a page, or stages load. Lists hide unpublished and followers-only posts from people who should not see them.
+- `src/lib/community.ts`, `src/routes/community.ts`: ending a live with a recording publishes a video post. Older recordings are filled in when the feed, a page, or stages load. Lists hide unpublished and followers-only posts from people who should not see them. `GET /lives/:id` and live chat follow the same rule, so a hidden replay cannot be opened by its stage link.
 - `src/validators/community.ts`: create and edit accept `audience` and `published`.
 - `API.md`: documents replay posts, audience, and unpublish.
 

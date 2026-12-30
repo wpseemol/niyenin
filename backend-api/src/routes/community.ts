@@ -38,6 +38,8 @@ import {
   communityPostInclude,
   communityPostListWhere,
   canSeeCommunityPost,
+  canSeeCommunityLiveReplay,
+  communityReplayListWhere,
   backfillLiveReplayPosts,
   createCommunityPost,
   findCommunityPerson,
@@ -1082,13 +1084,7 @@ communityRouter.get(
         take: 24,
       }),
       prisma.communityLive.findMany({
-        where: {
-          status: "ended",
-          OR: [
-            { post: { is: null } },
-            { post: { deleted_at: null, ...communityPostListWhere(req.auth) } },
-          ],
-        },
+        where: communityReplayListWhere(req.auth),
         include: communityLiveInclude,
         orderBy: { ended_at: "desc" },
         take: 12,
@@ -1112,6 +1108,9 @@ communityRouter.get(
       include: communityLiveInclude,
     });
     if (!live) return res.status(404).json({ message: "Live not found" });
+    if (!(await canSeeCommunityLiveReplay(live.id, live.status, req.auth?.userId))) {
+      return res.status(404).json({ message: "Live not found" });
+    }
     if (live.status === "live") {
       await prisma.communityLive.update({
         where: { id },
@@ -1302,6 +1301,7 @@ communityRouter.patch(
 
 communityRouter.get(
   "/lives/:id/chat",
+  optionalAuth,
   asyncHandler(async (req, res) => {
     const id = parseBigIntId(req.params.id);
     if (!id) return res.status(404).json({ message: "Live not found" });
@@ -1309,8 +1309,11 @@ communityRouter.get(
     if (!parsed.success) {
       return validationError(res, parsed.error.issues[0]?.message ?? "Invalid query");
     }
-    const live = await prisma.communityLive.findUnique({ where: { id }, select: { id: true } });
+    const live = await prisma.communityLive.findUnique({ where: { id }, select: { id: true, status: true } });
     if (!live) return res.status(404).json({ message: "Live not found" });
+    if (!(await canSeeCommunityLiveReplay(live.id, live.status, req.auth?.userId))) {
+      return res.status(404).json({ message: "Live not found" });
+    }
     const after = parsed.data.after ? BigInt(parsed.data.after) : 0n;
     const messages = await prisma.communityLiveMessage.findMany({
       where: { live_id: id, id: { gt: after } },

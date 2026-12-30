@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { NotificationBell } from "@/components/shell/NotificationBell";
@@ -23,6 +23,12 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const liveRoom = /^\/live\/\d+/.test(pathname);
   const scroller = useRef<HTMLDivElement>(null);
+  // Auth is unknown on the server, so keep the header the same until the browser has mounted.
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setReady(true);
+  }, []);
 
   // The content area scrolls instead of the window, so start each new page at the top.
   useLayoutEffect(() => {
@@ -98,8 +104,8 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
             Go live
           </Link>
           <ThemeToggle className="ml-auto sm:ml-0" />
-          {user && <NotificationBell />}
-          {user ? (
+          {ready && user && <NotificationBell />}
+          {ready && user ? (
             <Link
               href="/account"
               aria-label={`Your account, ${displayName(user.author)}`}
@@ -108,7 +114,7 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
             >
               <AuthorAvatar author={user.author} />
             </Link>
-          ) : loading ? (
+          ) : !ready || loading ? (
             <span aria-hidden className="size-10 shrink-0 rounded-full bg-bg-subtle" />
           ) : (
             <Link href="/login" className={`${btnPrimary} whitespace-nowrap`}>
@@ -175,10 +181,10 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
           );
         })}
         <Link
-          href={user ? "/account" : "/login"}
+          href={ready && user ? "/account" : "/login"}
           className={`flex flex-col items-center gap-1 text-[11px] ${pathname.startsWith("/account") ? "font-semibold text-brand-primary" : "text-text-secondary"}`}
         >
-          {user ? <AuthorAvatar author={user.author} className="size-5 text-[10px]" /> : <LookIcon name="makers" />}
+          {ready && user ? <AuthorAvatar author={user.author} className="size-5 text-[10px]" /> : <LookIcon name="makers" />}
           Account
         </Link>
       </nav>

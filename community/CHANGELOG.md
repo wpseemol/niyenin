@@ -5,6 +5,13 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-30
 
+### Replay videos, missing stages, and the header stay in step
+
+- `components/lookbook/VideoPlayer.tsx`: a live recording saved as WebM can report an endless duration. The player now finds the real length so the time and seek bar work.
+- `app/live/[id]/page.tsx`: a missing stage shows a message and a link back to Stages.
+- `app/not-found.tsx`: an unknown address uses the lookbook card and a link back home.
+- `components/shell/CommunityShell.tsx`: the notification bell and account button wait until the page has loaded in the browser, so the header matches the first paint.
+
 ### Ended lives show on the profile as video posts
 
 - `components/lookbook/PostCard.tsx`, `app/posts/[slug]/page.tsx`: a saved live shows as a video post. For 10 minutes after the stage ends it is marked Live; after that it is a Replay.

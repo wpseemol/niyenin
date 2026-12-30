@@ -18,6 +18,10 @@ function formatTime(seconds: number) {
   return `${minutes}:${rest.toString().padStart(2, "0")}`;
 }
 
+function finiteDuration(value: number) {
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
 function qualityLabel(height: number) {
   return height > 0 ? `${height}p` : "Auto";
 }
@@ -164,7 +168,7 @@ export function VideoPlayer({ src, className }: { src: string; className?: strin
       setMuted(video.muted || video.volume === 0);
       setVolume(video.volume);
       if (!seeking.current) setCurrent(video.currentTime);
-      setDuration(Number.isFinite(video.duration) ? video.duration : 0);
+      setDuration(finiteDuration(video.duration));
       const ranges = video.buffered;
       setBuffered(ranges.length > 0 ? ranges.end(ranges.length - 1) : 0);
       if (video.videoWidth > 0 && video.videoHeight > 0) {
@@ -188,9 +192,30 @@ export function VideoPlayer({ src, className }: { src: string; className?: strin
     events.forEach((name) => video.addEventListener(name, sync));
     video.textTracks.addEventListener("addtrack", sync);
     video.textTracks.addEventListener("cuechange", sync);
+
+    // Camera recordings are often WebM with duration Infinity, so the bar stays at 0:00 until this seek.
+    const recoverDuration = () => {
+      if (video.duration !== Infinity) return;
+      const restore = video.currentTime;
+      const finish = () => {
+        video.removeEventListener("timeupdate", finish);
+        if (!Number.isFinite(video.duration)) return;
+        video.currentTime = restore;
+        sync();
+      };
+      video.addEventListener("timeupdate", finish);
+      try {
+        video.currentTime = Number.MAX_SAFE_INTEGER;
+      } catch {
+        video.removeEventListener("timeupdate", finish);
+      }
+    };
+    video.addEventListener("loadedmetadata", recoverDuration);
     sync();
+    recoverDuration();
     return () => {
       events.forEach((name) => video.removeEventListener(name, sync));
+      video.removeEventListener("loadedmetadata", recoverDuration);
       video.textTracks.removeEventListener("addtrack", sync);
       video.textTracks.removeEventListener("cuechange", sync);
     };
@@ -251,7 +276,7 @@ export function VideoPlayer({ src, className }: { src: string; className?: strin
   function seekTo(value: number) {
     const video = videoRef.current;
     if (!video || !Number.isFinite(value)) return;
-    const next = Math.min(Math.max(value, 0), duration || video.duration || 0);
+    const next = Math.min(Math.max(value, 0), duration || finiteDuration(video.duration));
     video.currentTime = next;
     setCurrent(next);
   }
