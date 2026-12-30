@@ -5,6 +5,15 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-30
 
+### Feed comments open in a popup
+
+- `components/lookbook/PostActions.tsx`, `PostCard.tsx`, `CommentsDialog.tsx`, `CommentThread.tsx`: on the home feed and people pages, the comment icon opens a popup. Readers can see other comments, reply, edit their own, and delete. The single post page keeps comments on the page and uses the same thread.
+- `app/posts/[slug]/page.tsx`: comments on the post page can be replied to, edited, and deleted.
+- `components/lookbook/LookbookHome.tsx`, `app/people/[slug]/page.tsx`: comment counts on the cards update after the popup.
+- `components/ConfirmDialog.tsx`: sits above the comments popup.
+- `lib/types.ts`: comments carry `parent_id`, `updated_at`, and `replies`.
+- `AGENTS.md`: feed comments.
+
 ### TypeScript config drops deprecated esModuleInterop
 
 - `tsconfig.json`: removed `esModuleInterop`. The editor schema marks that option deprecated, and the lookbook type-check passes without it.

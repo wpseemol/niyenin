@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Heart, MessageCircle } from "lucide-react";
@@ -8,8 +7,10 @@ import { api } from "@/lib/api";
 import type { CommunityPost } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { CommentsDialog } from "@/components/lookbook/CommentsDialog";
 
 export type LikeChange = Pick<CommunityPost, "liked" | "like_count">;
+export type PostChange = Partial<Pick<CommunityPost, "liked" | "like_count" | "comment_count">>;
 
 export const postAction =
   "group inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium tabular-nums text-text-secondary transition-colors focus-visible:outline-2 focus-visible:outline-brand-primary";
@@ -66,16 +67,34 @@ export function LikeButton({ post, onChange }: { post: CommunityPost; onChange: 
   );
 }
 
-/** Speech bubble with the count. Opens the comments of the post. */
-export function CommentLink({ post }: { post: CommunityPost }) {
+/** Speech bubble with the count. Opens comments in a popup on the feed. */
+export function CommentButton({
+  post,
+  onChange,
+}: {
+  post: CommunityPost;
+  onChange: (change: PostChange) => void;
+}) {
+  const [open, setOpen] = useState(false);
   return (
-    <Link
-      href={`/posts/${post.slug}#comments`}
-      aria-label={`Comments, ${post.comment_count}`}
-      className={cn(postAction, "hover:bg-brand-primary/10 hover:text-brand-primary")}
-    >
-      <MessageCircle aria-hidden strokeWidth={1.75} className="size-5" />
-      {count.format(post.comment_count)}
-    </Link>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`Comments, ${post.comment_count}`}
+        className={cn(postAction, "cursor-pointer hover:bg-brand-primary/10 hover:text-brand-primary")}
+      >
+        <MessageCircle aria-hidden strokeWidth={1.75} className="size-5" />
+        {count.format(post.comment_count)}
+      </button>
+      <CommentsDialog
+        post={post}
+        open={open}
+        onClose={() => setOpen(false)}
+        onCount={(comment_count) => onChange({ comment_count })}
+      />
+    </>
   );
 }

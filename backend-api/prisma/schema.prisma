@@ -1779,14 +1779,20 @@ model CommunityComment {
   id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
   post_id    BigInt    @db.UnsignedBigInt
   user_id    BigInt    @db.UnsignedBigInt
+  /// Top-level comments leave this empty. Replies point at the root comment.
+  parent_id  BigInt?   @db.UnsignedBigInt
   body       String    @db.Text
   created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
   deleted_at DateTime?
 
-  post   CommunityPost @relation(fields: [post_id], references: [id], onDelete: Cascade)
-  author User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  post    CommunityPost      @relation(fields: [post_id], references: [id], onDelete: Cascade)
+  author  User               @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  parent  CommunityComment?  @relation("CommentReplies", fields: [parent_id], references: [id], onDelete: Cascade)
+  replies CommunityComment[] @relation("CommentReplies")
 
   @@index([post_id, id])
+  @@index([parent_id])
   @@map("community_comments")
 }
 

@@ -3,37 +3,26 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import {
     ArrowLeft,
     Check,
     MessageCircle,
     Pencil,
-    Send,
     Share2,
     Trash2,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { CommunityComment, CommunityPost } from "@/lib/types";
 import { cn, displayName, formatTaka, timeAgo } from "@/lib/utils";
-import { commentSchema, type CommentValues } from "@/lib/validators/community";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { FollowButton } from "@/components/lookbook/FollowButton";
 import { LikeButton, postAction } from "@/components/lookbook/PostActions";
+import { CommentThread } from "@/components/lookbook/CommentThread";
 import { PostMedia } from "@/components/lookbook/PostMedia";
-import { AuthorAvatar, AuthorLink, AuthorName } from "@/components/ui/author";
+import { AuthorLink } from "@/components/ui/author";
 import { STOREFRONT_URL } from "@/lib/site";
-import { btnPrimary, card, inputClass } from "@/lib/ui";
-import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from "@/components/ui/form";
+import { btnPrimary, card } from "@/lib/ui";
 
 type PostResponse = {
     post: CommunityPost;
@@ -60,10 +49,6 @@ export default function PostPage() {
     const [copied, setCopied] = useState(false);
     const [confirm, setConfirm] = useState(false);
     const [busy, setBusy] = useState(false);
-    const form = useForm<CommentValues>({
-        resolver: zodResolver(commentSchema),
-        defaultValues: { body: "" },
-    });
 
     useEffect(() => {
         let cancelled = false;
@@ -127,28 +112,6 @@ export default function PostPage() {
         user &&
         (user.id === post.author.id ||
             ["super_admin", "admin", "moderator"].includes(user.role));
-
-    async function onComment(values: CommentValues) {
-        if (!user) {
-            router.push("/login");
-            return;
-        }
-        setNotice(null);
-        try {
-            await api(`v1/community/posts/${post.id}/comments`, {
-                method: "POST",
-                body: JSON.stringify(values),
-            });
-            form.reset();
-            setData(await api<PostResponse>(`v1/community/posts/${post.id}`));
-        } catch (err) {
-            setNotice(
-                err instanceof Error
-                    ? err.message
-                    : "Could not send your comment",
-            );
-        }
-    }
 
     async function onShare() {
         const url = `${window.location.origin}/posts/${post.slug}`;
@@ -322,7 +285,10 @@ export default function PostPage() {
                                 type="button"
                                 onClick={() =>
                                     user
-                                        ? form.setFocus("body")
+                                        ? document
+                                              .getElementById("comments")
+                                              ?.querySelector("textarea")
+                                              ?.focus()
                                         : router.push("/login")
                                 }
                                 aria-label={`Write a comment, ${post.comment_count} so far`}
@@ -424,105 +390,23 @@ export default function PostPage() {
                             </span>
                         </h2>
 
-                        {comments.length === 0 ? (
-                            <p className="py-6 text-center text-sm text-text-secondary">
-                                No comments yet. Write the first one.
-                            </p>
-                        ) : (
-                            <ul className="mt-4 max-h-96 space-y-4 overflow-y-auto">
-                                {comments.map((comment) => (
-                                    <li
-                                        key={comment.id}
-                                        className="flex gap-2.5"
-                                    >
-                                        <Link
-                                            href={`/people/${comment.author.page}`}
-                                            className="h-fit"
-                                            aria-label={`Open the page of ${displayName(comment.author)}`}
-                                        >
-                                            <AuthorAvatar
-                                                author={comment.author}
-                                                className="size-8 text-xs"
-                                            />
-                                        </Link>
-                                        <div className="min-w-0 flex-1">
-                                            <div className="w-fit max-w-full rounded-2xl rounded-tl-sm bg-bg-subtle px-3.5 py-2">
-                                                <AuthorName
-                                                    author={comment.author}
-                                                    className="text-[13px] font-semibold"
-                                                />
-                                                <p className="whitespace-pre-line wrap-break-word text-sm leading-relaxed">
-                                                    {comment.body}
-                                                </p>
-                                            </div>
-                                            <time
-                                                dateTime={comment.created_at}
-                                                className="ml-3.5 mt-1 block text-xs text-text-secondary"
-                                            >
-                                                {when(comment.created_at)}
-                                            </time>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-
-                        <div className="mt-4 border-t border-border-default pt-4">
-                            {user ? (
-                                <Form {...form}>
-                                    <form
-                                        onSubmit={form.handleSubmit(onComment)}
-                                    >
-                                        <FormField
-                                            control={form.control}
-                                            name="body"
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                    <FormLabel className="sr-only">
-                                                        Your comment
-                                                    </FormLabel>
-                                                    <FormControl>
-                                                        <textarea
-                                                            {...field}
-                                                            rows={2}
-                                                            placeholder="Write a comment"
-                                                            className={`${inputClass} resize-none rounded-xl`}
-                                                        />
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-                                        <div className="mt-2 flex justify-end">
-                                            <button
-                                                disabled={
-                                                    form.formState.isSubmitting
-                                                }
-                                                className={btnPrimary}
-                                            >
-                                                <Send
-                                                    aria-hidden
-                                                    className="size-4"
-                                                />
-                                                {form.formState.isSubmitting
-                                                    ? "Sending…"
-                                                    : "Send"}
-                                            </button>
-                                        </div>
-                                    </form>
-                                </Form>
-                            ) : (
-                                <p className="text-sm text-text-secondary">
-                                    <Link
-                                        href="/login"
-                                        className="font-semibold text-brand-primary hover:underline"
-                                    >
-                                        Log in
-                                    </Link>{" "}
-                                    to like or comment.
-                                </p>
-                            )}
-                        </div>
+                        <CommentThread
+                            postId={post.id}
+                            postAuthorId={post.author.id}
+                            comments={comments}
+                            commentCount={post.comment_count}
+                            onChange={({ comments: next, comment_count }) =>
+                                setData((now) =>
+                                    now && now.post.id === post.id
+                                        ? {
+                                              ...now,
+                                              comments: next,
+                                              post: { ...now.post, comment_count },
+                                          }
+                                        : now,
+                                )
+                            }
+                        />
                     </section>
                 </div>
             </div>

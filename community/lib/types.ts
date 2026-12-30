@@ -64,9 +64,12 @@ export type CommunityLive = {
 
 export type CommunityComment = {
   id: string;
+  parent_id?: string | null;
   body: string;
   created_at: string;
+  updated_at?: string;
   author: CommunityAuthor;
+  replies?: CommunityComment[];
 };
 
 export type CommunityProfileLinks = {

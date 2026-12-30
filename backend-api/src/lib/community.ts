@@ -11,6 +11,10 @@ export const communityAuthorInclude = {
   orders: { where: { status: "delivered", payment_status: "paid" }, select: { id: true }, take: 1 },
 } as const satisfies Prisma.UserInclude;
 
+export const communityCommentInclude = {
+  author: { include: communityAuthorInclude },
+} as const satisfies Prisma.CommunityCommentInclude;
+
 export const communityPostInclude = {
   author: { include: communityAuthorInclude },
   product: {
@@ -42,6 +46,7 @@ const STAFF_ROLES = new Set(["super_admin", "admin", "moderator"]);
 type AuthorRow = Prisma.UserGetPayload<{ include: typeof communityAuthorInclude }>;
 type PostRow = Prisma.CommunityPostGetPayload<{ include: typeof communityPostInclude }>;
 type LiveRow = Prisma.CommunityLiveGetPayload<{ include: typeof communityLiveInclude }>;
+type CommentRow = Prisma.CommunityCommentGetPayload<{ include: typeof communityCommentInclude }>;
 
 export function toCommunityAuthor(user: AuthorRow) {
   const shop =
@@ -183,6 +188,54 @@ export async function createCommunityPost(data: Omit<Prisma.CommunityPostUncheck
       if (!taken || attempt >= 5) throw error;
     }
   }
+}
+
+export type CommunityCommentJson = {
+  id: string;
+  parent_id: string | null;
+  body: string;
+  created_at: Date;
+  updated_at: Date;
+  author: ReturnType<typeof toCommunityAuthor>;
+  replies: CommunityCommentJson[];
+};
+
+export function toCommunityComment(row: CommentRow): CommunityCommentJson {
+  return {
+    id: row.id.toString(),
+    parent_id: row.parent_id ? row.parent_id.toString() : null,
+    body: row.body,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    author: toCommunityAuthor(row.author),
+    replies: [],
+  };
+}
+
+/** Root comments with their replies, oldest first. Replies whose parent is gone stay hidden. */
+export function nestCommunityComments(rows: CommentRow[]) {
+  const nodes = rows.map(toCommunityComment);
+  const byId = new Map(nodes.map((item) => [item.id, item]));
+  const roots: typeof nodes = [];
+  for (const item of nodes) {
+    if (!item.parent_id) {
+      roots.push(item);
+      continue;
+    }
+    const parent = byId.get(item.parent_id);
+    if (parent && !parent.parent_id) parent.replies.push(item);
+  }
+  return roots;
+}
+
+export async function listCommunityPostComments(postId: bigint, limit = 400) {
+  const rows = await prisma.communityComment.findMany({
+    where: { post_id: postId, deleted_at: null },
+    include: communityCommentInclude,
+    orderBy: { id: "asc" },
+    take: limit,
+  });
+  return nestCommunityComments(rows);
 }
 
 export function toCommunityPost(row: PostRow, liked = false) {

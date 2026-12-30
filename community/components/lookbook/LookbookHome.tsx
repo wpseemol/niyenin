@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import type { CommunityLive, CommunityPost } from "@/lib/types";
-import type { LikeChange } from "@/components/lookbook/PostActions";
+import type { PostChange } from "@/components/lookbook/PostActions";
 import { PostCard } from "@/components/lookbook/PostCard";
 import { LiveStageCard } from "@/components/live/LiveStageCard";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -107,7 +107,7 @@ function LookbookFeed({ q, signedIn }: { q: string; signedIn: boolean }) {
     return [...seen.values()].slice(0, 8);
   }, [posts]);
 
-  function updatePost(id: string, change: LikeChange) {
+  function updatePost(id: string, change: PostChange) {
     setPosts((current) => current.map((item) => (item.id === id ? { ...item, ...change } : item)));
   }
 

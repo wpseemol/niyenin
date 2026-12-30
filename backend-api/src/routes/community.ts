@@ -31,6 +31,7 @@ import {
 } from "../lib/communityMedia.js";
 import {
   communityAuthorInclude,
+  communityCommentInclude,
   communityLiveInclude,
   communityMeInclude,
   communityProfileLinks,
@@ -39,9 +40,11 @@ import {
   findCommunityPerson,
   followState,
   likedPostIds,
+  listCommunityPostComments,
   openLiveWhere,
   refreshPostKind,
   toCommunityAuthor,
+  toCommunityComment,
   toCommunityLive,
   toCommunityMe,
   toCommunityPost,
@@ -55,7 +58,9 @@ import {
   shuffleWithSeed,
 } from "../lib/communityFeed.js";
 import {
+  communityCommentListQuerySchema,
   communityCommentSchema,
+  communityPostCommentSchema,
   communityCreatePostSchema,
   communityUpdatePostSchema,
   communityFeedQuerySchema,
@@ -573,22 +578,11 @@ communityRouter.get(
     if (req.auth) {
       await recordCommunityPostView(req.auth.userId, post.id, post.user_id).catch(() => undefined);
     }
-    const comments = await prisma.communityComment.findMany({
-      where: { post_id: id, deleted_at: null },
-      include: { author: { include: communityAuthorInclude } },
-      orderBy: { id: "asc" },
-      take: 80,
-    });
     return res.json({
       post: toCommunityPost(post, liked.has(post.id.toString())),
       author_following: (await followState(req.auth?.userId, post.user_id)).following,
       author_live: authorLive ? { id: authorLive.id.toString(), title: authorLive.title } : null,
-      comments: comments.map((row) => ({
-        id: row.id.toString(),
-        body: row.body,
-        created_at: row.created_at,
-        author: toCommunityAuthor(row.author),
-      })),
+      comments: await listCommunityPostComments(id),
     });
   }),
 );
@@ -886,32 +880,162 @@ communityRouter.post(
   }),
 );
 
+communityRouter.get(
+  "/posts/:id/comments",
+  optionalAuth,
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    if (!id) return res.status(404).json({ message: "Post not found" });
+    const parsed = communityCommentListQuerySchema.safeParse(req.query);
+    if (!parsed.success) {
+      return validationError(res, parsed.error.issues[0]?.message ?? "Invalid query");
+    }
+    const post = await prisma.communityPost.findFirst({
+      where: { id, deleted_at: null },
+      select: { id: true, comment_count: true },
+    });
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    return res.json({
+      comments: await listCommunityPostComments(id, parsed.data.limit ?? 400),
+      comment_count: post.comment_count,
+    });
+  }),
+);
+
 communityRouter.post(
   "/posts/:id/comments",
   requireAuth,
   commentLimiter,
-  validateBody(communityCommentSchema),
+  validateBody(communityPostCommentSchema),
   asyncHandler(async (req, res) => {
     const id = parseBigIntId(req.params.id);
     if (!id) return res.status(404).json({ message: "Post not found" });
     const post = await prisma.communityPost.findFirst({ where: { id, deleted_at: null } });
     if (!post) return res.status(404).json({ message: "Post not found" });
+    let parentId: bigint | null = null;
+    let parentAuthorId: bigint | null = null;
+    if (req.body.parent_id) {
+      const asked = parseBigIntId(req.body.parent_id);
+      if (!asked) return res.status(400).json({ message: "That comment is not on this post" });
+      const parent = await prisma.communityComment.findFirst({
+        where: { id: asked, post_id: id, deleted_at: null },
+        select: { id: true, parent_id: true, user_id: true },
+      });
+      if (!parent) return res.status(404).json({ message: "Comment not found" });
+      parentId = parent.parent_id ?? parent.id;
+      if (parent.parent_id) {
+        const root = await prisma.communityComment.findFirst({
+          where: { id: parent.parent_id, post_id: id, deleted_at: null },
+          select: { id: true, user_id: true },
+        });
+        if (!root) return res.status(404).json({ message: "Comment not found" });
+        parentAuthorId = parent.user_id;
+      } else {
+        parentAuthorId = parent.user_id;
+      }
+    }
     const comment = await prisma.communityComment.create({
-      data: { post_id: id, user_id: req.auth!.userId, body: req.body.body },
-      include: { author: { include: communityAuthorInclude } },
+      data: { post_id: id, user_id: req.auth!.userId, parent_id: parentId, body: req.body.body },
+      include: communityCommentInclude,
     });
-    await prisma.communityPost.update({
+    const fresh = await prisma.communityPost.update({
       where: { id },
       data: { comment_count: { increment: 1 } },
+      select: { comment_count: true },
     });
     notifyCommunityUser(post.user_id, { type: "comment", actorId: req.auth!.userId, postId: id });
+    if (parentAuthorId && parentAuthorId !== post.user_id) {
+      notifyCommunityUser(parentAuthorId, { type: "comment", actorId: req.auth!.userId, postId: id });
+    }
     return res.status(201).json({
-      comment: {
-        id: comment.id.toString(),
-        body: comment.body,
-        created_at: comment.created_at,
-        author: toCommunityAuthor(comment.author),
-      },
+      comment: toCommunityComment(comment),
+      comment_count: fresh.comment_count,
+    });
+  }),
+);
+
+communityRouter.patch(
+  "/posts/:id/comments/:commentId",
+  requireAuth,
+  commentLimiter,
+  validateBody(communityCommentSchema),
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    const commentId = parseBigIntId(req.params.commentId);
+    if (!id || !commentId) return res.status(404).json({ message: "Comment not found" });
+    const post = await prisma.communityPost.findFirst({ where: { id, deleted_at: null }, select: { id: true } });
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    const existing = await prisma.communityComment.findFirst({
+      where: { id: commentId, post_id: id, deleted_at: null },
+      select: { id: true, user_id: true },
+    });
+    if (!existing) return res.status(404).json({ message: "Comment not found" });
+    if (existing.user_id !== req.auth!.userId) {
+      return res.status(403).json({ message: "You can only edit your own comment" });
+    }
+    const comment = await prisma.communityComment.update({
+      where: { id: commentId },
+      data: { body: req.body.body },
+      include: communityCommentInclude,
+    });
+    return res.json({ comment: toCommunityComment(comment) });
+  }),
+);
+
+communityRouter.delete(
+  "/posts/:id/comments/:commentId",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const id = parseBigIntId(req.params.id);
+    const commentId = parseBigIntId(req.params.commentId);
+    if (!id || !commentId) return res.status(404).json({ message: "Comment not found" });
+    const post = await prisma.communityPost.findFirst({
+      where: { id, deleted_at: null },
+      select: { id: true, user_id: true, comment_count: true },
+    });
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    const existing = await prisma.communityComment.findFirst({
+      where: { id: commentId, post_id: id, deleted_at: null },
+      select: { id: true, user_id: true, parent_id: true },
+    });
+    if (!existing) return res.status(404).json({ message: "Comment not found" });
+    const staff = ["super_admin", "admin", "moderator"].includes(req.auth!.role);
+    const allowed =
+      existing.user_id === req.auth!.userId || post.user_id === req.auth!.userId || staff;
+    if (!allowed) return res.status(403).json({ message: "You cannot delete this comment" });
+    const now = new Date();
+    const removed = await prisma.$transaction(async (tx) => {
+      const ids = existing.parent_id
+        ? [existing.id]
+        : (
+            await tx.communityComment.findMany({
+              where: { post_id: id, deleted_at: null, OR: [{ id: existing.id }, { parent_id: existing.id }] },
+              select: { id: true },
+            })
+          ).map((row) => row.id);
+      const result = await tx.communityComment.updateMany({
+        where: { id: { in: ids }, deleted_at: null },
+        data: { deleted_at: now },
+      });
+      if (result.count > 0) {
+        await tx.communityPost.update({
+          where: { id },
+          data: { comment_count: { decrement: result.count } },
+        });
+      }
+      return result.count;
+    });
+    let fresh = await prisma.communityPost.findUnique({ where: { id }, select: { comment_count: true } });
+    if (fresh && fresh.comment_count < 0) {
+      fresh = await prisma.communityPost.update({
+        where: { id },
+        data: { comment_count: 0 },
+        select: { comment_count: true },
+      });
+    }
+    return res.json({
+      message: removed > 0 ? "Comment deleted" : "Comment already deleted",
+      comment_count: Math.max(0, fresh?.comment_count ?? 0),
     });
   }),
 );

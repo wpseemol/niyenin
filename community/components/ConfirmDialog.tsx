@@ -21,7 +21,7 @@ export function ConfirmDialog({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-90 grid place-items-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-110 grid place-items-center bg-black/40 p-4">
       <div className="w-full max-w-md rounded-xl border border-border-default bg-bg-surface p-6 shadow-xl">
         <h2 className="text-xl font-semibold text-text-primary">{title}</h2>
         <p className="mt-2 text-sm leading-6 text-text-secondary">{description}</p>

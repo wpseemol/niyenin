@@ -7,7 +7,7 @@ import { CalendarDays, MapPin, Pencil, Store } from "lucide-react";
 import { filledProfileLinks, whatsappHref } from "@/lib/profileLinks";
 import { api } from "@/lib/api";
 import type { CommunityPerson, CommunityPost } from "@/lib/types";
-import type { LikeChange } from "@/components/lookbook/PostActions";
+import type { PostChange } from "@/components/lookbook/PostActions";
 import { FollowButton, PageBell } from "@/components/lookbook/FollowButton";
 import { PostCard } from "@/components/lookbook/PostCard";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -70,7 +70,7 @@ export default function PersonPage() {
     { label: "following", value: person.following_count },
   ];
 
-  function updatePost(id: string, change: LikeChange) {
+  function updatePost(id: string, change: PostChange) {
     setData((now) => now && { ...now, posts: now.posts.map((post) => (post.id === id ? { ...post, ...change } : post)) });
   }
 

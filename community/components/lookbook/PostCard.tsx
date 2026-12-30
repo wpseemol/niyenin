@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { CommunityPost } from "@/lib/types";
 import { formatTaka, timeAgo } from "@/lib/utils";
-import { CommentLink, LikeButton, type LikeChange } from "@/components/lookbook/PostActions";
+import { CommentButton, LikeButton, type PostChange } from "@/components/lookbook/PostActions";
 import { AuthorLink } from "@/components/ui/author";
 import { LookIcon } from "@/components/ui/look-icon";
 import { STOREFRONT_URL } from "@/lib/site";
@@ -11,7 +11,7 @@ import { card } from "@/lib/ui";
 import { usePostView } from "@/hooks/usePostView";
 
 /** One post in a feed. Place it inside CSS columns. */
-export function PostCard({ post, onChange }: { post: CommunityPost; onChange: (change: LikeChange) => void }) {
+export function PostCard({ post, onChange }: { post: CommunityPost; onChange: (change: PostChange) => void }) {
   const viewRef = usePostView(post.id);
   return (
     <article ref={viewRef} className={`${card} mb-4 break-inside-avoid overflow-hidden`}>
@@ -73,7 +73,7 @@ export function PostCard({ post, onChange }: { post: CommunityPost; onChange: (c
         )}
         <div className="-mx-2 flex items-center gap-1">
           <LikeButton post={post} onChange={onChange} />
-          <CommentLink post={post} />
+          <CommentButton post={post} onChange={onChange} />
         </div>
       </div>
     </article>

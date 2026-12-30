@@ -5,6 +5,12 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-30
 
+### Community comments support replies, edits, and deletes
+
+- `prisma/schema.prisma`, `prisma/migrations/20261230230000_community_comment_replies`: comments can point at a parent and record `updated_at`.
+- `src/lib/community.ts`, `src/routes/community.ts`, `src/validators/community.ts`: `GET /posts/:id` and `GET /posts/:id/comments` return nested replies. Posting accepts `parent_id`. Authors can `PATCH` their comment. Authors, the post author, and staff can `DELETE` a comment (a root delete also removes its replies). `comment_count` stays in step.
+- `API.md`: documents the comment routes.
+
 ### TypeScript config drops deprecated esModuleInterop
 
 - `tsconfig.json`: removed `esModuleInterop`. The editor marks that option deprecated.

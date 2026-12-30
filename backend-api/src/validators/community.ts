@@ -144,6 +144,17 @@ export const communityCommentSchema = z.object({
   body: safe(1, 500),
 });
 
+/** New post comment. `parent_id` is the comment being answered. */
+export const communityPostCommentSchema = communityCommentSchema.extend({
+  parent_id: z
+    .union([z.string().trim().regex(/^\d{1,19}$/), z.null()])
+    .optional(),
+});
+
+export const communityCommentListQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(400).optional(),
+});
+
 export const communityLiveStartSchema = z.object({
   title: safe(2, 160),
   playback_url: z

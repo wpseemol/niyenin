@@ -1968,7 +1968,8 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | POST | `/api/v1/community/notifications/read` | Bearer | Marks all as read |
 | POST | `/api/v1/community/notifications/ticket` | Bearer | `{ ticket, path }` for the WebSocket `/ws/community?ticket=…` (valid 60 s, origin must be in `CORS_ORIGINS`). It sends `{ type: "notification", notification }` with `id: null`; reload the list after one |
 | GET | `/api/v1/community/feed` | optional | `q`, `kind`, `cursor`, `limit`, `following=1` (needs login; only followed pages), `seed` (guest home shuffle). Guests without `q` get a random order; the same `seed` keeps that order. A signed-in home feed is ranked from follows, likes, comments, and views. Ranked and random pages use `cursor` as an offset. Returns `posts`, `lives`, `next_cursor`, and `seed` for guests |
-| GET | `/api/v1/community/posts/:id` | optional | `:id` is the post `slug` or its id. Returns `post`, `comments`, `author_following` and `author_live` (`{ id, title }` or `null`). A signed-in open is stored as a view |
+| GET | `/api/v1/community/posts/:id` | optional | `:id` is the post `slug` or its id. Returns `post`, `comments` (root comments with `replies`, `parent_id`, `updated_at`), `author_following` and `author_live` (`{ id, title }` or `null`). A signed-in open is stored as a view |
+| GET | `/api/v1/community/posts/:id/comments` | optional | `:id` is the post id. Optional `limit` (1–400). Returns nested `comments` and `comment_count` |
 | POST | `/api/v1/community/posts/:id/view` | Bearer | Records that the signed-in user saw the post. Own posts are ignored |
 | POST | `/api/v1/community/posts` | Bearer | `{ body, product_id?, media_pending? }`. Send `media_pending: true` when files follow, so followers are notified after the upload. The `slug` is made by the server and never changes |
 | PATCH | `/api/v1/community/posts/:id` | Bearer | Author only. `{ body, product_id? }`. `product_id` null or `""` removes the pin. The slug does not change. A post must keep text, a product, or at least one photo or video |
@@ -1976,7 +1977,9 @@ Auth cookies on the community app are httpOnly (`nyn_community_access`, `nyn_com
 | DELETE | `/api/v1/community/posts/:id/media/:mediaId` | Bearer | Author only. `:mediaId` is the post media id from `GET /posts/:id`. Removes that photo or video and deletes the stored file |
 | DELETE | `/api/v1/community/posts/:id` | Bearer | Author or moderator+ |
 | POST | `/api/v1/community/posts/:id/react` | Bearer | Toggle like |
-| POST | `/api/v1/community/posts/:id/comments` | Bearer | `{ body }` |
+| POST | `/api/v1/community/posts/:id/comments` | Bearer | `{ body, parent_id? }`. A reply is stored under the root comment. Returns `comment` and `comment_count` |
+| PATCH | `/api/v1/community/posts/:id/comments/:commentId` | Bearer | `{ body }`. Author only |
+| DELETE | `/api/v1/community/posts/:id/comments/:commentId` | Bearer | Author, post author, or moderator+. Deleting a root comment also removes its replies. Returns `comment_count` |
 | GET | `/api/v1/community/lives` | — | Open stages in `lives`, plus the 12 newest ended stages in `replays` |
 | POST | `/api/v1/community/lives` | Bearer | `{ title, playback_url?, product_ids? }` |
 | GET | `/api/v1/community/lives/:id` | optional | Stage detail; bumps viewer count while live |
