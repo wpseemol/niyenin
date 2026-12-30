@@ -5,6 +5,10 @@ Format: date heading, then one bullet per change with the files touched.
 
 ## 2026-12-30
 
+### TypeScript config drops deprecated esModuleInterop
+
+- `tsconfig.json`: removed `esModuleInterop`. The editor schema marks that option deprecated, and the lookbook type-check passes without it.
+
 ### Home feed follows likes and views
 
 - `components/lookbook/LookbookHome.tsx`: waits for login, loads more posts on scroll, and sends a guest `seed` so signed-out visitors see a random order.

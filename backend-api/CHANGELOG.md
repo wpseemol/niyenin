@@ -8,7 +8,7 @@ Format: date heading, then one bullet per change with the files touched.
 ### Prisma client types include post views
 
 - `prisma/schema.prisma`: generate a project client into `generated/prisma` as well as `@prisma/client`.
-- `tsconfig.json`: read `@prisma/client` types from `generated/prisma`, so `communityPostView` is visible on `PrismaClient`.
+- `tsconfig.json`: `@prisma/client` resolves from the installed package.
 - `src/lib/communityFeed.ts`: view reads use a local typed store, and the like, comment, and view rows are typed, so the feed file stays checked when the editor client is missing `communityPostView`.
 - `.gitignore`: ignore the generated client.
 - `AGENTS.md`: generate after a schema change.

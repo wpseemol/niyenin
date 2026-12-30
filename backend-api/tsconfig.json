@@ -9,11 +9,7 @@
         "forceConsistentCasingInFileNames": true,
         "resolveJsonModule": true,
         "rootDir": "./src",
-        "outDir": "./dist",
-        "baseUrl": ".",
-        "paths": {
-            "@prisma/client": ["./generated/prisma"]
-        }
+        "outDir": "./dist"
     },
     "include": ["src"]
 }
