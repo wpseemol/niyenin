@@ -1,3 +1,4 @@
+import type { PrismaClient } from "@prisma/client";
 import { prisma } from "./prisma.js";
 
 const CANDIDATE_LIMIT = 240;
@@ -19,6 +20,43 @@ type Taste = {
   product: Set<string>;
   seen: Map<string, { views: number; at: number }>;
 };
+
+type PostRef = {
+  user_id: bigint;
+  kind: string;
+  product_id: bigint | null;
+};
+
+type CommunityPostViewRow = {
+  post_id: bigint;
+  view_count: number;
+  last_viewed_at: Date;
+  post: { user_id: bigint };
+};
+
+/** View reads used by the home feed. Declared here so the file stays typed if the editor client is stale. */
+type CommunityPostViewStore = {
+  upsert(args: {
+    where: { user_id_post_id: { user_id: bigint; post_id: bigint } };
+    create: { user_id: bigint; post_id: bigint; view_count: number };
+    update: { view_count: { increment: number }; last_viewed_at: Date };
+  }): Promise<unknown>;
+  findMany(args: {
+    where: { user_id: bigint };
+    select: {
+      post_id: true;
+      view_count: true;
+      last_viewed_at: true;
+      post: { select: { user_id: true } };
+    };
+    take: number;
+    orderBy: { last_viewed_at: "desc" };
+  }): Promise<CommunityPostViewRow[]>;
+};
+
+function communityPostViews(client: PrismaClient): CommunityPostViewStore {
+  return (client as PrismaClient & { communityPostView: CommunityPostViewStore }).communityPostView;
+}
 
 function mulberry32(seed: number) {
   let state = seed >>> 0;
@@ -48,7 +86,7 @@ export function newFeedSeed() {
 
 export async function recordCommunityPostView(userId: bigint, postId: bigint, authorId: bigint) {
   if (userId === authorId) return;
-  await prisma.communityPostView.upsert({
+  await communityPostViews(prisma).upsert({
     where: { user_id_post_id: { user_id: userId, post_id: postId } },
     create: { user_id: userId, post_id: postId, view_count: 1 },
     update: { view_count: { increment: 1 }, last_viewed_at: new Date() },
@@ -73,7 +111,7 @@ async function loadTaste(userId: bigint): Promise<Taste> {
       take: 120,
       orderBy: { created_at: "desc" },
     }),
-    prisma.communityPostView.findMany({
+    communityPostViews(prisma).findMany({
       where: { user_id: userId },
       select: { post_id: true, view_count: true, last_viewed_at: true, post: { select: { user_id: true } } },
       take: 200,
@@ -82,7 +120,7 @@ async function loadTaste(userId: bigint): Promise<Taste> {
   ]);
 
   const taste: Taste = {
-    following: new Set(follows.map((row) => row.following_id.toString())),
+    following: new Set(follows.map((row: { following_id: bigint }) => row.following_id.toString())),
     author: new Map(),
     kind: new Map(),
     product: new Set(),
@@ -93,17 +131,17 @@ async function loadTaste(userId: bigint): Promise<Taste> {
     map.set(key, (map.get(key) ?? 0) + amount);
   };
 
-  for (const row of likes) {
+  for (const row of likes as Array<{ post: PostRef }>) {
     bump(taste.author, row.post.user_id.toString(), 3);
     bump(taste.kind, row.post.kind, 2);
     if (row.post.product_id) taste.product.add(row.post.product_id.toString());
   }
-  for (const row of comments) {
+  for (const row of comments as Array<{ post: PostRef }>) {
     bump(taste.author, row.post.user_id.toString(), 4);
     bump(taste.kind, row.post.kind, 2);
     if (row.post.product_id) taste.product.add(row.post.product_id.toString());
   }
-  for (const row of views) {
+  for (const row of views as CommunityPostViewRow[]) {
     bump(taste.author, row.post.user_id.toString(), 1);
     taste.seen.set(row.post_id.toString(), { views: row.view_count, at: row.last_viewed_at.getTime() });
   }
